@@ -6,6 +6,9 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+if __name__ == "__main__" and not __package__:
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from aws_emulator_mcp import server
 
 def main(argv=None):
@@ -25,7 +28,13 @@ def main(argv=None):
     experiment=commands.add_parser("experiment",help="Run an allowlisted experiment and verify cleanup")
     experiment.add_argument("experiment_id")
     experiment.add_argument("--json",action="store_true")
+    sdk=commands.add_parser("sdk-run", help="Launch your trusted app with native emulator SDK settings")
+    sdk.add_argument("program", nargs=argparse.REMAINDER, metavar="PROGRAM [ARGS...]")
     args=parser.parse_args(argv)
+    if args.command=="sdk-run":
+        from aws_emulator_mcp import sdk_run
+        command = args.program[1:] if args.program[:1] == ["--"] else args.program
+        return sdk_run.run(command)
     if args.command in ("experiments", "experiment"):
         from aws_emulator_mcp import labs
         if args.command=="experiments":

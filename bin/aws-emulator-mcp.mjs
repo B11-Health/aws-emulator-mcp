@@ -42,6 +42,7 @@ Commands:
   try [--json]     Verify 7 architecture artifacts offline in a temporary workspace
   project-plan PATH [--json | --contract SERVICE]  Find Python SDK calls and draft local tests
   project-check PATH [--run] [--challenge] [--json]  Scan app, run SDK probes, challenge an assertion
+  sdk-run -- PROGRAM [ARGS...]  Run your trusted app on the native Linux/WSL emulator with Python 3
   preflight [--json]  Check Node and local Docker without building an image
   doctor           Verify Docker and the isolated emulator account
   demo             Execute a real S3 + DynamoDB + SQS order workflow
@@ -124,8 +125,11 @@ function dockerArgs(mode, extra = []) {
     '--pids-limit', '256', '--memory', '2g', IMAGE, mode, ...extra];
 }
 function runDocker(args) {
+  return runForeground('docker', args);
+}
+function runForeground(program, args) {
   return new Promise((resolve, reject) => {
-    const child = spawn('docker', args, { stdio: 'inherit', windowsHide: true, shell: false });
+    const child = spawn(program, args, { stdio: 'inherit', windowsHide: true, shell: false });
     child.on('error', reject);
     child.on('close', code => resolve(code ?? 1));
     for (const sig of ['SIGTERM', 'SIGINT']) {
@@ -554,6 +558,13 @@ function runPythonReadOnly(scriptName, args) {
 async function main() {
   const [command = 'help', ...args] = process.argv.slice(2);
   if (['help', '--help', '-h'].includes(command)) return help();
+  if (command === 'sdk-run') {
+    if (process.platform !== 'linux') fail('Run sdk-run inside Linux or WSL with the native emulator.', 2);
+    if (args[0] !== '--' || args.length < 2) fail('Usage: aws-emulator-mcp sdk-run -- PROGRAM [ARGS...]', 2);
+    const cli = path.join(ROOT, 'src', 'aws_emulator_mcp', 'cli.py');
+    process.exitCode = await runForeground('python3', ['-I', '-B', cli, 'sdk-run', ...args]);
+    return;
+  }
   if (command === 'app-case-inspect') {
     const jsonFlag = args.includes('--json');
     let remaining = args.filter(value => value !== '--json');

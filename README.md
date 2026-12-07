@@ -181,6 +181,42 @@ lets you inspect the expected response. [Request preview example](docs/COVERAGE.
 
 The [application walkthrough](docs/APP_DEBUGGING.md) includes the Python source, exact patch, run-by-run assertions, and a [saved test result](docs/evidence/app-debug-aws-emulator-1.0.365.json). This demo runs the bundled reference fix; the MCP tool does not execute code supplied by an agent.
 
+## Run an existing AWS application against the native emulator
+
+On a Linux or WSL development host, start the native emulator through MCP with
+`emulator_start`. Ask your agent to call `emulator_doctor`, then run your
+ordinary application or test command in the project directory.
+
+```bash
+aws-emulator-mcp-cli sdk-run -- python -m pytest
+aws-emulator-mcp sdk-run -- npm test
+```
+
+Install the native CLI from this checkout with `python3 -m pip install .` in
+your development virtual environment. The Node CLI from this checkout also supports
+`node bin/aws-emulator-mcp.mjs sdk-run -- PROGRAM [ARGS...]` with host Python 3.
+For the native round-trip test, install Boto3 in the same environment and run
+`RUN_NATIVE_SDK_ROUNDTRIP=1 python3 -m unittest discover -s tests -p test_sdk_run.py`
+from the checkout. It writes a receipt through Boto3 and reads it through the
+same adapter used by MCP.
+The child keeps your working directory, arguments, standard streams and exit
+status. The launcher verifies local STS identity before starting it. It replaces
+inherited `AWS_*` settings with the emulator endpoint, region, CA and generated
+credentials. Pass application-specific settings under other names or through
+your application's own configuration. Node receives the local CA at startup.
+
+For example, an agent can create a uniquely named queue through MCP, pass that
+queue URL to your worker, send a synthetic event and check the corresponding
+DynamoDB record through MCP. Use the same native endpoint for both processes.
+The default Docker lab has its own emulator. Each run shares state with the
+native MCP, so use test-owned resources and remove them after the check.
+
+This launcher executes trusted code on the development host. It configures SDKs
+that support `AWS_ENDPOINT_URL`. An explicit endpoint in application code can
+override it, and the child retains host network and file access. Validate IAM,
+service triggers and deployment configuration in a staging AWS account.
+See [AWS SDK endpoint settings and precedence](https://docs.aws.amazon.com/sdkref/latest/guide/feature-ss-endpoints.html).
+
 ## Find a test for an existing Python app
 
 On the development branch, run `node bin/aws-emulator-mcp.mjs project-plan /path/to/app`

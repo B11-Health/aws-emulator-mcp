@@ -177,6 +177,13 @@ def doctor():
     return {"ready":all(x["passed"] for x in checks),
             "endpoint":ENDPOINT,"port":PORT,"emulator_version":version,
             "account_verified":account=="000000000000",
+            "native_sdk_run":{
+                "available":all(x["passed"] for x in checks) and sys.platform=="linux"
+                            and os.environ.get("AWS_EMULATOR_MCP_ISOLATED_LAB")!="1",
+                "command_prefix":["aws-emulator-mcp-cli","sdk-run","--"],
+                "run_in":"trusted application directory on the native Linux or WSL emulator host",
+                "state":"shared with this native emulator"
+            },
             "checks":checks}
 
 def start():
@@ -587,7 +594,7 @@ def spec(name,description,properties=None,required=()):
 STR={"type":"string"}
 TOOLS=[
     spec("emulator_status","Inspect official local AWS Emulator status"),
-    spec("emulator_doctor","Diagnose local install, CA, credentials, TLS, and STS with safe fixes"),
+    spec("emulator_doctor","Diagnose install, CA, credentials, TLS and STS. Report native SDK app launch availability."),
     spec("emulator_start","Start official AWS Emulator with telemetry disabled"),
     spec("emulator_stop","Stop only an MCP-managed emulator process"),
     spec("emulator_health","Check local HTTPS emulator health"),

@@ -19,6 +19,12 @@ test('help states a limited tool surface, not full AWS parity', () => {
   assert.match(result.stdout, /No AWS account/);
   assert.doesNotMatch(result.stdout, /1000|full AWS API parity/i);
 });
+test('sdk-run requires a program and keeps diagnostics off stdout', () => {
+  const result = cli('sdk-run', '--');
+  assert.equal(result.status, 2);
+  assert.equal(result.stdout, '');
+  assert.match(result.stderr, /sdk-run/);
+});
 test('Copilot config is valid stdio for installed package', () => {
   const result = cli('config');
   assert.equal(result.status, 0);
