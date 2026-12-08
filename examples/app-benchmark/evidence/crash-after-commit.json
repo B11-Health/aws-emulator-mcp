@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "scenario": "crash-after-commit",
+  "mode": "trusted-native-sdk",
+  "productionParity": "UNVERIFIED",
+  "isolation": "local endpoint; not OS-enforced",
+  "status": "PASS",
+  "runId": "9ecf5ace4a424be0bcb464d0c2a02e8e",
+  "startedUnix": 1796694600,
+  "source": {
+    "scripts/app_recovery.py": "cc017b46e9c33855247e1d05490d7917a08a4e75afba94c681caa9230171c98d",
+    "scripts/app_benchmark.py": "1789b09fc027f4937f69aa0c2a579b8d3da30302566a7f95bbc0e1b07b8617b7",
+    "examples/app-benchmark/crash_worker.py": "a508036cf2ad294a612f0303017cc4d76d36c2da7ad4b727c9e4bab52296512f",
+    "examples/app-benchmark/workloads.py": "defdef9618993119e77c5e0f00be57e7757a9c7f7e0ae44e966b4ab72b2f7228",
+    "src/aws_emulator_mcp/server.py": "fcd1e4abb23fdc7b7afbcc41805cd9d6dea228c183b49db37839ad26f8abff3d",
+    "src/aws_emulator_mcp/sdk_run.py": "009e2ea5c54c9aa3dceeab1eeb2189fcbc6784f180803fa17d299cf3ece3bbb7",
+    "src/aws_emulator_mcp/aws_sdk.py": "4a4d166199a0e69f9b8e762a7d020e0a553376c42ff7ef47bf543782ee859cbe"
+  },
+  "account": "000000000000",
+  "sdk": {
+    "boto3": "1.44.20",
+    "botocore": "1.44.20"
+  },
+  "emulatorVersion": "Version: 1.0.322",
+  "positive": {
+    "resourcePrefix": "mcp-recovery-42e34c3b553c46038102-good",
+    "defective": false,
+    "status": "PASS",
+    "violations": [],
+    "assertions": [
+      {
+        "id": "initial-effect",
+        "expected": null,
+        "observed": null,
+        "observedPresent": true,
+        "passed": true
+      },
+      {
+        "id": "crash-exit",
+        "expected": 73,
+        "observed": 73,
+        "observedPresent": true,
+        "passed": true
+      },
+      {
+        "id": "effect-after-crash",
+        "expected": 1,
+        "observed": 1,
+        "observedPresent": true,
+        "passed": true
+      },
+      {
+        "id": "retry-exit",
+        "expected": 0,
+        "observed": 0,
+        "observedPresent": true,
+        "passed": true
+      },
+      {
+        "id": "same-message",
+        "expected": true,
+        "observed": true,
+        "observedPresent": true,
+        "passed": true
+      },
+      {
+        "id": "same-body",
+        "expected": true,
+        "observed": true,
+        "observedPresent": true,
+        "passed": true
+      },
+      {
+        "id": "effect-after-retry",
+        "expected": 1,
+        "observed": 1,
+        "observedPresent": true,
+        "passed": true
+      },
+      {
+        "id": "immediate-receive-count",
+        "expected": 0,
+        "observed": 0,
+        "observedPresent": true,
+        "passed": true
+      }
+    ],
+    "cleanup": {
+      "tableAbsent": true,
+      "queueAbsent": true
+    }
+  },
+  "negative": {
+    "resourcePrefix": "mcp-recovery-42e34c3b553c46038102-bad",
+    "defective": true,
+    "status": "PASS",
+    "violations": [
+      "effect-after-retry"
+    ],
+    "assertions": [
+      {
+        "id": "initial-effect",
+        "expected": null,
+        "observed": null,
+        "observedPresent": true,
+        "passed": true
+      },
+      {
+        "id": "crash-exit",
+        "expected": 73,
+        "observed": 73,
+        "observedPresent": true,
+        "passed": true
+      },
+      {
+        "id": "effect-after-crash",
+        "expected": 1,
+        "observed": 1,
+        "observedPresent": true,
+        "passed": true
+      },
+      {
+        "id": "retry-exit",
+        "expected": 0,
+        "observed": 0,
+        "observedPresent": true,
+        "passed": true
+      },
+      {
+        "id": "same-message",
+        "expected": true,
+        "observed": true,
+        "observedPresent": true,
+        "passed": true
+      },
+      {
+        "id": "same-body",
+        "expected": true,
+        "observed": true,
+        "observedPresent": true,
+        "passed": true
+      },
+      {
+        "id": "effect-after-retry",
+        "expected": 1,
+        "observed": 2,
+        "observedPresent": true,
+        "passed": false
+      },
+      {
+        "id": "immediate-receive-count",
+        "expected": 0,
+        "observed": 0,
+        "observedPresent": true,
+        "passed": true
+      }
+    ],
+    "cleanup": {
+      "tableAbsent": true,
+      "queueAbsent": true
+    }
+  },
+  "finishedUnix": 1796694618
+}
