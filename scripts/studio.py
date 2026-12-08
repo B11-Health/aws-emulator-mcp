@@ -7,6 +7,7 @@ import architecture_planner as planner
 import application_portfolio as portfolio
 import diagnostic_registry as diagnostic
 import build_portable_order as blueprint
+from studio_control import Control,MAX_RESULT
 
 ROOT=Path(__file__).resolve().parents[1]
 UI=ROOT/"examples/studio"
@@ -19,15 +20,16 @@ def exact(a,required,optional=()):
 def stamp():return time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime())
 
 class Studio:
-    def __init__(self):
+    def __init__(self,state=None):
         self.reg=registry.build()
         self.apps=portfolio.build(self.reg)
         self.diag=diagnostic.build()
         self.loaded=stamp()
+        self.control=Control(state,self) if state is not None else None
     def snapshot(self):
         s=registry.summary(self.reg)
         keys=("modeledServices","modeledOperations","operationsWithRecordedCalls","operationsWithResponse","servicesWithResponse","unprobedOperations","recordedWorkloads","assertions","cleanupChecks","emulatorVersion","sdkVersion")
-        return {"version":"0.2.0","loadedAt":self.loaded,"summary":{k:s[k] for k in keys},
+        return {"version":"0.3.0","commandCenterEnabled":self.control is not None,"loadedAt":self.loaded,"summary":{k:s[k] for k in keys},
             "portfolio":portfolio.catalog(self.apps),"architecture":planner.catalog(),
             "diagnostics":diagnostic.catalog(self.diag),"history":s["rawRunHistory"],"limits":dict(LIMITS)}
     def action(self,name,args):
@@ -86,22 +88,42 @@ def create_server(studio,port=0):
             self.reply(404,{"error":"Unknown route"})
         def do_POST(self):
             if not self.trusted():return self.reply(403,{"error":"Invalid Host"})
-            if self.path!="/api/action":return self.reply(404,{"error":"Unknown route"})
-            if self.headers.get_all("Origin")!=[f"http://127.0.0.1:{self.server.server_port}"] or self.headers.get_all("X-Studio-Token")!=[token]:
+            if self.path not in ("/api/action","/api/control","/api/worker"):return self.reply(404,{"error":"Unknown route"})
+            worker=self.path=="/api/worker"
+            if worker:
+                auth=self.headers.get_all("Authorization") or []
+                if self.headers.get_all("Origin") or len(auth)!=1 or not auth[0].startswith("Bearer "):
+                    return self.reply(403,{"error":"Invalid worker session"})
+                credential=auth[0][7:]
+            elif self.headers.get_all("Origin")!=[f"http://127.0.0.1:{self.server.server_port}"] or self.headers.get_all("X-Studio-Token")!=[token]:
                 return self.reply(403,{"error":"Invalid local session"})
             lengths=self.headers.get_all("Content-Length") or []
-            if self.headers.get_all("Transfer-Encoding") or len(lengths)!=1 or not lengths[0].isascii() or not lengths[0].isdecimal() or len(lengths[0])>6 or not 1<=int(lengths[0])<=8192:
+            bound=MAX_RESULT+8192 if worker else 8192
+            if self.headers.get_all("Transfer-Encoding") or len(lengths)!=1 or not lengths[0].isascii() or not lengths[0].isdecimal() or len(lengths[0])>6 or not 1<=int(lengths[0])<=bound:
                 return self.reply(400,{"error":"Invalid request frame"})
             try:
-                raw=self.rfile.read(int(lengths[0]))
-                if len(raw)!=int(lengths[0]):raise ValueError("Incomplete body")
-                need(self.headers.get("Content-Type")=="application/json","Expected JSON")
-                data=blueprint.safe.parse_json(raw)
+                remaining=int(lengths[0]);chunks=[];deadline=time.monotonic()+5
+                while remaining:
+                    left=deadline-time.monotonic()
+                    if left<=0:raise TimeoutError("Request body timeout")
+                    self.connection.settimeout(left)
+                    part=self.rfile.read1(min(remaining,65536))
+                    if not part:raise ValueError("Incomplete body")
+                    chunks.append(part);remaining-=len(part)
+                self.connection.settimeout(5)
+                need(self.headers.get_all("Content-Type")==["application/json"],"Expected JSON")
+                data=blueprint.safe.parse_json(b"".join(chunks))
                 exact(data,("action","args"))
-                need(type(data["action"]) is str,"Invalid action")
-                self.reply(200,studio.action(data["action"],data["args"]))
+                name,args=data["action"],data["args"]
+                need(type(name) is str,"Invalid action")
+                if self.path=="/api/action":out=studio.action(name,args)
+                elif studio.control is None:raise ValueError("Command Center not configured")
+                elif worker:out=studio.control.worker(credential,name,args)
+                elif name=="output":out=studio.control.output(args)
+                else:out=studio.control.control(name,args)
+                self.reply(200,out)
             except (ValueError,TypeError,KeyError,OSError,RuntimeError,OverflowError) as e:
-                self.reply(400,{"error":str(e)[:300],"limits":dict(LIMITS)})
+                self.reply(400,{"error":("Worker request refused" if worker else str(e)[:300]),"limits":dict(LIMITS)})
     server=ThreadingHTTPServer(("127.0.0.1",port),Handler)
     server.daemon_threads=True
     return server
@@ -109,9 +131,10 @@ def create_server(studio,port=0):
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--port",type=int,default=8788)
+    ap.add_argument("--state",type=Path,help="External SQLite state file for Command Center")
     a=ap.parse_args()
     need(1024<=a.port<=65535,"Use a non-privileged port")
-    with create_server(Studio(),a.port) as server:
+    with create_server(Studio(a.state),a.port) as server:
         print(f"Studio: http://127.0.0.1:{server.server_port} (local read-only workspace)",flush=True)
         try:server.serve_forever(poll_interval=.2)
         except KeyboardInterrupt:pass

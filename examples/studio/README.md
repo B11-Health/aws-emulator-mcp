@@ -1,4 +1,4 @@
-# AWS Emulator Studio v0.2
+# AWS Emulator Studio v0.3
 
 Studio is the local-first visual workspace for the agent-native cloud engineering project.
 
@@ -62,3 +62,7 @@ are screenshots, not generated mockups. This is not a comprehensive
 accessibility or security audit.
 
 ![Mission Control](preview-mission.png)
+
+## Persistent Command Center
+
+See [Command Center v0.3](COMMAND_CENTER.md) for the optional persistent SQLite queue, role-scoped worker processes, task lease verification, operator controls and actual worker review screenshots. Launch with --state to enable it. External autonomous AI agents remain disconnected.

@@ -8,10 +8,10 @@ const list=(items)=>{const n=E("ul");for(const item of items)n.append(E("li",ite
 const pretty=s=>String(s).replaceAll("_"," ").replaceAll("-"," ").toLowerCase().replace(/^./,x=>x.toUpperCase());
 const status=s=>pill(pretty(s),["RECORDED_LOCAL_FIT","PASS","HEALTHY","complete"].includes(s)?"good":s==="PARTIAL_MATCH"?"neutral":"hold");
 const token=document.querySelector('meta[name="studio-token"]').content;
-const names={overview:"Overview",mission:"Mission control",plan:"Engineering desk",apps:"Applications",capabilities:"AWS capabilities",diagnostics:"Diagnostics",build:"Build candidate",activity:"Activity"};
+const names={overview:"Overview",command:"Command center",mission:"Mission control",plan:"Engineering desk",apps:"Applications",capabilities:"AWS capabilities",diagnostics:"Diagnostics",build:"Build candidate",activity:"Activity"};
 let snapshot=null,selected=new Set(),history=[],busy=false,page="overview",serviceOffset=0,serviceQuery="",lastResult=null;
 function error(message){$("error").hidden=!message;$("error").textContent=message||""}
-function navigate(id){if(!names[id]||!snapshot)return;page=id;document.querySelectorAll(".page").forEach(n=>n.hidden=n.id!==id);document.querySelectorAll("[data-page]").forEach(n=>{if(n.dataset.page===id)n.setAttribute("aria-current","page");else n.removeAttribute("aria-current")});$("crumb").textContent=names[id];$("main").focus({preventScroll:true});window.scrollTo(0,0);if(id==="capabilities"&&!$("services").children.length)discover(0);if(id==="activity")renderHistory();if(id==="mission")renderMission()}
+function navigate(id){if(!names[id]||!snapshot)return;page=id;document.querySelectorAll(".page").forEach(n=>n.hidden=n.id!==id);document.querySelectorAll("[data-page]").forEach(n=>{if(n.dataset.page===id)n.setAttribute("aria-current","page");else n.removeAttribute("aria-current")});$("crumb").textContent=names[id];$("main").focus({preventScroll:true});window.scrollTo(0,0);if(id==="capabilities"&&!$("services").children.length)discover(0);if(id==="activity")renderHistory();if(id==="mission")renderMission();if(id==="command")refreshControl()}
 document.querySelectorAll("[data-page],[data-go]").forEach(n=>n.addEventListener("click",()=>navigate(n.dataset.page||n.dataset.go)));
 async function action(name,args,button,fromMission=false){
  if(missionRunning&&!fromMission){error("Pause the mission before running another action.");return null}
@@ -114,5 +114,76 @@ $("search").addEventListener("click",()=>discover(0));$("service-query").addEven
 $("review").addEventListener("click",async()=>{const r=await action("diagnose",{run_id:$("diagnostic-run").value},$("review"));if(!r)return;const node=E("div",null,"result");node.append(E("h3","Historical observation review"),E("div",r.report,"hash"),E("div","SHA-256 "+r.reportSha256,"hash"));for(const x of r.decisions||[]){node.append(box(E("h3",pretty(x.stage)),status(x.decision),E("p",x.reason),...(x.recommendation?[E("p","Recommendation: "+pretty(x.recommendation))]:[])))}node.append(box(pill("Advisory only","hold"),E("p","No live repair authority, current health check, signature verification or ledger acceptance.")));put($("diagnostic-result"),node);$("diagnostic-result").className=""});
 $("candidate").addEventListener("click",async()=>{const r=await action("candidate",{},$("candidate"));if(!r)return;const node=E("div",null,"result");node.append(status(r.status),E("h3","Portable order intake","result-title"),E("p",r.templateStructure.resources+" infrastructure resources · Source-only package · Dependencies not packaged."));for(const [key,val] of Object.entries(r.files)){node.append(box(E("h3",key),E("div",val,"hash")))}node.append(box(E("h3","Release requirements"),list(r.gate.required)),E("p","Validation recomputed the candidate manifest. No package uploaded or deployment started."));put($("build-result"),node);$("build-result").className=""});
 $("export").addEventListener("click",()=>{if(!lastResult)return;const report={schemaVersion:1,scope:"Local Studio handoff, not authority to execute",loadedAt:snapshot.loadedAt,exportedAt:new Date().toISOString(),actions:history,mission:mission};const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=E("a");a.href=url;a.download="studio-handoff.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)});
-async function init(){try{const res=await fetch("/api/snapshot");if(!res.ok)throw Error("Evidence validation unavailable");snapshot=await res.json();$("loading").hidden=true;overview();const opt=(v,t)=>{const o=E("option",t);o.value=v;return o};put($("application"),opt("","Any reviewed application"),...snapshot.portfolio.applications.map(a=>opt(a.id,a.title)));$("application").value="order-intake";setMode();put($("mission-app"),...snapshot.portfolio.applications.map(a=>opt(a.id,a.title)));$("mission-app").value="order-intake";renderMission();put($("diagnostic-run"),...snapshot.diagnostics.cases.map(x=>opt(x.run,x.evidenceKind+" · "+x.run.slice(-8))));$("loaded").textContent="Evidence loaded "+snapshot.loadedAt;navigate("overview")}catch(e){$("loading").hidden=true;error("Studio could not initialize: "+e.message)}}
+let controlBusy=false,controlMutation=false,controlLast="",controlData=null;
+async function controlRequest(action,args){
+ const res=await fetch("/api/control",{method:"POST",headers:{"Content-Type":"application/json","X-Studio-Token":token},body:JSON.stringify({action,args})});
+ const out=await res.json();if(!res.ok)throw Error(out.error||"Control request failed");return out
+}
+async function refreshControl(){
+ if(!snapshot?.commandCenterEnabled||controlBusy||controlMutation)return;
+ controlBusy=true;
+ try{
+  const data=await controlRequest("snapshot",{});controlData=data;
+  const comparable=JSON.stringify({...data,agents:data.agents.map(({seen,...a})=>a)});
+  if(comparable!==controlLast){controlLast=comparable;renderControl(data)}
+  $("control-banner").hidden=true;$("control-content").hidden=false;
+ }catch(e){$("control-banner").hidden=false;$("control-banner").textContent="Coordinator unavailable: "+e.message;$("control-content").hidden=true}
+ finally{controlBusy=false}
+}
+async function changeControl(action,args,button){
+ if(controlMutation)return;
+ controlMutation=true;error("");button.disabled=true;
+ try{
+  while(controlBusy)await new Promise(resolve=>setTimeout(resolve,25));
+  controlBusy=true;
+  await controlRequest(action,args);
+  if(action==="create")$("project-title").value="";
+  controlLast="";
+ }catch(e){error(e.message)}finally{controlBusy=false;controlMutation=false;button.disabled=false;await refreshControl()}
+}
+async function showControlOutput(task,button){
+ if(controlMutation)return;controlMutation=true;button.disabled=true;error("");
+ try{
+  while(controlBusy)await new Promise(resolve=>setTimeout(resolve,25));
+  controlBusy=true;
+  const r=await controlRequest("output",{task:task.id});
+  const out=E("div",null,"result");out.append(E("h3",task.role+" · "+pretty(task.action)));
+  if(r.verdict||r.status)out.append(status(r.verdict||r.status));
+  if(r.limits&&typeof r.limits==="string")out.append(E("p",r.limits));
+  const details=E("details");details.append(E("summary","Verified response JSON"),E("pre",JSON.stringify(r,null,2)));details.open=true;out.append(details);
+  put($("control-output-body"),out);$("control-output").hidden=false;$("control-output").scrollIntoView({block:"nearest"});
+ }catch(e){error(e.message)}finally{controlBusy=false;controlMutation=false;button.disabled=false}
+}
+function renderControl(d){
+ const metrics=[["Online workers",d.agents.filter(a=>a.online).length,"Registered local processes"],["Projects",d.projects.length,"Persisted on this machine"],["Verified tasks",d.projects.flatMap(p=>p.tasks).filter(t=>t.state==="complete").length,"Matched server recomputation"],["Held projects",d.projects.filter(p=>p.state==="hold").length,"No automatic release"]];
+ put($("control-metrics"),...metrics.map(([label,value,desc])=>{const n=E("article",null,"metric");n.append(E("div",label,"fine"),E("div",value,"value"),E("div",desc,"fine"));return n}));
+ put($("control-agents"),...(d.agents.length?d.agents.map(a=>{const n=E("div",null,"role-row"),g=E("div",null,"grow");g.append(E("strong",a.label),E("small",a.role+" · local worker"));const b=E("button","Revoke","link");b.addEventListener("click",()=>{if(window.confirm("Revoke "+a.label+"? Active review tasks will be held."))changeControl("revoke",{agent:a.id},b)});n.append(E("span",a.role.slice(0,2).toUpperCase(),"role-icon"),g,pill(a.online?"Online":"Offline",a.online?"good":"neutral"),b);return n}):[E("p","No registered workers. See the launch documentation.","note")]));
+ const cards=d.projects.map(p=>{
+  const n=E("article",null,"project-card"),head=E("div",null,"panel-head"),g=E("div",null,"grow");
+  const running=p.tasks.some(t=>t.state==="running");
+  const label=p.state==="complete"?"Review complete":p.state==="queued"?(running?"Running":"Queued"):pretty(p.state);
+  g.append(E("h3",p.title),E("small",pretty(p.app)+" · "+pretty(p.target)+" · "+(p.host?"Host allowed":"Host not allowed")));
+  head.append(g,pill(label,p.state==="complete"?"good":p.state==="hold"?"hold":"neutral"));
+  n.append(head,E("p",p.tasks.filter(t=>t.state==="complete").length+" of "+p.tasks.length+" tasks complete · Release HOLD","note"));
+  for(const t of p.tasks){
+   const row=E("div",null,"mission-task"),desc=E("div",null,"grow"),a=d.agents.find(a=>a.id===t.agent);
+   desc.append(E("strong",t.role),E("small",pretty(t.action)+(a?" · "+a.label:" · waiting for role")));
+   row.append(E("span",t.position+1,"step"),desc,pill(pretty(t.state),t.state==="complete"?"good":["blocked","failed","expired"].includes(t.state)?"hold":"neutral"));
+   if(t.hasResult){const b=E("button","Output","link");b.addEventListener("click",()=>showControlOutput(t,b));row.append(b)}
+   n.append(row)
+  }
+  const buttons=E("div",null,"project-controls");
+  for(const action of (p.state==="queued"?["pause","cancel"]:p.state==="paused"?["resume","cancel"]:[])){
+   const b=E("button",pretty(action),"btn secondary");b.addEventListener("click",()=>changeControl(action,{project:p.id},b));buttons.append(b)
+  }
+  n.append(buttons);return n
+ });
+ put($("control-projects"),...(cards.length?cards:[E("div","No projects yet. Queue a reviewed application to begin.","empty")]));
+ put($("control-events"),...(d.events.length?d.events.map(e=>{const n=E("div",null,"event"),g=E("div",null,"grow");g.append(E("strong",e.message),E("small",(d.projects.find(p=>p.id===e.project)?.title||e.project)+" · "+new Date(e.at*1000).toLocaleTimeString()));n.append(g,pill(pretty(e.kind),e.kind==="verified"?"good":e.kind==="hold"||e.kind==="failed"?"hold":"neutral"));return n}):[E("div","No recorded project activity.","empty")]))
+}
+$("project-create").addEventListener("click",()=>changeControl("create",{title:$("project-title").value,app:$("project-app").value,target:$("project-target").value,allow_host:$("project-host").checked},$("project-create")));
+$("control-refresh").addEventListener("click",refreshControl);
+setInterval(()=>{if(page==="command")refreshControl()},2000);
+
+async function init(){try{const res=await fetch("/api/snapshot");if(!res.ok)throw Error("Evidence validation unavailable");snapshot=await res.json();$("loading").hidden=true;overview();const opt=(v,t)=>{const o=E("option",t);o.value=v;return o};put($("application"),opt("","Any reviewed application"),...snapshot.portfolio.applications.map(a=>opt(a.id,a.title)));$("application").value="order-intake";setMode();put($("mission-app"),...snapshot.portfolio.applications.map(a=>opt(a.id,a.title)));$("mission-app").value="order-intake";renderMission();put($("project-app"),...snapshot.portfolio.applications.map(a=>opt(a.id,a.title)));$("project-app").value="order-intake";if(!snapshot.commandCenterEnabled)$("control-banner").textContent="Persistent coordinator is not configured. Launch Studio with --state.";put($("diagnostic-run"),...snapshot.diagnostics.cases.map(x=>opt(x.run,x.evidenceKind+" · "+x.run.slice(-8))));$("loaded").textContent="Evidence loaded "+snapshot.loadedAt;navigate("overview")}catch(e){$("loading").hidden=true;error("Studio could not initialize: "+e.message)}}
 init();

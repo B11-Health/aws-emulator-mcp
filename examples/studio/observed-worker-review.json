@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "scope": "actual local worker coordination after server restart; no LLM, live cloud or deployment",
+  "workers": [
+    {
+      "role": "Architecture",
+      "online": true
+    },
+    {
+      "role": "Build",
+      "online": true
+    },
+    {
+      "role": "Evidence",
+      "online": true
+    },
+    {
+      "role": "QA",
+      "online": true
+    }
+  ],
+  "projects": [
+    {
+      "application": "sales-analytics",
+      "state": "complete",
+      "tasks": [
+        {
+          "role": "Architecture",
+          "action": "assess",
+          "state": "complete",
+          "verifiedResult": true
+        },
+        {
+          "role": "Evidence",
+          "action": "evidence",
+          "state": "complete",
+          "verifiedResult": true
+        },
+        {
+          "role": "QA",
+          "action": "diagnose",
+          "state": "complete",
+          "verifiedResult": true
+        }
+      ]
+    },
+    {
+      "application": "order-intake",
+      "state": "complete",
+      "tasks": [
+        {
+          "role": "Architecture",
+          "action": "assess",
+          "state": "complete",
+          "verifiedResult": true
+        },
+        {
+          "role": "Evidence",
+          "action": "evidence",
+          "state": "complete",
+          "verifiedResult": true
+        },
+        {
+          "role": "Build",
+          "action": "candidate",
+          "state": "complete",
+          "verifiedResult": true
+        }
+      ]
+    }
+  ],
+  "eventCount": 16,
+  "deployment": "HOLD"
+}
