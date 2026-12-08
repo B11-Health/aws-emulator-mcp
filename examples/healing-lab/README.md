@@ -73,3 +73,7 @@ observer and closed-loop suites also passed (47 total Linux tests;
 35 passed and 12 skipped on Windows). No new live runs, production
 deployments, or changes to historical evidence. The untested live
 observer draft is not included in this diagnostic-only milestone.
+
+## MCP companion v0.7.0
+
+See [agent-facing diagnostic intelligence](MCP.md) for pinned archived runs and read-only diagnosis tools. No repair authority is granted.

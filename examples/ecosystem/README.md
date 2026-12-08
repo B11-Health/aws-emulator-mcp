@@ -141,8 +141,13 @@ must be trusted. Archive inputs use exact Git bytes across operating systems.
 
 ## Architecture planning (v0.6.0)
 
-The companion also exposes architecture_catalog and architecture_plan. See the [adaptive laboratory](../adaptive-lab/README.md) for explicit host permission, no implicit composition, and production parity gates. The companion exposes seven read-only tools in total.
+The companion also exposes architecture_catalog and architecture_plan. See the [adaptive laboratory](../adaptive-lab/README.md) for explicit host permission, no implicit composition, and production parity gates. Version 0.6.0 exposed seven read-only tools in total.
 
 ## Application factory
 
 The [local application factory](../application-factory/README.md) explicitly prepares, launches and verifies two fixed recipes, with portable evidence bundles. It does not expand coverage counts or establish authenticated execution.
+
+
+## Diagnostic intelligence (v0.7.0)
+
+The current companion exposes nine read-only tools, including diagnostic_catalog and diagnostic_review. See [diagnostic MCP](../healing-lab/MCP.md). Historical recommendations do not authorize repairs.

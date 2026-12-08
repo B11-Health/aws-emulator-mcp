@@ -9,6 +9,7 @@ import sys
 
 import ecosystem_registry as registry
 import architecture_planner as planner
+import diagnostic_registry as diagnostic
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"src"))
@@ -23,6 +24,7 @@ def serve():
     sys.stdout.reconfigure(encoding="utf-8",errors="strict")
     from aws_emulator_mcp import server
     reg=registry.build()
+    diagnoses=diagnostic.build()
     def find(service=None,query="",offset=0,limit=50):
         return registry.discover(reg,service,query,offset,limit)
     def service(service):
@@ -46,14 +48,18 @@ def serve():
         server.spec("ecosystem_workloads","List recorded scoped integration scenarios and their explicit limitations.",{"service":string}),
         server.spec("architecture_catalog","List exact requirement IDs and reviewed architecture recipes; no live execution."),
         server.spec("architecture_plan","Select a single historical recipe for mandatory comma-separated requirement IDs; allow_host defaults false; target local or production. Never authorizes execution or deployment.",{"requirements":string,"allow_host":{"type":"boolean"},"target":string},("requirements",)),
+        server.spec("diagnostic_catalog","Discover pinned historical diagnostic cases and advisory policy. No current health or mutation authority."),
+        server.spec("diagnostic_review","Review a pinned archived run by exact run_id. Historical decisions only; no execution, signature verification, ledger acceptance or repair authorization.",{"run_id":string},("run_id",)),
     ]
     for tool in tools:
         tool["annotations"]={"readOnlyHint":True,"destructiveHint":False,"idempotentHint":True,"openWorldHint":False}
     server.TOOLS=tools
     server.FUNCTIONS={"ecosystem_summary":lambda:registry.summary(reg),"ecosystem_discover":find,
                       "ecosystem_service":service,"ecosystem_operation":operation,"ecosystem_workloads":workloads,
-                      "architecture_catalog":planner.catalog,"architecture_plan":plan}
-    server.SERVER_INFO={"name":"aws-emulator-ecosystem-registry","version":"0.6.0"}
+                      "architecture_catalog":planner.catalog,"architecture_plan":plan,
+                      "diagnostic_catalog":lambda:diagnostic.catalog(diagnoses),
+                      "diagnostic_review":lambda run_id:diagnostic.review(diagnoses,run_id)}
+    server.SERVER_INFO={"name":"aws-emulator-ecosystem-registry","version":"0.7.0"}
     original_arguments_ok=server._tool_arguments_ok
     def bounded_arguments(name,args):
         if not isinstance(args,dict):return False

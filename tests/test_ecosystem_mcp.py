@@ -38,7 +38,13 @@ class CompanionTests(unittest.TestCase):
             call(35,"architecture_plan",{"requirements":"order_persistence","allow_host":"true"}),
             call(36,"architecture_plan",{"requirements":"order_validation,order_persistence,duplicate_rejection,invalid_no_write,cfn_order_table,workflow_lambda_task,workflow_dynamodb_task"}),
             call(37,"architecture_plan",{"requirements":"x"*513}),
-            call(38,"architecture_plan",{"requirements":"kms_context_crypto"})]
+            call(38,"architecture_plan",{"requirements":"kms_context_crypto"}),
+            call(40,"diagnostic_catalog"),
+            call(41,"diagnostic_review",{"run_id":"ecosys-3367ad2702014b4e833178f3"},modern=True),
+            call(42,"diagnostic_review",{"run_id":"../../private.pem"}),
+            call(43,"diagnostic_review",{"run_id":"ecosys-3367ad2702014b4e833178f3","path":"other.json"}),
+            call(44,"diagnostic_review",{}),
+            call(45,"repair_execute",{"run_id":"ecosys-3367ad2702014b4e833178f3"})]
         text="\n".join(map(json.dumps,requests))+'\n{"jsonrpc":"2.0","id":12,"id":13,"method":"tools/list"}\n'
         r=subprocess.run([sys.executable,"-B",str(SCRIPT)],input=text,capture_output=True,text=True,timeout=20,cwd=ROOT)
         if r.returncode:raise RuntimeError(r.stderr)
@@ -48,7 +54,7 @@ class CompanionTests(unittest.TestCase):
         self.assertEqual(self.rows[1]["result"]["serverInfo"]["name"],"aws-emulator-ecosystem-registry")
     def test_exact_read_only_allowlist(self):
         tools=self.rows[2]["result"]["tools"]
-        self.assertEqual({t["name"] for t in tools},{"ecosystem_summary","ecosystem_discover","ecosystem_service","ecosystem_operation","ecosystem_workloads","architecture_catalog","architecture_plan"})
+        self.assertEqual({t["name"] for t in tools},{"ecosystem_summary","ecosystem_discover","ecosystem_service","ecosystem_operation","ecosystem_workloads","architecture_catalog","architecture_plan","diagnostic_catalog","diagnostic_review"})
         self.assertTrue(all(t["annotations"]["readOnlyHint"] and not t["annotations"]["destructiveHint"] for t in tools))
     def test_paged_discovery(self):
         self.assertTrue(any(x["operation"]=="Invoke" and x["status"]=="mixed_observations" for x in self.content(3)["results"]))
@@ -77,6 +83,18 @@ class CompanionTests(unittest.TestCase):
         self.assertEqual(self.content(36)["verdict"],"BLOCKED_BY_RECORDED_FAILURE")
         self.assertEqual(self.rows[37]["error"]["code"],-32602)
         self.assertEqual(self.content(38)["verdict"],"REQUIRES_LIFECYCLE_REVIEW")
+    def test_diagnostic_advisory_tools(self):
+        cat=self.content(40)
+        self.assertEqual(len(cat["cases"]),3)
+        self.assertEqual(cat["syntheticCoverage"]["holdDecisions"],40957)
+        report=self.content(41)
+        self.assertEqual([x["decision"] for x in report["decisions"]],["HEALTHY","REPAIR","HEALTHY"])
+        self.assertEqual(report["repairAuthority"],"NONE")
+        self.assertEqual(report["currentHealth"],"NOT_CHECKED")
+        self.assertEqual(report["signatureVerification"],"NOT_CHECKED")
+        self.assertEqual(report["ledgerAcceptance"],"NOT_CHECKED")
+        self.assertTrue(self.rows[42]["result"]["isError"])
+        for i in (43,44,45):self.assertEqual(self.rows[i]["error"]["code"],-32602)
     def test_duplicate_json_rejected(self):
         self.assertEqual(self.rows[None]["error"]["code"],-32700)
 
