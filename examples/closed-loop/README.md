@@ -92,3 +92,7 @@ established. Restoration is a fixed test of one known corrupt object,
 not general agent-selected remediation. No live AWS calls were made.
 
 The existing evidence and registry coverage counts are unchanged.
+
+## Diagnostic-only extension
+
+See the [offline diagnostic policy lab](../healing-lab/README.md) for historical replay, finite fault-matrix tests, and advisory repair or HOLD decisions. Live repair execution is not implemented or validated in this extension.

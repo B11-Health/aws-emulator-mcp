@@ -40,3 +40,4 @@ examples/application-factory/** -text
 examples/supervisor-lab/** -text
 examples/observation-lab/** -text
 examples/closed-loop/** -text
+examples/healing-lab/repair_policy.py -text
