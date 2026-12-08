@@ -8,10 +8,10 @@ const list=(items)=>{const n=E("ul");for(const item of items)n.append(E("li",ite
 const pretty=s=>String(s).replaceAll("_"," ").replaceAll("-"," ").toLowerCase().replace(/^./,x=>x.toUpperCase());
 const status=s=>pill(pretty(s),["RECORDED_LOCAL_FIT","PASS","HEALTHY","complete"].includes(s)?"good":s==="PARTIAL_MATCH"?"neutral":"hold");
 const token=document.querySelector('meta[name="studio-token"]').content;
-const names={overview:"Overview",command:"Command center",mission:"Mission control",plan:"Engineering desk",apps:"Applications",capabilities:"AWS capabilities",diagnostics:"Diagnostics",build:"Build candidate",activity:"Activity"};
+const names={overview:"Overview",command:"Command center",desk:"Agent desk",mission:"Mission control",plan:"Engineering desk",apps:"Applications",capabilities:"AWS capabilities",diagnostics:"Diagnostics",build:"Build candidate",activity:"Activity"};
 let snapshot=null,selected=new Set(),history=[],busy=false,page="overview",serviceOffset=0,serviceQuery="",lastResult=null;
 function error(message){$("error").hidden=!message;$("error").textContent=message||""}
-function navigate(id){if(!names[id]||!snapshot)return;page=id;document.querySelectorAll(".page").forEach(n=>n.hidden=n.id!==id);document.querySelectorAll("[data-page]").forEach(n=>{if(n.dataset.page===id)n.setAttribute("aria-current","page");else n.removeAttribute("aria-current")});$("crumb").textContent=names[id];$("main").focus({preventScroll:true});window.scrollTo(0,0);if(id==="capabilities"&&!$("services").children.length)discover(0);if(id==="activity")renderHistory();if(id==="mission")renderMission();if(id==="command")refreshControl()}
+function navigate(id){if(!names[id]||!snapshot)return;page=id;document.querySelectorAll(".page").forEach(n=>n.hidden=n.id!==id);document.querySelectorAll("[data-page]").forEach(n=>{if(n.dataset.page===id)n.setAttribute("aria-current","page");else n.removeAttribute("aria-current")});$("crumb").textContent=names[id];$("main").focus({preventScroll:true});window.scrollTo(0,0);if(id==="capabilities"&&!$("services").children.length)discover(0);if(id==="activity")renderHistory();if(id==="mission")renderMission();if(id==="command")refreshControl();if(id==="desk")refreshDesk()}
 document.querySelectorAll("[data-page],[data-go]").forEach(n=>n.addEventListener("click",()=>navigate(n.dataset.page||n.dataset.go)));
 async function action(name,args,button,fromMission=false){
  if(missionRunning&&!fromMission){error("Pause the mission before running another action.");return null}
@@ -185,5 +185,81 @@ $("project-create").addEventListener("click",()=>changeControl("create",{title:$
 $("control-refresh").addEventListener("click",refreshControl);
 setInterval(()=>{if(page==="command")refreshControl()},2000);
 
-async function init(){try{const res=await fetch("/api/snapshot");if(!res.ok)throw Error("Evidence validation unavailable");snapshot=await res.json();$("loading").hidden=true;overview();const opt=(v,t)=>{const o=E("option",t);o.value=v;return o};put($("application"),opt("","Any reviewed application"),...snapshot.portfolio.applications.map(a=>opt(a.id,a.title)));$("application").value="order-intake";setMode();put($("mission-app"),...snapshot.portfolio.applications.map(a=>opt(a.id,a.title)));$("mission-app").value="order-intake";renderMission();put($("project-app"),...snapshot.portfolio.applications.map(a=>opt(a.id,a.title)));$("project-app").value="order-intake";if(!snapshot.commandCenterEnabled)$("control-banner").textContent="Persistent coordinator is not configured. Launch Studio with --state.";put($("diagnostic-run"),...snapshot.diagnostics.cases.map(x=>opt(x.run,x.evidenceKind+" · "+x.run.slice(-8))));$("loaded").textContent="Evidence loaded "+snapshot.loadedAt;navigate("overview")}catch(e){$("loading").hidden=true;error("Studio could not initialize: "+e.message)}}
+let deskData=null,deskBusy=false,deskMutation=false,deskLast="",deskParent=null;
+async function deskRequest(action,args){
+ const res=await fetch("/api/desk",{method:"POST",headers:{"Content-Type":"application/json","X-Studio-Token":token},body:JSON.stringify({action,args})});
+ const data=await res.json();if(!res.ok)throw Error(data.error||"Advisory request failed");return data
+}
+function clearDeskParent(){deskParent=null;$("desk-parent").hidden=true;$("desk-clear-parent").hidden=true;$("desk-project").disabled=false;$("desk-advisor").disabled=false}
+function deskOptions(id,values){const el=$(id),old=el.value;const options=values.map(([v,t])=>{const o=E("option",t);o.value=v;return o});put(el,...options);if(values.some(([v])=>v===old))el.value=old}
+async function refreshDesk(){
+ if(!snapshot?.agentDeskEnabled||deskBusy||deskMutation)return;
+ deskBusy=true;
+ try{
+  const d=await deskRequest("snapshot",{});deskData=d;
+  const raw=JSON.stringify(d);
+  if(raw!==deskLast){deskLast=raw;renderDesk(d)}
+  $("desk-banner").hidden=true;$("desk-content").hidden=false;
+ }catch(e){$("desk-banner").hidden=false;$("desk-banner").textContent=e.message;$("desk-content").hidden=true}finally{deskBusy=false}
+}
+async function deskAction(action,args,button){
+ if(deskMutation){error("An advisory request is already running.");return}deskMutation=true;button.disabled=true;error("");
+ if(action==="detail")$("desk-detail").hidden=true;
+ try{
+  while(deskBusy)await new Promise(r=>setTimeout(r,25));
+  deskBusy=true;const result=await deskRequest(action,args);
+  if(action==="create"){$("desk-question").value="";clearDeskParent();$("desk-detail").hidden=true}
+  if(action==="detail")showDeskDetail(result);
+  if(action==="review"||action==="cancel"){$("desk-detail").hidden=true}
+  deskLast="";
+ }catch(e){error(e.message)}finally{deskBusy=false;deskMutation=false;button.disabled=false;await refreshDesk()}
+}
+function renderDesk(d){
+ deskOptions("desk-project",d.projects.map(p=>[p.id,p.title+" · "+pretty(p.state)]));
+ deskOptions("desk-advisor",d.advisors.map(a=>[a.id,a.label]));
+ if(deskParent&&(!d.advisors.some(a=>a.id===$("desk-advisor").value)||!d.projects.some(p=>p.id===$("desk-project").value)))clearDeskParent();
+ $("desk-create").disabled=!d.projects.length||!d.advisors.length||deskMutation;
+ put($("desk-advisors"),...(d.advisors.length?d.advisors.map(a=>{
+ const n=E("div",null,"role-row"),g=E("div",null,"grow");g.append(E("strong",a.label),E("small",a.seen?"Last request "+new Date(a.seen*1000).toLocaleString():"Registered; not contacted"));const b=E("button","Revoke","link");b.addEventListener("click",()=>{if(window.confirm("Revoke this advisory credential?"))deskAction("revoke",{advisor:a.id},b)});n.append(E("span","AI","role-icon"),g,b);return n}):[E("p","No advisor sessions registered. See Agent Desk documentation.","note")]));
+ const labels={queued:"Queued",claimed:"Claimed",submitted:"Awaiting review",noted:"Reviewed · noted",rejected:"Reviewed · rejected",canceled:"Canceled",expired:"Expired"};
+ put($("desk-requests"),...(d.requests.length?d.requests.map(r=>{
+ const n=E("article",null,"advice-card"),head=E("div",null,"panel-head"),g=E("div",null,"grow");
+ g.append(E("strong",d.projects.find(p=>p.id===r.project)?.title||"Archived project"),E("small",d.advisors.find(a=>a.id===r.advisor)?.label||"Revoked advisor"));
+ head.append(g,pill(labels[r.state]||r.state,r.state==="submitted"||r.state==="expired"?"hold":"neutral"));
+ const b=E("button","Open conversation","btn secondary");b.addEventListener("click",()=>deskAction("detail",{request:r.id},b));
+ n.append(head,E("p",r.question,"question"),E("small",r.parent?"Follow-up assignment":"Initial assignment"),b);return n}):[E("div","No advisory assignments. Queue a question for a registered model session.","empty")]))
+}
+
+function showDeskDetail(r){
+ const out=E("div",null,"result");
+ out.append(E("h3","Question"),E("p",r.question,"advice-message"),E("div","Context SHA-256 "+r.context_hash,"hash"));
+ if(r.response){
+  out.append(pill("Unverified model advice","hold"),E("div",r.response.message,"advice-message"),
+    box(E("h3","Limitations"),E("p",r.response.limitations)),box(E("h3","Referenced task IDs"),list(r.response.references.length?r.response.references:["None provided"])));
+  const buttons=E("div",null,"advice-actions");
+  if(r.state==="submitted"){
+   for(const [label,decision] of [["Mark noted","noted"],["Reject advice","rejected"]]){
+    const b=E("button",label,"btn secondary");b.addEventListener("click",()=>deskAction("review",{request:r.id,decision},b));buttons.append(b)
+   }
+  }
+  if(deskData.advisors.some(a=>a.id===r.advisor)){
+   const b=E("button","Ask follow-up","btn primary");b.addEventListener("click",()=>{
+    deskParent=r.id;$("desk-project").value=r.project;$("desk-advisor").value=r.advisor;
+    $("desk-project").disabled=true;$("desk-advisor").disabled=true;$("desk-parent").textContent="Follow-up to: "+r.question.slice(0,150);$("desk-parent").hidden=false;$("desk-clear-parent").hidden=false;$("desk-question").focus()
+   });buttons.append(b)
+  }
+  out.append(buttons,E("p","Marking advice noted records review only; it does not validate the claims, authorize actions, or change the release gate.","note"))
+ }else{
+  out.append(E("p","No submitted response. State: "+pretty(r.state)));
+  if(["queued","claimed"].includes(r.state)){const b=E("button","Cancel assignment","btn secondary");b.addEventListener("click",()=>deskAction("cancel",{request:r.id},b));out.append(b)}
+ }
+ const details=E("details");details.append(E("summary","Inspect frozen project context"),E("pre",JSON.stringify(r.context,null,2)));out.append(details);
+ $("desk-detail").hidden=false;put($("desk-detail-body"),out);$("desk-detail").scrollIntoView({block:"nearest"})
+}
+$("desk-clear-parent").addEventListener("click",clearDeskParent);
+$("desk-refresh").addEventListener("click",refreshDesk);
+$("desk-create").addEventListener("click",()=>deskAction("create",{project:$("desk-project").value,advisor:$("desk-advisor").value,question:$("desk-question").value,parent:deskParent},$("desk-create")));
+setInterval(()=>{if(page==="desk")refreshDesk()},3000);
+
+async function init(){try{const res=await fetch("/api/snapshot");if(!res.ok)throw Error("Evidence validation unavailable");snapshot=await res.json();$("loading").hidden=true;overview();const opt=(v,t)=>{const o=E("option",t);o.value=v;return o};put($("application"),opt("","Any reviewed application"),...snapshot.portfolio.applications.map(a=>opt(a.id,a.title)));$("application").value="order-intake";setMode();put($("mission-app"),...snapshot.portfolio.applications.map(a=>opt(a.id,a.title)));$("mission-app").value="order-intake";renderMission();put($("project-app"),...snapshot.portfolio.applications.map(a=>opt(a.id,a.title)));$("project-app").value="order-intake";if(!snapshot.commandCenterEnabled)$("control-banner").textContent="Persistent coordinator is not configured. Launch Studio with --state.";if(!snapshot.agentDeskEnabled)$("desk-banner").textContent="Advisory desk is not configured. Launch Studio with --state.";put($("diagnostic-run"),...snapshot.diagnostics.cases.map(x=>opt(x.run,x.evidenceKind+" · "+x.run.slice(-8))));$("loaded").textContent="Evidence loaded "+snapshot.loadedAt;navigate("overview")}catch(e){$("loading").hidden=true;error("Studio could not initialize: "+e.message)}}
 init();

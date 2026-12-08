@@ -8,6 +8,7 @@ import application_portfolio as portfolio
 import diagnostic_registry as diagnostic
 import build_portable_order as blueprint
 from studio_control import Control,MAX_RESULT
+from studio_advice import Desk
 
 ROOT=Path(__file__).resolve().parents[1]
 UI=ROOT/"examples/studio"
@@ -26,10 +27,11 @@ class Studio:
         self.diag=diagnostic.build()
         self.loaded=stamp()
         self.control=Control(state,self) if state is not None else None
+        self.desk=Desk(self.control) if self.control is not None else None
     def snapshot(self):
         s=registry.summary(self.reg)
         keys=("modeledServices","modeledOperations","operationsWithRecordedCalls","operationsWithResponse","servicesWithResponse","unprobedOperations","recordedWorkloads","assertions","cleanupChecks","emulatorVersion","sdkVersion")
-        return {"version":"0.3.0","commandCenterEnabled":self.control is not None,"loadedAt":self.loaded,"summary":{k:s[k] for k in keys},
+        return {"version":"0.4.0","commandCenterEnabled":self.control is not None,"agentDeskEnabled":self.desk is not None,"loadedAt":self.loaded,"summary":{k:s[k] for k in keys},
             "portfolio":portfolio.catalog(self.apps),"architecture":planner.catalog(),
             "diagnostics":diagnostic.catalog(self.diag),"history":s["rawRunHistory"],"limits":dict(LIMITS)}
     def action(self,name,args):
@@ -88,8 +90,8 @@ def create_server(studio,port=0):
             self.reply(404,{"error":"Unknown route"})
         def do_POST(self):
             if not self.trusted():return self.reply(403,{"error":"Invalid Host"})
-            if self.path not in ("/api/action","/api/control","/api/worker"):return self.reply(404,{"error":"Unknown route"})
-            worker=self.path=="/api/worker"
+            if self.path not in ("/api/action","/api/control","/api/worker","/api/desk","/api/advisor"):return self.reply(404,{"error":"Unknown route"})
+            worker=self.path in ("/api/worker","/api/advisor")
             if worker:
                 auth=self.headers.get_all("Authorization") or []
                 if self.headers.get_all("Origin") or len(auth)!=1 or not auth[0].startswith("Bearer "):
@@ -118,6 +120,8 @@ def create_server(studio,port=0):
                 need(type(name) is str,"Invalid action")
                 if self.path=="/api/action":out=studio.action(name,args)
                 elif studio.control is None:raise ValueError("Command Center not configured")
+                elif self.path=="/api/advisor":out=studio.desk.advisor(credential,name,args)
+                elif self.path=="/api/desk":out=studio.desk.operator(name,args)
                 elif worker:out=studio.control.worker(credential,name,args)
                 elif name=="output":out=studio.control.output(args)
                 else:out=studio.control.control(name,args)

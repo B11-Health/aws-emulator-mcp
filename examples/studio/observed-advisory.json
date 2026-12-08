@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "scope": "Actual ChatGPT advisory response submitted through local MCP adapter; self-declared session identity, unverified advice",
+  "request": "91c85b702a7efdf629ef9a1b",
+  "contextSha256": "c2efdb09335da19310b149fe7a24843bc9b028b008179e71044506dc0270684f",
+  "application": "order-intake",
+  "state": "submitted",
+  "response": {
+    "limitations": "Advisory reasoning from the frozen project context, not a fresh cloud or emulator execution, IAM audit, or independent security attestation. All acceptance tests are proposals. The current context does not establish deployment compatibility, execution authenticity, or production readiness.",
+    "message": "Order intake \u2014 engineering release review\n\nRecorded evidence: the local architecture assessment selected order-intake with host coordination. The archived application report contains 31 assertions and five scoped cleanup checks. Two sequential orders returned 201 with totals of 850 and 1,275 cents; a duplicate returned 409 without replacing the original record, and invalid input returned 400 without a storage change. The reviewed package manifest has nine infrastructure resources and an exact source ZIP digest, but dependenciesPackaged=false and testExecution=NOT_RUN_BY_BUILDER. These observations are not a new deployment test.\n\nPriority 1 \u2014 Native runtime and deployability (HOLD).\nThe historical handler was invoked using TestInvokeMethod, and the trusted host wrote DynamoDB outside Lambda. The source-only candidate is not a complete deployable artifact. Acceptance: vendor and hash all runtime dependencies; verify the exact package on the target Lambda runtime; independently validate the template; then, in separately authorized staging, invoke the deployed HTTP route and observe the actual native conditional write through independent table readback. Check malformed payloads and verify no durable side effect.\n\nPriority 2 \u2014 Authorization and isolation (HOLD).\nThe proposed IAM scope is structural, not observed enforcement. Acceptance: use distinct scoped caller principals and a separate observer. Prove allowed invocation succeeds, missing/denied authorization fails, and the function role cannot read, scan, delete or write unrelated tables. Verify a denied operation produces no state change and no credential or private payload disclosure. Review direct Lambda invocation restrictions separately.\n\nPriority 3 \u2014 Concurrency, uncertain commits and operational recovery (HOLD).\nSequential duplicate rejection does not prove correctness under overlapping requests or lost acknowledgements. Acceptance: synchronize competing clients on one ID with different quantities, require one durable winner and correct conflict behavior; inject a lost reply after a verified commit, retry the same ID, and reconcile through an authorized observer without duplicate effects. Exercise failure before commit, throttling, resource disappearance, rollback and explicit table retention/cleanup decisions. Record costs and rollback procedures before any release.\n\nRecommendation: retain HOLD. Prioritize the complete immutable artifact and native runtime test, then authorization and fault/concurrency tests. Treat each result as a scoped new observation, never as automatic production approval.",
+    "references": [
+      "deef0bebe682e2c737f3dad7",
+      "d3605d44e5179eba28097370",
+      "9df081fb58598ef1137bc2f0"
+    ],
+    "scope": {
+      "deployment": "HOLD",
+      "executionAuthority": "NONE",
+      "factualVerification": "NOT_PERFORMED",
+      "identityAssurance": "LOCAL_CREDENTIAL_ONLY",
+      "kind": "MODEL_ADVISORY_ONLY",
+      "repairAuthority": "NONE"
+    }
+  },
+  "question": "Review the verified order-intake project. Identify the three highest-priority engineering risks and the next acceptance tests required before any production deployment. Separate actual evidence from recommendations.",
+  "humanReview": "PENDING",
+  "deployment": "HOLD"
+}

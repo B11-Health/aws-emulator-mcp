@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "scope": "isolated Chrome and disposable persistent project; actual clientWidth checks",
+  "checks": [
+    "overview loaded",
+    "coordinator loaded",
+    "UI create",
+    "UI pause",
+    "UI resume",
+    "UI cancel",
+    "advisory desk loaded",
+    "UI advisory assignment",
+    "advice awaits review",
+    "advice rendered as text",
+    "follow-up selected",
+    "follow-up queued",
+    "original response reopened",
+    "advice noted",
+    "ten pages fit actual 1440px viewport",
+    "ten pages fit actual 1024px viewport",
+    "ten pages fit actual 768px viewport",
+    "ten pages fit actual 390px viewport",
+    "ten pages fit actual 320px viewport"
+  ],
+  "result": "PASS"
+}
