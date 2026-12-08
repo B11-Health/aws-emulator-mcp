@@ -94,3 +94,7 @@ python -B -m unittest discover -s tests -p test_factory_supervisor.py -v
 
 The tests are offline. Linux ledger tests require cryptography;
 signature tests skip if the optional backend is unavailable.
+
+## Next experiment
+
+See the [separate-process observation lab](../observation-lab/README.md) for actual live state readback, challenge-bound data, deliberate corruption detection, and independent-process cleanup observation. It is not yet integrated with the supervisor ledger or a separate security identity.
