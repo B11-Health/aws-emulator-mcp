@@ -25,3 +25,9 @@ examples/app-benchmark/evidence/*.json text eol=lf
 # Signed evidence binds verifier and attestation code bytes.
 scripts/verify_app_evidence.py text eol=lf
 scripts/app_evidence_attestation.py text eol=lf
+
+# Exact recovered ecosystem evidence/source bytes (including compressed inventory).
+examples/ecosystem/astra/** -text
+examples/ecosystem/native/** -text
+examples/ecosystem/routing/** -text
+examples/ecosystem/manifest.json text eol=lf

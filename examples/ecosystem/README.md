@@ -1,0 +1,129 @@
+# AWS Ecosystem Intelligence Registry (experimental)
+
+This source-checkout prototype consolidates the recovered AWS-ECOSYSTEM-01
+Astra work, a separate native coverage audit, and a new EventBridge-to-SQS
+routing experiment. It is not an AWS compatibility certification.
+
+## Query the capability inventory without contacting AWS
+
+From the repository root with Python 3.10+:
+
+```sh
+python scripts/ecosystem_registry.py summary
+python scripts/ecosystem_registry.py discover --query compute --limit 20
+python scripts/ecosystem_registry.py discover --service lambda --query Invoke
+python scripts/ecosystem_registry.py operation events TestEventPattern
+python scripts/ecosystem_registry.py service bedrock
+python scripts/ecosystem_registry.py workloads
+python scripts/ecosystem_registry.py catalog
+```
+
+The frozen inventory enumerates 456 SDK identifiers and 20,786 operations
+from Botocore 1.44.20. Evidence is from native emulator 1.0.322 only. The
+registry recognizes 54 distinct service/operation pairs with recorded call
+attempts, including 51 with successful responses, across 20 SDK identifiers.
+The remaining 20,732 operations lack call-trace observations in this registry.
+These are *snapshot-specific observations*, not an AWS-wide coverage percentage.
+The nine scoped scenario records include overlapping SSM, Logs and EventBridge
+tests from different experiments. They contain 28 recorded assertions and 14
+named-resource absence checks, not 28 independent complete application tests.
+
+Service categories are a curated subset; other modeled identifiers are
+explicitly uncategorized. The catalog contains all modeled identifiers.
+
+## Read-only MCP companion
+
+Launch `python scripts/ecosystem_mcp.py` as a separate stdio MCP server,
+with an absolute path to this source checkout in the client configuration:
+
+```json
+{
+  "mcpServers": {
+    "aws-ecosystem-registry": {
+      "command": "python",
+      "args": ["ABSOLUTE_PATH_TO_REPO/scripts/ecosystem_mcp.py"]
+    }
+  }
+}
+```
+
+The companion exposes exactly five tools:
+`ecosystem_summary`, `ecosystem_discover`, `ecosystem_service`,
+`ecosystem_operation`, and `ecosystem_workloads`. Discovery has an explicit
+offset and a maximum page of 100 results. The existing MCP dispatcher is reused
+in a dedicated process with its tool and function maps replaced, so the
+execution tools are unavailable in this process. A Python audit hook rejects
+common network and child-process actions; it is not an OS sandbox.
+The companion does not need an emulator, Docker, SDK packages or cloud
+credentials. It is a source-checkout developer tool, not a change to the
+installed default MCP or npm package.
+
+## Interpreting the evidence
+
+| Operation status | Meaning |
+|---|---|
+| modeled_unprobed | SDK model exists; no recorded call trace in this snapshot |
+| observed_response | One or more successful HTTP responses in the archived traces |
+| mixed_observations | Successful and unsuccessful recorded calls; inspect inputs/errors |
+| observed_non_success | Only non-success observations; inspect exact error class |
+
+An expected not-found error is not evidence that an operation is unsupported.
+An explicit not-implemented error is kept separately in the observation counts.
+Successful stateful, cross-service and workflow-runtime assertions are tracked
+at scenario level, not generalized to every operation in a service. Native
+prototype cases with boolean checks but no raw call trace are explicitly
+marked as such. Execution authenticity, production parity and OS-level
+isolation remain unverified.
+
+## Recovered evidence and new routing proof
+
+The manifest pins the exact bytes of the 23 archived inputs and is itself
+pinned by the registry source. Original Astra source revisions and all five raw
+reports are preserved. The independent cleanup observer binds both original
+report hashes and six absence checks per report. A subsequent passing report
+does not erase earlier failures. The frozen inventory can be independently
+regenerated offline with the recovered inventory generator and the same
+installed SDK.
+
+The new EventBridge test configured a dedicated event bus, rule and SQS target,
+submitted a draft event and an approved event, and checked that only the
+approved marker appeared within five bounded receive calls. Nine assertions
+and four scoped cleanup checks passed. This does not prove exactly-once
+delivery or IAM enforcement. The initial attempt stopped because it assumed
+a loopback-shaped queue identifier. The emulator returned an AWS-shaped
+identifier; the real request destination was still constrained by the
+reviewed HTTPS/socket guard. The initial queue was subsequently removed
+after its ARN was checked, and its absence was verified. The original
+blocked report, URL diagnostic and cleanup report are retained; the inline
+URL diagnostic's calls are excluded from promotion because its separate
+source was not archived.
+
+The Astra diagnostic also records four rejected EventBridge TestEventPattern
+inputs using +00:00 and four successful Z-formatted inputs. This is an
+observed input-subset limitation, not a proven deviation from live AWS.
+
+## Next portfolio
+
+| Domain | Next evidence gate |
+|---|---|
+| Serverless | Lambda handler invocation and API Gateway integration, output/negative controls |
+| Containers | ECR/ECS resource lifecycle; distinguish registration from task execution |
+| Relational | RDS metadata and an actual SQL transaction if local data plane exists |
+| Security | Scoped KMS and IAM semantics, synthetic secrets only |
+| Infrastructure | CloudFormation create/update/delete and independent resource inspection |
+| Analytics | Glue catalog/Athena query if local implementation supports it |
+| AI/ML | Bedrock-runtime inference only if a real local inference backend is available |
+
+These are proposed tests, not observed capabilities.
+
+## Regression tests
+
+```sh
+python -B -m unittest discover -s tests -p "test_ecosystem*.py" -v
+```
+
+The registry validates manifest/source byte consistency, scenario-specific
+expected values, cleanup scope, report identity and the recorded outcome
+classes. It is a historical consistency index, not a general untrusted
+evidence ingestion system or signed execution attestation. The source checkout
+must be trusted. Archive inputs use exact Git bytes across operating systems.

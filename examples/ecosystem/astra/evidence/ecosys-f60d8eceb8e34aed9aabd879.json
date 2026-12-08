@@ -1,0 +1,719 @@
+{
+  "schemaVersion": "1.0.0",
+  "run": "ecosys-f60d8eceb8e34aed9aabd879",
+  "baseCommit": "bfc850dba1d014c6d36225b394ce124b43fa3fc5",
+  "started": "2026-12-08T09:56:21.211557+00:00",
+  "origin": "https://127.0.0.1:9297",
+  "region": "us-east-1",
+  "sdk": "1.44.20",
+  "sourceSha256": "7b4c964c84ff128fc69e432c5c8157aefa1f680bac62b8925cd5928e072eb42b",
+  "probes": [
+    {
+      "service": "lambda",
+      "operation": "ListFunctions",
+      "parameters": {
+        "MaxItems": 1
+      },
+      "listField": "Functions",
+      "outcome": "observed",
+      "firstPageCount": 0
+    },
+    {
+      "service": "apigateway",
+      "operation": "GetRestApis",
+      "parameters": {
+        "limit": 1
+      },
+      "listField": "items",
+      "outcome": "observed",
+      "firstPageCount": 0
+    },
+    {
+      "service": "stepfunctions",
+      "operation": "ListStateMachines",
+      "parameters": {
+        "maxResults": 1
+      },
+      "listField": "stateMachines",
+      "outcome": "observed",
+      "firstPageCount": 0
+    },
+    {
+      "service": "events",
+      "operation": "ListEventBuses",
+      "parameters": {
+        "Limit": 1
+      },
+      "listField": "EventBuses",
+      "outcome": "observed",
+      "firstPageCount": 1
+    },
+    {
+      "service": "sns",
+      "operation": "ListTopics",
+      "parameters": {},
+      "listField": "Topics",
+      "outcome": "observed",
+      "firstPageCount": 0
+    },
+    {
+      "service": "kms",
+      "operation": "ListKeys",
+      "parameters": {
+        "Limit": 1
+      },
+      "listField": "Keys",
+      "outcome": "observed",
+      "firstPageCount": 0
+    },
+    {
+      "service": "iam",
+      "operation": "ListRoles",
+      "parameters": {
+        "MaxItems": 1
+      },
+      "listField": "Roles",
+      "outcome": "observed",
+      "firstPageCount": 0
+    },
+    {
+      "service": "cloudformation",
+      "operation": "ListStacks",
+      "parameters": {},
+      "listField": "StackSummaries",
+      "outcome": "observed",
+      "firstPageCount": 0
+    },
+    {
+      "service": "ec2",
+      "operation": "DescribeVpcs",
+      "parameters": {
+        "MaxResults": 5
+      },
+      "listField": "Vpcs",
+      "outcome": "observed",
+      "firstPageCount": 1
+    },
+    {
+      "service": "rds",
+      "operation": "DescribeDBInstances",
+      "parameters": {
+        "MaxRecords": 20
+      },
+      "listField": "DBInstances",
+      "outcome": "observed",
+      "firstPageCount": 0
+    },
+    {
+      "service": "ecs",
+      "operation": "ListClusters",
+      "parameters": {
+        "maxResults": 1
+      },
+      "listField": "clusterArns",
+      "outcome": "observed",
+      "firstPageCount": 0
+    },
+    {
+      "service": "bedrock",
+      "operation": "ListFoundationModels",
+      "parameters": {},
+      "listField": "modelSummaries",
+      "outcome": "observed",
+      "firstPageCount": 131
+    }
+  ],
+  "cases": [
+    {
+      "id": "parameter",
+      "checks": [
+        {
+          "name": "rejection preserved revision",
+          "observed": [
+            "draft",
+            1
+          ],
+          "expected": [
+            "draft",
+            1
+          ]
+        },
+        {
+          "name": "published revision",
+          "observed": [
+            "approved",
+            2
+          ],
+          "expected": [
+            "approved",
+            2
+          ]
+        }
+      ],
+      "cleanup": [
+        {
+          "resource": "/ecosys-f60d8eceb8e34aed9aabd879/revision",
+          "absence": "verified"
+        }
+      ],
+      "behavior": "pass"
+    },
+    {
+      "id": "audit_log",
+      "checks": [
+        {
+          "name": "one accepted event",
+          "observed": [
+            "ecosys-f60d8eceb8e34aed9aabd879"
+          ],
+          "expected": [
+            "ecosys-f60d8eceb8e34aed9aabd879"
+          ]
+        }
+      ],
+      "cleanup": [
+        {
+          "resource": "/ecosys-f60d8eceb8e34aed9aabd879",
+          "absence": "verified"
+        }
+      ],
+      "behavior": "pass"
+    },
+    {
+      "id": "event_bus",
+      "checks": [
+        {
+          "name": "bus identity",
+          "observed": "arn:aws:events:us-east-1:000000000000:event-bus/ecosys-f60d8eceb8e34aed9aabd879",
+          "expected": "arn:aws:events:us-east-1:000000000000:event-bus/ecosys-f60d8eceb8e34aed9aabd879"
+        }
+      ],
+      "cleanup": [
+        {
+          "resource": "ecosys-f60d8eceb8e34aed9aabd879",
+          "absence": "verified"
+        }
+      ],
+      "behavior": "failed",
+      "error": "ClientError"
+    },
+    {
+      "id": "topic_delivery",
+      "checks": [
+        {
+          "name": "queue identity",
+          "observed": "arn:aws:sqs:us-east-1:000000000000:ecosys-f60d8eceb8e34aed9aabd879",
+          "expected": "arn:aws:sqs:us-east-1:000000000000:ecosys-f60d8eceb8e34aed9aabd879"
+        },
+        {
+          "name": "topic identity",
+          "observed": "arn:aws:sns:us-east-1:000000000000:ecosys-f60d8eceb8e34aed9aabd879",
+          "expected": "arn:aws:sns:us-east-1:000000000000:ecosys-f60d8eceb8e34aed9aabd879"
+        },
+        {
+          "name": "only published marker in observation window",
+          "observed": [
+            "ecosys-f60d8eceb8e34aed9aabd879"
+          ],
+          "expected": [
+            "ecosys-f60d8eceb8e34aed9aabd879"
+          ]
+        }
+      ],
+      "cleanup": [
+        {
+          "resource": "arn:aws:sns:us-east-1:000000000000:ecosys-f60d8eceb8e34aed9aabd879:a504e580-458d-4ebd-9ab0-4c296ecc3c8c",
+          "absence": "verified"
+        },
+        {
+          "resource": "arn:aws:sns:us-east-1:000000000000:ecosys-f60d8eceb8e34aed9aabd879",
+          "absence": "verified"
+        },
+        {
+          "resource": "ecosys-f60d8eceb8e34aed9aabd879",
+          "absence": "verified"
+        }
+      ],
+      "behavior": "pass"
+    }
+  ],
+  "calls": [
+    {
+      "case": "preflight",
+      "phase": "preflight",
+      "service": "sts",
+      "operation": "GetCallerIdentity",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "probe",
+      "phase": "read_only",
+      "service": "lambda",
+      "operation": "ListFunctions",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "probe",
+      "phase": "read_only",
+      "service": "apigateway",
+      "operation": "GetRestApis",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "probe",
+      "phase": "read_only",
+      "service": "stepfunctions",
+      "operation": "ListStateMachines",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "probe",
+      "phase": "read_only",
+      "service": "events",
+      "operation": "ListEventBuses",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "probe",
+      "phase": "read_only",
+      "service": "sns",
+      "operation": "ListTopics",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "probe",
+      "phase": "read_only",
+      "service": "kms",
+      "operation": "ListKeys",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "probe",
+      "phase": "read_only",
+      "service": "iam",
+      "operation": "ListRoles",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "probe",
+      "phase": "read_only",
+      "service": "cloudformation",
+      "operation": "ListStacks",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "probe",
+      "phase": "read_only",
+      "service": "ec2",
+      "operation": "DescribeVpcs",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "probe",
+      "phase": "read_only",
+      "service": "rds",
+      "operation": "DescribeDBInstances",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "probe",
+      "phase": "read_only",
+      "service": "ecs",
+      "operation": "ListClusters",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "probe",
+      "phase": "read_only",
+      "service": "bedrock",
+      "operation": "ListFoundationModels",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "parameter",
+      "phase": "precondition",
+      "service": "ssm",
+      "operation": "GetParameter",
+      "http": 400,
+      "code": "ParameterNotFound",
+      "result": "api_error"
+    },
+    {
+      "case": "parameter",
+      "phase": "positive",
+      "service": "ssm",
+      "operation": "PutParameter",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "parameter",
+      "phase": "negative",
+      "service": "ssm",
+      "operation": "PutParameter",
+      "http": 400,
+      "code": "ParameterAlreadyExists",
+      "result": "api_error"
+    },
+    {
+      "case": "parameter",
+      "phase": "observe",
+      "service": "ssm",
+      "operation": "GetParameter",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "parameter",
+      "phase": "positive",
+      "service": "ssm",
+      "operation": "PutParameter",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "parameter",
+      "phase": "observe",
+      "service": "ssm",
+      "operation": "GetParameter",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "parameter",
+      "phase": "cleanup",
+      "service": "ssm",
+      "operation": "DeleteParameter",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "parameter",
+      "phase": "cleanup",
+      "service": "ssm",
+      "operation": "GetParameter",
+      "http": 400,
+      "code": "ParameterNotFound",
+      "result": "api_error"
+    },
+    {
+      "case": "audit_log",
+      "phase": "precondition",
+      "service": "logs",
+      "operation": "DescribeLogStreams",
+      "http": 400,
+      "code": "ResourceNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "audit_log",
+      "phase": "positive",
+      "service": "logs",
+      "operation": "CreateLogGroup",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "audit_log",
+      "phase": "positive",
+      "service": "logs",
+      "operation": "CreateLogStream",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "audit_log",
+      "phase": "positive",
+      "service": "logs",
+      "operation": "PutLogEvents",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "audit_log",
+      "phase": "negative",
+      "service": "logs",
+      "operation": "PutLogEvents",
+      "http": 400,
+      "code": "ResourceNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "audit_log",
+      "phase": "observe",
+      "service": "logs",
+      "operation": "GetLogEvents",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "audit_log",
+      "phase": "cleanup",
+      "service": "logs",
+      "operation": "DeleteLogGroup",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "audit_log",
+      "phase": "cleanup",
+      "service": "logs",
+      "operation": "DescribeLogStreams",
+      "http": 400,
+      "code": "ResourceNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "event_bus",
+      "phase": "precondition",
+      "service": "events",
+      "operation": "DescribeEventBus",
+      "http": 400,
+      "code": "ResourceNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "event_bus",
+      "phase": "positive",
+      "service": "events",
+      "operation": "CreateEventBus",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "event_bus",
+      "phase": "observe",
+      "service": "events",
+      "operation": "DescribeEventBus",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "event_bus",
+      "phase": "positive",
+      "service": "events",
+      "operation": "TestEventPattern",
+      "http": 400,
+      "code": "ValidationException",
+      "result": "api_error"
+    },
+    {
+      "case": "event_bus",
+      "phase": "cleanup",
+      "service": "events",
+      "operation": "DeleteEventBus",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "event_bus",
+      "phase": "cleanup",
+      "service": "events",
+      "operation": "DescribeEventBus",
+      "http": 400,
+      "code": "ResourceNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "topic_delivery",
+      "phase": "precondition",
+      "service": "sqs",
+      "operation": "GetQueueUrl",
+      "http": 400,
+      "code": "AWS.SimpleQueueService.NonExistentQueue",
+      "result": "api_error"
+    },
+    {
+      "case": "topic_delivery",
+      "phase": "precondition",
+      "service": "sns",
+      "operation": "GetTopicAttributes",
+      "http": 404,
+      "code": "NotFound",
+      "result": "api_error"
+    },
+    {
+      "case": "topic_delivery",
+      "phase": "positive",
+      "service": "sqs",
+      "operation": "CreateQueue",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "topic_delivery",
+      "phase": "positive",
+      "service": "sqs",
+      "operation": "GetQueueAttributes",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "topic_delivery",
+      "phase": "positive",
+      "service": "sqs",
+      "operation": "SetQueueAttributes",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "topic_delivery",
+      "phase": "positive",
+      "service": "sns",
+      "operation": "CreateTopic",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "topic_delivery",
+      "phase": "positive",
+      "service": "sns",
+      "operation": "Subscribe",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "topic_delivery",
+      "phase": "negative",
+      "service": "sns",
+      "operation": "Publish",
+      "http": 404,
+      "code": "NotFound",
+      "result": "api_error"
+    },
+    {
+      "case": "topic_delivery",
+      "phase": "positive",
+      "service": "sns",
+      "operation": "Publish",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "topic_delivery",
+      "phase": "observe",
+      "service": "sqs",
+      "operation": "ReceiveMessage",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "topic_delivery",
+      "phase": "observe",
+      "service": "sqs",
+      "operation": "DeleteMessage",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "topic_delivery",
+      "phase": "observe",
+      "service": "sqs",
+      "operation": "ReceiveMessage",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "topic_delivery",
+      "phase": "observe",
+      "service": "sqs",
+      "operation": "ReceiveMessage",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "topic_delivery",
+      "phase": "observe",
+      "service": "sqs",
+      "operation": "ReceiveMessage",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "topic_delivery",
+      "phase": "cleanup",
+      "service": "sns",
+      "operation": "Unsubscribe",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "topic_delivery",
+      "phase": "cleanup",
+      "service": "sns",
+      "operation": "GetSubscriptionAttributes",
+      "http": 404,
+      "code": "NotFound",
+      "result": "api_error"
+    },
+    {
+      "case": "topic_delivery",
+      "phase": "cleanup",
+      "service": "sns",
+      "operation": "DeleteTopic",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "topic_delivery",
+      "phase": "cleanup",
+      "service": "sns",
+      "operation": "GetTopicAttributes",
+      "http": 404,
+      "code": "NotFound",
+      "result": "api_error"
+    },
+    {
+      "case": "topic_delivery",
+      "phase": "cleanup",
+      "service": "sqs",
+      "operation": "GetQueueUrl",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "topic_delivery",
+      "phase": "cleanup",
+      "service": "sqs",
+      "operation": "DeleteQueue",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "topic_delivery",
+      "phase": "cleanup",
+      "service": "sqs",
+      "operation": "GetQueueUrl",
+      "http": 400,
+      "code": "AWS.SimpleQueueService.NonExistentQueue",
+      "result": "api_error"
+    }
+  ],
+  "parity": "unmeasured",
+  "host": {
+    "build": [
+      "Version: 1.0.322",
+      "Release date: 2026.11.10",
+      "Commit: 7753983c6e495ec3612695b1336bf4936fc7b7fd"
+    ],
+    "listenerPid": 67537,
+    "telemetryFlag": "off",
+    "caFileSha256": "4065a607698cccec64711cd07b1ad47e472721fc15e54016ff50b554c848b9a6"
+  },
+  "account": "000000000000",
+  "result": "review",
+  "finished": "2026-12-08T09:56:27.559703+00:00"
+}

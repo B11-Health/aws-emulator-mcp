@@ -1,0 +1,62 @@
+"""Read-only MCP companion for the versioned historical capability registry.
+
+Uses the existing MCP protocol dispatcher in a dedicated process, replacing
+its tool catalog and dispatch map completely. Never executes an AWS operation.
+"""
+import json
+from pathlib import Path
+import sys
+
+import ecosystem_registry as registry
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"src"))
+
+def serve():
+    # Deny common Python networking/process actions in this offline companion.
+    # This is defense in depth, not an OS-level sandbox.
+    def guard(event,args):
+        if event.startswith("socket.") or event in ("subprocess.Popen","os.system","os.exec","os.posix_spawn","os.spawn"):
+            raise RuntimeError("offline registry: network/process action denied")
+    sys.addaudithook(guard)
+    from aws_emulator_mcp import server
+    reg=registry.build()
+    def find(service=None,query="",offset=0,limit=50):
+        return registry.discover(reg,service,query,offset,limit)
+    def service(service):
+        return registry.service_row(reg,service,False)
+    def operation(service,operation):
+        return registry.operation(reg,service,operation)
+    def workloads(service=None):
+        if service is not None:
+            registry.require(service in reg["services"],"unknown modeled service")
+        return {"workloads":[x for x in reg["workloads"] if service is None or service in x["services"]],
+                "executionAuthenticity":"UNVERIFIED","productionParity":"UNVERIFIED"}
+    string={"type":"string"}
+    tools=[
+        server.spec("ecosystem_summary","Summarize pinned historical AWS operation observations and workload checks; no live AWS calls."),
+        server.spec("ecosystem_discover","Page through modeled SDK services or operations and their recorded status. Modeled is not implemented.",
+                    {"service":string,"query":string,"offset":{"type":"integer","minimum":0,"maximum":30000},"limit":{"type":"integer","minimum":1,"maximum":100}}),
+        server.spec("ecosystem_service","Inspect a service's recorded coverage and workload references, not a service-wide support verdict.",{"service":string},("service",)),
+        server.spec("ecosystem_operation","Inspect exact operation observations, errors, evidence references and limitations.",{"service":string,"operation":string},("service","operation")),
+        server.spec("ecosystem_workloads","List recorded scoped integration scenarios and their explicit limitations.",{"service":string}),
+    ]
+    for tool in tools:
+        tool["annotations"]={"readOnlyHint":True,"destructiveHint":False,"idempotentHint":True,"openWorldHint":False}
+    server.TOOLS=tools
+    server.FUNCTIONS={"ecosystem_summary":lambda:registry.summary(reg),"ecosystem_discover":find,
+                      "ecosystem_service":service,"ecosystem_operation":operation,"ecosystem_workloads":workloads}
+    server.SERVER_INFO={"name":"aws-emulator-ecosystem-registry","version":"0.1.0"}
+    def parse_line(raw):
+        if len(raw)>server.MAX_LINE_BYTES:
+            return server._rpc_error(None,-32600,"Request exceeds input size limit")
+        try:
+            message=registry.safe.parse_json(raw)
+        except (ValueError,RuntimeError,UnicodeError):
+            return server._rpc_error(None,-32700,"Parse error")
+        return server.handle(message)
+    server.parse_line=parse_line
+    server.main()
+
+if __name__=="__main__":
+    serve()

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0.0",
+  "run": "ecosys-e6738120c0864af68d1c2dab",
+  "baseCommit": "bfc850dba1d014c6d36225b394ce124b43fa3fc5",
+  "started": "2026-12-08T10:09:32.322377+00:00",
+  "origin": "https://127.0.0.1:9297",
+  "region": "us-east-1",
+  "sdk": "1.44.20",
+  "sourceSha256": "4fa7a6004ed72c7b5027b094530d0dc4445faf048ee41e57065901d43f7fd934",
+  "probes": [],
+  "cases": [],
+  "calls": [
+    {
+      "case": "preflight",
+      "phase": "preflight",
+      "service": "sts",
+      "operation": "GetCallerIdentity",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "failed-routing-url-diagnostic",
+      "phase": "observe",
+      "service": "sqs",
+      "operation": "GetQueueUrl",
+      "http": 200,
+      "result": "responded"
+    }
+  ],
+  "parity": "unmeasured",
+  "account": "000000000000",
+  "result": "review",
+  "finished": "2026-12-08T10:09:32.400894+00:00",
+  "observedQueueUrl": "https://sqs.us-east-1.amazonaws.com/000000000000/ecosys-6393b52ad7f047b58676ea83",
+  "originalRun": "ecosys-6393b52ad7f047b58676ea83"
+}

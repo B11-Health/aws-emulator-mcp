@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "mode": "trusted-native-fixed-stateful",
+  "emulatorVersion": "Version: 1.0.322",
+  "sdkVersion": "1.44.20",
+  "account": "000000000000",
+  "endpoint": "https://127.0.0.1:9297",
+  "cases": [
+    {
+      "case": "configuration-lifecycle",
+      "service": "ssm",
+      "resourceName": "/mcp-lab/mcp-wide-4fdcf4cf24a448bd",
+      "checks": {
+        "read_original": true,
+        "duplicate_rejected": true,
+        "update_persisted": true
+      },
+      "cleanup": "verified_absent",
+      "status": "PASS"
+    },
+    {
+      "case": "observability-roundtrip",
+      "service": "logs",
+      "resourceName": "/mcp-lab/mcp-wide-4fdcf4cf24a448bd",
+      "checks": {
+        "log_persisted": true,
+        "missing_stream_rejected": true
+      },
+      "cleanup": "verified_absent",
+      "status": "PASS"
+    },
+    {
+      "case": "event-bus-acknowledgement",
+      "service": "events",
+      "resourceName": "mcp-wide-4fdcf4cf24a448bd",
+      "checks": {
+        "bus_persisted": true,
+        "event_accepted": true
+      },
+      "cleanup": "verified_absent",
+      "note": "Acknowledgement only; no rule or delivery claimed.",
+      "status": "PASS"
+    },
+    {
+      "case": "workflow-execution",
+      "service": "stepfunctions",
+      "resourceName": "arn:aws:states:us-east-1:000000000000:stateMachine:mcp-wide-4fdcf4cf24a448bd",
+      "checks": {
+        "definition_persisted": true,
+        "accepted_execution": true,
+        "rejected_execution": true
+      },
+      "cleanup": "verified_absent",
+      "note": "Synthetic workflow; no IAM enforcement or external task invocation claimed. Execution history retention not asserted.",
+      "status": "PASS"
+    }
+  ],
+  "sourceSha256": "0de455afe46fc1b33b35490e43d61a373782eda6a9f01d2ddd9eb86ba067db28",
+  "scope": "Synthetic local named resource lifecycle; no OS sandbox or AWS parity claim."
+}

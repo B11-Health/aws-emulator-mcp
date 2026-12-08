@@ -1,0 +1,62 @@
+"""Subprocess protocol and tool-allowlist tests for the offline companion."""
+import json
+from pathlib import Path
+import subprocess
+import sys
+import unittest
+
+ROOT=Path(__file__).resolve().parents[1]
+SCRIPT=ROOT/"scripts/ecosystem_mcp.py"
+
+def req(i,method,params=None):
+    r={"jsonrpc":"2.0","id":i,"method":method}
+    if params is not None:r["params"]=params
+    return r
+
+def call(i,name,args=None,modern=False):
+    p={"name":name,"arguments":args or {}}
+    if modern:p["_meta"]={"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}
+    return req(i,"tools/call",p)
+
+class CompanionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        requests=[req(1,"initialize",{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"qa","version":"1"}}),
+            {"jsonrpc":"2.0","method":"notifications/initialized"},req(2,"tools/list"),
+            call(3,"ecosystem_discover",{"service":"lambda","query":"Invoke","limit":10}),
+            call(4,"s3_create_bucket",{"bucket":"not-allowed"}),call(5,"ecosystem_summary",modern=True),
+            call(6,"ecosystem_operation",{"service":"events","operation":"TestEventPattern"}),
+            call(7,"ecosystem_workloads",{"service":"stepfunctions"}),call(8,"ecosystem_service",{"service":"bedrock"}),
+            call(9,"ecosystem_discover",{"limit":101}),call(10,"ecosystem_operation",{"service":"lambda","operation":"invented"}),
+            call(11,"aws_sdk_invoke",{"service":"s3","operation":"CreateBucket"})]
+        text="\n".join(map(json.dumps,requests))+'\n{"jsonrpc":"2.0","id":12,"id":13,"method":"tools/list"}\n'
+        r=subprocess.run([sys.executable,"-B",str(SCRIPT)],input=text,capture_output=True,text=True,timeout=20,cwd=ROOT)
+        if r.returncode:raise RuntimeError(r.stderr)
+        cls.rows={x["id"]:x for x in map(json.loads,r.stdout.splitlines())}
+    def content(self,i):return json.loads(self.rows[i]["result"]["content"][0]["text"])
+    def test_legacy_identity(self):
+        self.assertEqual(self.rows[1]["result"]["serverInfo"]["name"],"aws-emulator-ecosystem-registry")
+    def test_exact_read_only_allowlist(self):
+        tools=self.rows[2]["result"]["tools"]
+        self.assertEqual({t["name"] for t in tools},{"ecosystem_summary","ecosystem_discover","ecosystem_service","ecosystem_operation","ecosystem_workloads"})
+        self.assertTrue(all(t["annotations"]["readOnlyHint"] and not t["annotations"]["destructiveHint"] for t in tools))
+    def test_paged_discovery(self):
+        self.assertTrue(any(x["operation"]=="Invoke" and x["status"]=="modeled_unprobed" for x in self.content(3)["results"]))
+    def test_execution_tools_rejected(self):
+        for i in (4,11):self.assertEqual(self.rows[i]["error"]["code"],-32602)
+    def test_modern_summary(self):
+        self.assertEqual(self.rows[5]["result"]["resultType"],"complete")
+        self.assertEqual(self.content(5)["modeledOperations"],20786)
+    def test_mixed_evidence(self):
+        self.assertEqual(self.content(6)["status"],"mixed_observations")
+    def test_filtered_workloads_and_service(self):
+        self.assertEqual(self.content(7)["workloads"][0]["id"],"workflow-execution")
+        self.assertEqual(self.content(8)["operationsWithResponse"],1)
+    def test_bad_arguments_and_operation(self):
+        self.assertEqual(self.rows[9]["error"]["code"],-32602)
+        self.assertTrue(self.rows[10]["result"]["isError"])
+    def test_duplicate_json_rejected(self):
+        self.assertEqual(self.rows[None]["error"]["code"],-32700)
+
+if __name__=="__main__":
+    unittest.main()

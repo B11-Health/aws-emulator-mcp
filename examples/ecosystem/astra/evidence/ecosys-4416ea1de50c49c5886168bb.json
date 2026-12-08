@@ -1,0 +1,219 @@
+{
+  "schemaVersion": "1.0.0",
+  "run": "ecosys-4416ea1de50c49c5886168bb",
+  "baseCommit": "bfc850dba1d014c6d36225b394ce124b43fa3fc5",
+  "started": "2026-12-08T10:00:29.706741+00:00",
+  "origin": "https://127.0.0.1:9297",
+  "region": "us-east-1",
+  "sdk": "1.44.20",
+  "sourceSha256": "4fa7a6004ed72c7b5027b094530d0dc4445faf048ee41e57065901d43f7fd934",
+  "probes": [],
+  "cases": [],
+  "calls": [
+    {
+      "case": "preflight",
+      "phase": "preflight",
+      "service": "sts",
+      "operation": "GetCallerIdentity",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "ecosys-f60d8eceb8e34aed9aabd879",
+      "phase": "cleanup",
+      "service": "ssm",
+      "operation": "GetParameter",
+      "http": 400,
+      "code": "ParameterNotFound",
+      "result": "api_error"
+    },
+    {
+      "case": "ecosys-f60d8eceb8e34aed9aabd879",
+      "phase": "cleanup",
+      "service": "logs",
+      "operation": "DescribeLogStreams",
+      "http": 400,
+      "code": "ResourceNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "ecosys-f60d8eceb8e34aed9aabd879",
+      "phase": "cleanup",
+      "service": "events",
+      "operation": "DescribeEventBus",
+      "http": 400,
+      "code": "ResourceNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "ecosys-f60d8eceb8e34aed9aabd879",
+      "phase": "cleanup",
+      "service": "sns",
+      "operation": "GetSubscriptionAttributes",
+      "http": 404,
+      "code": "NotFound",
+      "result": "api_error"
+    },
+    {
+      "case": "ecosys-f60d8eceb8e34aed9aabd879",
+      "phase": "cleanup",
+      "service": "sns",
+      "operation": "GetTopicAttributes",
+      "http": 404,
+      "code": "NotFound",
+      "result": "api_error"
+    },
+    {
+      "case": "ecosys-f60d8eceb8e34aed9aabd879",
+      "phase": "cleanup",
+      "service": "sqs",
+      "operation": "GetQueueUrl",
+      "http": 400,
+      "code": "AWS.SimpleQueueService.NonExistentQueue",
+      "result": "api_error"
+    },
+    {
+      "case": "ecosys-a9db38c23c5046cb9ba9a2f3",
+      "phase": "cleanup",
+      "service": "ssm",
+      "operation": "GetParameter",
+      "http": 400,
+      "code": "ParameterNotFound",
+      "result": "api_error"
+    },
+    {
+      "case": "ecosys-a9db38c23c5046cb9ba9a2f3",
+      "phase": "cleanup",
+      "service": "logs",
+      "operation": "DescribeLogStreams",
+      "http": 400,
+      "code": "ResourceNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "ecosys-a9db38c23c5046cb9ba9a2f3",
+      "phase": "cleanup",
+      "service": "events",
+      "operation": "DescribeEventBus",
+      "http": 400,
+      "code": "ResourceNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "ecosys-a9db38c23c5046cb9ba9a2f3",
+      "phase": "cleanup",
+      "service": "sns",
+      "operation": "GetSubscriptionAttributes",
+      "http": 404,
+      "code": "NotFound",
+      "result": "api_error"
+    },
+    {
+      "case": "ecosys-a9db38c23c5046cb9ba9a2f3",
+      "phase": "cleanup",
+      "service": "sns",
+      "operation": "GetTopicAttributes",
+      "http": 404,
+      "code": "NotFound",
+      "result": "api_error"
+    },
+    {
+      "case": "ecosys-a9db38c23c5046cb9ba9a2f3",
+      "phase": "cleanup",
+      "service": "sqs",
+      "operation": "GetQueueUrl",
+      "http": 400,
+      "code": "AWS.SimpleQueueService.NonExistentQueue",
+      "result": "api_error"
+    }
+  ],
+  "parity": "unmeasured",
+  "observerSha256": "fc698eb0bfc1bb7c5e01fda19df9f9ac8908df09016ea5d98d4aef22c10a994a",
+  "host": {
+    "build": [
+      "Version: 1.0.322",
+      "Release date: 2026.11.10",
+      "Commit: 7753983c6e495ec3612695b1336bf4936fc7b7fd"
+    ],
+    "listenerPid": 67537,
+    "telemetryFlag": "off",
+    "caFileSha256": "4065a607698cccec64711cd07b1ad47e472721fc15e54016ff50b554c848b9a6"
+  },
+  "account": "000000000000",
+  "observations": [
+    {
+      "run": "ecosys-f60d8eceb8e34aed9aabd879",
+      "reportSha256": "b6f0d9a6241e330a35660e648b8486cec17e1535a3920864e877eb838a5a33a7",
+      "checks": [
+        {
+          "service": "ssm",
+          "operation": "GetParameter",
+          "absence": "verified"
+        },
+        {
+          "service": "logs",
+          "operation": "DescribeLogStreams",
+          "absence": "verified"
+        },
+        {
+          "service": "events",
+          "operation": "DescribeEventBus",
+          "absence": "verified"
+        },
+        {
+          "service": "sns",
+          "operation": "GetSubscriptionAttributes",
+          "absence": "verified"
+        },
+        {
+          "service": "sns",
+          "operation": "GetTopicAttributes",
+          "absence": "verified"
+        },
+        {
+          "service": "sqs",
+          "operation": "GetQueueUrl",
+          "absence": "verified"
+        }
+      ]
+    },
+    {
+      "run": "ecosys-a9db38c23c5046cb9ba9a2f3",
+      "reportSha256": "2bac7e77ffc615921a7fb9c60f75cd5f614bf9f7cc0ca3279b07afa15185e03f",
+      "checks": [
+        {
+          "service": "ssm",
+          "operation": "GetParameter",
+          "absence": "verified"
+        },
+        {
+          "service": "logs",
+          "operation": "DescribeLogStreams",
+          "absence": "verified"
+        },
+        {
+          "service": "events",
+          "operation": "DescribeEventBus",
+          "absence": "verified"
+        },
+        {
+          "service": "sns",
+          "operation": "GetSubscriptionAttributes",
+          "absence": "verified"
+        },
+        {
+          "service": "sns",
+          "operation": "GetTopicAttributes",
+          "absence": "verified"
+        },
+        {
+          "service": "sqs",
+          "operation": "GetQueueUrl",
+          "absence": "verified"
+        }
+      ]
+    }
+  ],
+  "result": "pass",
+  "finished": "2026-12-08T10:00:30.087032+00:00"
+}
