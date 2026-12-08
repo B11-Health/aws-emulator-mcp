@@ -22,6 +22,9 @@ RUNS={
     "ecosys-db4bb905bbd949d1b07726cb":("workflow_storage","workflow_dynamodb_lab.py","review"),
 }
 HANDLERS={"order_handler.py","compute_handler.py"}
+# Freeze parsed report content as well as exact archived bytes. This is not
+# a general schema or proof for future untrusted reports.
+REVIEWED_REPORT_DIGESTS={'ecosys-03c4b52a88ed4504b8f6c624': 'f73ccebbcb6ee871ee1946a083b86bff085d572947d7f7136255491bab2842f5', 'ecosys-3c47a52ac17b47baa99884a1': '6dd3e541f690da2b0a3c75c86cd2f6e1f7b3930b100683ee9720d6b0fddc3242', 'ecosys-5d9268e6d012470f90e927ab': '0eefed9ce39c91df3fbad503e04d77352a3e7347f04fed936d2926a4fd2c3bbd', 'ecosys-6bcceac54e4a4fd8b293e6b4': 'a39ccdd7839625a0059859acd612f4d01a8ee8a638fc01cbfa6244f681a11626', 'ecosys-9d06017e4cb848d08ea7f364': 'c6596b8da7a3f0d0cd49df0147a81578bf419a2286a9b71ee5257039645e7259', 'ecosys-9fbcc9f0d68a4c048db69f3e': 'd5c85f3d6464b9ef80f1d5380bb794e752f5bb8f2aaa950be5afb4aa2068e33a', 'ecosys-db4bb905bbd949d1b07726cb': '68301a1ca815303414be6b5141ee78bd8f478fde2c9b0adc5e5ef8c85d07b5fb', 'ecosys-eeb239d5214c4cf8acd44e8e': '3e565e9c358a70e63a51cb62dadf518716d5c99b33025e480c497043f1479d0d'}
 class InvalidServerlessEvidence(ValueError):pass
 def require(ok,reason):
     if not ok:raise InvalidServerlessEvidence(reason)
@@ -35,6 +38,10 @@ def package(source,name):
         info.create_system=3
         z.writestr(info,source)
     return out.getvalue()
+
+def validate_reviewed_report(doc):
+    require(isinstance(doc,dict) and doc.get("run") in REVIEWED_REPORT_DIGESTS,"unknown reviewed serverless report")
+    require(sha(canonical(doc))==REVIEWED_REPORT_DIGESTS[doc["run"]],"reviewed serverless report content mismatch")
 
 def validate_gateway(doc,source):
     run=doc["run"]
@@ -84,6 +91,7 @@ def load(root,helper_bytes,runner_base_bytes):
         if "handlerSha256" in d:
             handler="order_handler.py" if case=="lambda_storage" else "compute_handler.py"
             require(d["handlerSha256"]==sha(files[handler]) and d["packageSha256"]==sha(package(files[handler],handler)),"serverless handler digest mismatch")
+        validate_reviewed_report(d)
         if run==PASS:validate_gateway(d,files["compute_handler.py"])
         reports.append(("examples/serverless-lab/"+name,d))
     ref=lambda run:"examples/serverless-lab/evidence/"+run+".json"

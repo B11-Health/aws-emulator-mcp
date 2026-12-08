@@ -12,6 +12,7 @@ import sys
 import verify_app_evidence as safe
 import infrastructure_registry as infra
 import serverless_registry as serverless
+import adaptive_registry as adaptive
 
 ROOT=Path(__file__).resolve().parents[1]/"examples/ecosystem"
 MANIFEST_SHA256="e04d0d6c7e04d06104b34adfe37971ac51f6803fdaa9f9b3a79ccc23166d9013"
@@ -176,15 +177,20 @@ def build(root=ROOT):
     services,docs,files=load(root)
     workloads=verified_workloads(docs,files)
     observations=defaultdict(list)
+    review_observations=defaultdict(list)
     histories=[]
-    def record(service,op,status,http,report,phase,code=None):
+    def record(service,op,status,http,report,phase,code=None,review=None):
         require(service in services and op in services[service]["operations"],"unmodeled observed operation: "+service+"."+op)
         require(status in ("responded","api_error","unsupported","client_or_transport_failure"),"unknown call status")
         if status=="responded":
             require(type(http) is int and 200<=http<300 and code is None,"invalid successful HTTP observation")
         elif status in ("api_error","unsupported"):
             require(type(http) is int and 400<=http<600 and isinstance(code,str) and bool(code),"invalid error observation")
-        observations[(service,op)].append(dict(report=report,phase=phase,status=status,httpStatus=http,errorCode=code))
+        row=dict(report=report,phase=phase,status=status,httpStatus=http,errorCode=code)
+        if review is not None:
+            row.update(workloadOutcome=review["outcome"],runServiceExecution=review["serviceExecution"],runCleanupOutcome=review["cleanup"],runBusinessInvariant="NOT_ESTABLISHED",promotionEligible=False)
+            review_observations[(service,op)].append(row)
+        else:observations[(service,op)].append(row)
     for name,doc in sorted(docs.items()):
         if name.startswith(("astra/","routing/")):
             require(name in TRACE_DIGESTS and sha(json.dumps(doc["calls"],sort_keys=True,separators=(",",":")).encode())==TRACE_DIGESTS[name],"frozen trace mismatch: "+name)
@@ -235,31 +241,51 @@ def build(root=ROOT):
         histories.append(dict(report=ref,run=doc["run"],status=doc["result"],
             cases=[dict(id=c["id"],status=c["behavior"],error=c.get("error"),failedCheck=c.get("failedCheck"),cleanup=c["cleanup"]) for c in doc["cases"]],
             functionFailure=doc.get("functionFailure"),executionResults=doc.get("executionResults"),teardown=doc["teardown"]))
-        # Preserve failures without promoting partial results to supported workloads.
-        if doc["result"]!="pass":continue
+        # Index REVIEW call attempts separately. HTTP success is not a
+        # successful business execution. Never count these as positive proof.
+        review=None
+        if doc["result"]!="pass":
+            c=doc["cases"][0]
+            execution="UNVERIFIED"
+            if doc.get("functionFailure"):execution="FUNCTION_ERROR_RECORDED"
+            elif doc.get("executionResults"):execution="WORKFLOW_FAILURE_RECORDED"
+            elif c["behavior"]=="pass":execution="SCOPED_BEHAVIOR_PASSED"
+            review={"outcome":"REVIEW","serviceExecution":execution,
+                    "cleanup":"VERIFIED_SCOPED" if c["cleanup"] and all(x["absence"]=="verified" and "deleteError" not in x for x in c["cleanup"]) else "INCOMPLETE"}
         for call in doc["calls"]:
-            record(call["service"],call["operation"],call["result"],call.get("http"),ref,call["phase"],call.get("code"))
-    return dict(services=services,observations=observations,workloads=workloads,history=histories,caveats=caveats)
+            record(call["service"],call["operation"],call["result"],call.get("http"),ref,call["phase"],call.get("code"),review)
+    adapter,doc=adaptive.load(root.parent/"adaptive-lab",files["astra/tools/native_contracts.py"],
+        safe.read_regular(root.parent/"infrastructure-lab","isolated_lab.py"),
+        safe.read_regular(root.parent/"serverless-lab","orchestration_lab.py"),
+        safe.read_regular(root.parent/"serverless-lab","compute_handler.py"))
+    workloads.append(adapter)
+    histories.append(dict(report=adaptive.REF,run=doc["run"],status=doc["result"],cases=[dict(id=c["id"],status=c["behavior"]) for c in doc["cases"]],architecture=doc["architecture"],teardown=doc["teardown"]))
+    for call in doc["calls"]:
+        record(call["service"],call["operation"],call["result"],call.get("http"),adaptive.REF,call["phase"],call.get("code"))
+    return dict(services=services,observations=observations,reviewObservations=review_observations,workloads=workloads,history=histories,caveats=caveats)
 
 def operation(reg,service,op):
     require(service in reg["services"],"unknown modeled service: "+service)
     require(op in reg["services"][service]["operations"],"unknown modeled operation: "+op)
     rows=reg["observations"].get((service,op),[])
+    review=reg["reviewObservations"].get((service,op),[])
     counts=Counter(x["status"] for x in rows)
     responded=counts["responded"]>0
     status=("mixed_observations" if responded and len(counts)>1 else "observed_response" if responded
-            else "observed_non_success" if rows else "modeled_unprobed")
-    return dict(operation=op,status=status,counts=dict(counts),observations=rows,
+            else "observed_non_success" if rows else "observed_in_review" if review else "modeled_unprobed")
+    return dict(operation=op,status=status,counts=dict(counts),observations=rows,reviewCounts=dict(Counter(x["status"] for x in review)),reviewObservations=review,
+                scope="API transport outcomes only; inspect scoped workload evidence for business behavior.",
                 caveats=[x for x in reg["caveats"] if x["service"]==service and x["operation"]==op],
                 productionParity="UNVERIFIED")
 
 def service_row(reg,service,include_operations=True):
     require(service in reg["services"],"unknown modeled service: "+service)
     model=reg["services"][service]
-    observed=[operation(reg,service,op) for op in model["operations"] if (service,op) in reg["observations"]]
+    observed=[operation(reg,service,op) for op in model["operations"] if (service,op) in reg["observations"] or (service,op) in reg["reviewObservations"]]
     row=dict(id=service,name=model["name"],apiVersion=model["apiVersion"],modelSha256=model["modelSha256"],
         domain=DOMAIN.get(service,"uncategorized"),modeledOperations=len(model["operations"]),
         observedOperations=len(observed),operationsWithResponse=sum(x["counts"].get("responded",0)>0 for x in observed),
+        operationsWithReviewAttempts=sum(bool(x["reviewObservations"]) for x in observed),
         unprobedOperations=len(model["operations"])-len(observed),
         workloads=[x["id"] for x in reg["workloads"] if service in x["services"]],
         productionParity="UNVERIFIED")
@@ -269,10 +295,13 @@ def service_row(reg,service,include_operations=True):
 def summary(reg):
     total=sum(len(s["operations"]) for s in reg["services"].values())
     keys=reg["observations"]
+    review=reg["reviewObservations"]
+    attempted=set(keys)|set(review)
     responded={key for key,rows in keys.items() if any(r["status"]=="responded" for r in rows)}
-    return dict(schemaVersion=3,snapshotManifests={"ecosystem":MANIFEST_SHA256,"infrastructure":infra.MANIFEST_SHA256,"serverless":serverless.MANIFEST_SHA256},emulatorVersion=VERSION,sdkVersion=SDK,modeledServices=len(reg["services"]),
-        modeledOperations=total,operationsWithRecordedCalls=len(keys),operationsWithResponse=len(responded),
-        servicesWithResponse=len({s for s,_ in responded}),unprobedOperations=total-len(keys),
+    return dict(schemaVersion=4,snapshotManifests={"ecosystem":MANIFEST_SHA256,"infrastructure":infra.MANIFEST_SHA256,"serverless":serverless.MANIFEST_SHA256,"adaptive":adaptive.MANIFEST_SHA256},emulatorVersion=VERSION,sdkVersion=SDK,modeledServices=len(reg["services"]),
+        modeledOperations=total,operationsWithRecordedCalls=len(attempted),operationsWithPrimaryTrace=len(keys),operationsWithResponse=len(responded),
+        operationsWithReviewAttempts=len(review),reviewCallRecords=sum(len(x) for x in review.values()),
+        servicesWithResponse=len({s for s,_ in responded}),unprobedOperations=total-len(attempted),
         recordedWorkloads=len(reg["workloads"]),workloadsByTier=dict(Counter(x["tier"] for x in reg["workloads"])),
         assertions=sum(x["assertions"] for x in reg["workloads"]),cleanupChecks=sum(x["cleanupChecks"] for x in reg["workloads"]),
         rawRunHistory=reg["history"],caveats=reg["caveats"],scope="historical recorded operation observations and scoped workload consistency; not authenticated execution or service-wide support",
@@ -291,7 +320,7 @@ def discover(reg,service=None,query="",offset=0,limit=50):
         rows=[]
         for key in keys[offset:offset+limit]:
             op=operation(reg,service,key)
-            rows.append(dict(operation=key,status=op["status"],counts=op["counts"]))
+            rows.append(dict(operation=key,status=op["status"],counts=op["counts"],reviewCounts=op["reviewCounts"]))
     return dict(service=service,query=query,offset=offset,limit=limit,totalMatches=len(keys),
                 nextOffset=offset+len(rows) if offset+len(rows)<len(keys) else None,
                 results=rows,productionParity="UNVERIFIED")

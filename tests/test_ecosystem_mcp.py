@@ -29,7 +29,13 @@ class CompanionTests(unittest.TestCase):
             call(6,"ecosystem_operation",{"service":"events","operation":"TestEventPattern"}),
             call(7,"ecosystem_workloads",{"service":"stepfunctions"}),call(8,"ecosystem_service",{"service":"bedrock"}),
             call(9,"ecosystem_discover",{"limit":101}),call(10,"ecosystem_operation",{"service":"lambda","operation":"invented"}),
-            call(11,"aws_sdk_invoke",{"service":"s3","operation":"CreateBucket"})]
+            call(11,"aws_sdk_invoke",{"service":"s3","operation":"CreateBucket"}),
+            call(30,"architecture_catalog"),
+            call(31,"architecture_plan",{"requirements":"gateway_lambda_test,order_persistence,duplicate_rejection"}),
+            call(32,"architecture_plan",{"requirements":"gateway_lambda_test,order_persistence,duplicate_rejection","allow_host":True}),
+            call(33,"architecture_plan",{"requirements":"gateway_lambda_test,order_persistence","allow_host":True,"target":"production"}),
+            call(34,"architecture_plan",{"requirements":"invented"}),
+            call(35,"architecture_plan",{"requirements":"order_persistence","allow_host":"true"})]
         text="\n".join(map(json.dumps,requests))+'\n{"jsonrpc":"2.0","id":12,"id":13,"method":"tools/list"}\n'
         r=subprocess.run([sys.executable,"-B",str(SCRIPT)],input=text,capture_output=True,text=True,timeout=20,cwd=ROOT)
         if r.returncode:raise RuntimeError(r.stderr)
@@ -39,7 +45,7 @@ class CompanionTests(unittest.TestCase):
         self.assertEqual(self.rows[1]["result"]["serverInfo"]["name"],"aws-emulator-ecosystem-registry")
     def test_exact_read_only_allowlist(self):
         tools=self.rows[2]["result"]["tools"]
-        self.assertEqual({t["name"] for t in tools},{"ecosystem_summary","ecosystem_discover","ecosystem_service","ecosystem_operation","ecosystem_workloads"})
+        self.assertEqual({t["name"] for t in tools},{"ecosystem_summary","ecosystem_discover","ecosystem_service","ecosystem_operation","ecosystem_workloads","architecture_catalog","architecture_plan"})
         self.assertTrue(all(t["annotations"]["readOnlyHint"] and not t["annotations"]["destructiveHint"] for t in tools))
     def test_paged_discovery(self):
         self.assertTrue(any(x["operation"]=="Invoke" and x["status"]=="mixed_observations" for x in self.content(3)["results"]))
@@ -56,6 +62,15 @@ class CompanionTests(unittest.TestCase):
     def test_bad_arguments_and_operation(self):
         self.assertEqual(self.rows[9]["error"]["code"],-32602)
         self.assertTrue(self.rows[10]["result"]["isError"])
+    def test_architecture_tools(self):
+        self.assertIn("order_persistence",self.content(30)["requirements"])
+        self.assertEqual(self.content(31)["verdict"],"REQUIRES_HOST_APPROVAL")
+        self.assertIsNone(self.content(31)["selectedRecipe"])
+        self.assertEqual(self.content(32)["selectedRecipe"],"host_order_persistence")
+        self.assertEqual(self.content(33)["verdict"],"PRODUCTION_PARITY_UNVERIFIED")
+        self.assertIsNone(self.content(33)["selectedRecipe"])
+        self.assertTrue(self.rows[34]["result"]["isError"])
+        self.assertEqual(self.rows[35]["error"]["code"],-32602)
     def test_duplicate_json_rejected(self):
         self.assertEqual(self.rows[None]["error"]["code"],-32700)
 

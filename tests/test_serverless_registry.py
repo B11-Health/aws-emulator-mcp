@@ -37,6 +37,23 @@ class ServerlessTests(unittest.TestCase):
         self.assertNotIn("workflow_storage",ids)
         self.assertEqual(sum(x["report"].startswith("examples/serverless-lab/") and x["status"]=="review" for x in reg["history"]),7)
 
+    def test_reviewed_report_semantic_mutations_fail(self):
+        root=ROOT/"examples/serverless-lab/evidence"
+        for run in g.RUNS:
+            doc=safe.parse_json((root/(run+".json")).read_bytes())
+            g.validate_reviewed_report(doc)
+            doc["calls"].reverse()
+            with self.assertRaisesRegex(g.InvalidServerlessEvidence,"content mismatch"):
+                g.validate_reviewed_report(doc)
+        doc=safe.parse_json((root/"ecosys-6bcceac54e4a4fd8b293e6b4.json").read_bytes())
+        del doc["functionFailure"]
+        with self.assertRaisesRegex(g.InvalidServerlessEvidence,"content mismatch"):
+            g.validate_reviewed_report(doc)
+        doc=safe.parse_json((root/(g.PASS+".json")).read_bytes())
+        doc["isolation"]["details"]["innerPid"]=True
+        with self.assertRaisesRegex(g.InvalidServerlessEvidence,"content mismatch"):
+            g.validate_reviewed_report(doc)
+
     def test_reordered_gateway_trace(self):
         d=copy.deepcopy(self.doc);d["calls"].reverse()
         with self.assertRaisesRegex(g.InvalidServerlessEvidence,"ordered trace mismatch"):g.validate_gateway(d,self.source)

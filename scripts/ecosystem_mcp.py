@@ -8,6 +8,7 @@ from pathlib import Path
 import sys
 
 import ecosystem_registry as registry
+import architecture_planner as planner
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"src"))
@@ -33,6 +34,8 @@ def serve():
             registry.require(service in reg["services"],"unknown modeled service")
         return {"workloads":[x for x in reg["workloads"] if service is None or service in x["services"]],
                 "executionAuthenticity":"UNVERIFIED","productionParity":"UNVERIFIED"}
+    def plan(requirements,allow_host=False,target="local"):
+        return planner.plan(reg,requirements,allow_host,target)
     string={"type":"string"}
     tools=[
         server.spec("ecosystem_summary","Summarize pinned historical AWS operation observations and workload checks; no live AWS calls."),
@@ -41,13 +44,16 @@ def serve():
         server.spec("ecosystem_service","Inspect a service's recorded coverage and workload references, not a service-wide support verdict.",{"service":string},("service",)),
         server.spec("ecosystem_operation","Inspect exact operation observations, errors, evidence references and limitations.",{"service":string,"operation":string},("service","operation")),
         server.spec("ecosystem_workloads","List recorded scoped integration scenarios and their explicit limitations.",{"service":string}),
+        server.spec("architecture_catalog","List exact requirement IDs and reviewed architecture recipes; no live execution."),
+        server.spec("architecture_plan","Select a single historical recipe for mandatory comma-separated requirement IDs; allow_host defaults false; target local or production. Never authorizes execution or deployment.",{"requirements":string,"allow_host":{"type":"boolean"},"target":string},("requirements",)),
     ]
     for tool in tools:
         tool["annotations"]={"readOnlyHint":True,"destructiveHint":False,"idempotentHint":True,"openWorldHint":False}
     server.TOOLS=tools
     server.FUNCTIONS={"ecosystem_summary":lambda:registry.summary(reg),"ecosystem_discover":find,
-                      "ecosystem_service":service,"ecosystem_operation":operation,"ecosystem_workloads":workloads}
-    server.SERVER_INFO={"name":"aws-emulator-ecosystem-registry","version":"0.3.0"}
+                      "ecosystem_service":service,"ecosystem_operation":operation,"ecosystem_workloads":workloads,
+                      "architecture_catalog":planner.catalog,"architecture_plan":plan}
+    server.SERVER_INFO={"name":"aws-emulator-ecosystem-registry","version":"0.4.0"}
     original_arguments_ok=server._tool_arguments_ok
     def bounded_arguments(name,args):
         if not isinstance(args,dict):return False

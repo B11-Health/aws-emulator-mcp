@@ -18,6 +18,8 @@ python scripts/ecosystem_registry.py workloads
 python scripts/ecosystem_registry.py catalog
 ```
 
+Registry v4 adds the [adaptive architecture planner](../adaptive-lab/README.md) and a passing host-mediated order contract. There are 92 distinct recorded operation pairs including REVIEW attempts, 85 in the primary trace index, 82 with successful primary responses, 14 passing scoped scenarios, 95 assertions and 28 named-resource absence checks. The 222 REVIEW calls are exposed separately and do not increase the primary response counts.
+
 Registry v3 adds a separate [serverless laboratory](../serverless-lab/README.md): 82 recorded operation pairs, 79 with successful responses, 13 scoped passing scenarios, 64 recorded assertions, and 23 named-resource absence checks. Seven new REVIEW reports remain visible but are not promoted. The earlier two archives remain unchanged.
 
 The original v1 archive recorded the following historical counts.
@@ -52,7 +54,7 @@ with an absolute path to this source checkout in the client configuration:
 }
 ```
 
-The companion (v0.3.0) exposes exactly five tools:
+The five registry tools are:
 `ecosystem_summary`, `ecosystem_discover`, `ecosystem_service`,
 `ecosystem_operation`, and `ecosystem_workloads`. Discovery has an explicit
 offset and a maximum page of 100 results. The existing MCP dispatcher is reused
@@ -132,3 +134,7 @@ expected values, cleanup scope, report identity and the recorded outcome
 classes. It is a historical consistency index, not a general untrusted
 evidence ingestion system or signed execution attestation. The source checkout
 must be trusted. Archive inputs use exact Git bytes across operating systems.
+
+## Architecture planning (v0.4.0)
+
+The companion also exposes architecture_catalog and architecture_plan. See the [adaptive laboratory](../adaptive-lab/README.md) for explicit host permission, no implicit composition, and production parity gates. The companion exposes seven read-only tools in total.

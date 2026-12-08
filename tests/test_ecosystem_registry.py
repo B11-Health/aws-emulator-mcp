@@ -22,13 +22,27 @@ class EcosystemTests(unittest.TestCase):
     def test_catalog_counts(self):
         r=registry.summary(self.reg)
         self.assertEqual((r["modeledServices"],r["modeledOperations"]),(456,20786))
-        self.assertEqual((r["operationsWithRecordedCalls"],r["operationsWithResponse"],r["servicesWithResponse"]),(82,79,20))
-        self.assertEqual(r["unprobedOperations"],20704)
+        self.assertEqual((r["operationsWithRecordedCalls"],r["operationsWithResponse"],r["servicesWithResponse"]),(92,82,20))
+        self.assertEqual(r["unprobedOperations"],20694)
         self.assertEqual(r["productionParity"],"UNVERIFIED")
+
+    def test_review_calls_are_not_unprobed_or_promoted(self):
+        r=registry.summary(self.reg)
+        self.assertEqual(r["operationsWithPrimaryTrace"],85)
+        self.assertEqual(r["operationsWithReviewAttempts"],30)
+        self.assertEqual(r["reviewCallRecords"],222)
+        op=registry.operation(self.reg,"stepfunctions","StartExecution")
+        self.assertEqual(op["status"],"observed_in_review")
+        self.assertEqual(op["counts"],{})
+        self.assertEqual(op["reviewCounts"]["responded"],3)
+        self.assertTrue(all(x["promotionEligible"] is False and x["runServiceExecution"]=="WORKFLOW_FAILURE_RECORDED" for x in op["reviewObservations"]))
+        self.assertTrue(all(x["httpStatus"]==200 and x["runBusinessInvariant"]=="NOT_ESTABLISHED" for x in op["reviewObservations"]))
+        invoke=registry.operation(self.reg,"lambda","Invoke")
+        self.assertTrue(any(x["runServiceExecution"]=="FUNCTION_ERROR_RECORDED" for x in invoke["reviewObservations"]))
 
     def test_workloads_and_scopes(self):
         rows={r["id"]:r for r in self.reg["workloads"]}
-        self.assertEqual(len(rows),13)
+        self.assertEqual(len(rows),14)
         self.assertEqual(rows["eventbridge_routing"]["tier"],"cross_service")
         self.assertEqual((rows["eventbridge_routing"]["assertions"],rows["eventbridge_routing"]["cleanupChecks"]),(9,4))
         self.assertEqual(rows["workflow-execution"]["tier"],"workflow_runtime")
