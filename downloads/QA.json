@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "archive": {
+    "status": "PASS",
+    "scope": "Internal package consistency, not publisher authentication",
+    "sourceCommit": "beb0f8ea38b8f2cf8d62c65e4f0436d1a9e0b720",
+    "files": 274,
+    "sha256": "2e9aaf7756e41e2faa5fb9e501c75b9203894ed7c4b54a29753ee6d916ddc735"
+  },
+  "observedPlatforms": [
+    "Windows Python 3.12",
+    "WSL Ubuntu Python 3"
+  ],
+  "checksPerPlatform": 7,
+  "checks": [
+    "portable manifest and extracted source",
+    "new private state initialized",
+    "four actual worker processes",
+    "five read-only tools; queue refused by default",
+    "actual chat MCP catalog and status",
+    "explicit queue opt-in; three verified tasks; deployment HOLD",
+    "state persists; launcher cleans up owned workers"
+  ],
+  "sameHostArchiveReproduction": "PASS",
+  "tamperedArchiveRejection": "PASS",
+  "scope": "Project-maintained extracted package and local stdio tests. Native plugin installation, private tunnel, independent clean host, macOS and actual AWS not tested."
+}
