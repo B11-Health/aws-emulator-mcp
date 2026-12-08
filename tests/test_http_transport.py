@@ -1,5 +1,8 @@
 """Real localhost HTTP transport regression suite (no AWS calls)."""
 import json
+import http.client
+import socket
+from unittest.mock import patch
 from pathlib import Path
 import sys
 import threading
@@ -98,6 +101,60 @@ class HttpTransportTests(unittest.TestCase):
         status,body,_=self.post({"jsonrpc":"2.0","id":1,"method":"tools/list"},
                                {"Accept":"application/json"})
         self.assertEqual(status,406)
+
+    def test_rejected_content_headers_do_not_dispatch_large_body(self):
+        # A fully framed request must receive its rejection even when
+        # the body is larger than a typical TCP receive buffer.
+        for extra,status in (({"Accept":"application/json"},406),({"Content-Type":"text/plain"},415)):
+            with patch.object(m,"handle",side_effect=AssertionError("rejected body dispatched")) as handle:
+                actual,body,_=self.post(b"x"*(m.MAX_LINE_BYTES-1),extra)
+                self.assertEqual(actual,status)
+                self.assertIn("error",body)
+                handle.assert_not_called()
+
+    def raw_post(self,headers,body=b"",half_close=False):
+        c=http.client.HTTPConnection("127.0.0.1",self.port,timeout=8)
+        try:
+            c.putrequest("POST","/mcp")
+            c.putheader("Authorization","Bearer "+self.token)
+            c.putheader("Accept","application/json, text/event-stream")
+            c.putheader("Content-Type","application/json")
+            for key,value in headers:c.putheader(key,value)
+            c.endheaders(body)
+            if half_close:c.sock.shutdown(socket.SHUT_WR)
+            response=c.getresponse()
+            return response.status,json.loads(response.read())
+        finally:c.close()
+
+    def test_ambiguous_framing_rejected_without_dispatch(self):
+        for headers,status in (
+            ([("Content-Length","0"),("Content-Length","0")],400),
+            ([("Transfer-Encoding","chunked"),("Content-Length","0")],400),
+            ([("Content-Length","9"*100)],413),
+            ([("Content-Length","-1")],400),
+            ([],411)):
+            with patch.object(m,"handle",side_effect=AssertionError("invalid frame dispatched")) as handle:
+                actual,body=self.raw_post(headers)
+                self.assertEqual(actual,status)
+                self.assertIn("error",body)
+                handle.assert_not_called()
+
+    def test_incomplete_body_rejected_without_dispatch(self):
+        with patch.object(m,"handle",side_effect=AssertionError("incomplete frame dispatched")) as handle:
+            actual,body=self.raw_post([("Content-Length","10")],b"{}",half_close=True)
+            self.assertEqual(actual,400)
+            self.assertEqual(body["error"],"Incomplete request body")
+            handle.assert_not_called()
+
+    def test_stalled_authenticated_body_has_bounded_wait(self):
+        import time
+        with patch.object(m,"handle",side_effect=AssertionError("partial body dispatched")) as handle:
+            start=time.monotonic()
+            actual,body=self.raw_post([("Content-Length","10")],b"{}")
+            self.assertEqual(actual,408)
+            self.assertEqual(body["error"],"Request body timeout")
+            self.assertLess(time.monotonic()-start,8)
+            handle.assert_not_called()
 
     def test_bearer_required_at_startup(self):
         with self.assertRaises(ValueError):create_server(port=0,token="short")

@@ -11,6 +11,7 @@ import binascii
 import json
 import os
 import sys
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from aws_emulator_mcp import server as m
@@ -78,6 +79,45 @@ def create_server(port=None,token=None):
                 self._send(404,{"error":"Unknown path"})
                 return
             if not self._authorized():return
+            # Consume a complete, bounded frame before rejecting an
+            # authenticated request's content headers. Closing with unread
+            # request bytes can reset a TCP connection before the HTTP
+            # rejection reaches a client (notably on Windows).
+            if self.headers.get_all("Transfer-Encoding"):
+                self._send(400,{"error":"Transfer-Encoding is not supported"})
+                return
+            lengths=self.headers.get_all("Content-Length") or []
+            if not lengths:
+                self._send(411,{"error":"Content-Length required"})
+                return
+            if len(lengths)!=1 or not lengths[0].isascii() or not lengths[0].isdecimal():
+                self._send(400,{"error":"Invalid Content-Length"})
+                return
+            digits=lengths[0].lstrip("0") or "0"
+            if len(digits)>len(str(m.MAX_LINE_BYTES)) or int(digits)>m.MAX_LINE_BYTES:
+                self._send(413,{"error":"Request too large"})
+                return
+            size=int(digits)
+            # Absolute body-read deadline, not a fresh timeout per chunk.
+            deadline=time.monotonic()+5
+            remaining=size
+            chunks=[]
+            try:
+                while remaining:
+                    timeout=deadline-time.monotonic()
+                    if timeout<=0:raise TimeoutError()
+                    self.connection.settimeout(timeout)
+                    part=self.rfile.read1(min(remaining,65536))
+                    if not part:break
+                    chunks.append(part);remaining-=len(part)
+            except TimeoutError:
+                self.connection.settimeout(1)
+                self._send(408,{"error":"Request body timeout"})
+                return
+            self.connection.settimeout(None)
+            if remaining:
+                self._send(400,{"error":"Incomplete request body"})
+                return
             accepted=self.headers.get("Accept","")
             if "application/json" not in accepted or "text/event-stream" not in accepted:
                 self._send(406,{"error":"MCP Accept header must allow JSON and SSE"})
@@ -86,15 +126,7 @@ def create_server(port=None,token=None):
             if content_type!="application/json":
                 self._send(415,{"error":"Content-Type must be application/json"})
                 return
-            size_str=self.headers.get("Content-Length","")
-            if not size_str.isdecimal():
-                self._send(411,{"error":"Content-Length required"})
-                return
-            size=int(size_str)
-            if size>m.MAX_LINE_BYTES:
-                self._send(413,{"error":"Request too large"})
-                return
-            raw=self.rfile.read(size)
+            raw=b"".join(chunks)
             try:
                 msg=json.loads(raw)
             except (ValueError,UnicodeError):
