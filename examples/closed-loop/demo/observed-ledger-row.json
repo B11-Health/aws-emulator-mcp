@@ -1,0 +1,14 @@
+{
+  "accepted": 1796745694,
+  "approved": 1796745668,
+  "claimed": 1796745676,
+  "completed": 1796745683,
+  "digest": "0abbe0764b499b89f854c1487bd908ab60480ca6ad5f2b30eb57492b85c880d7",
+  "expires": 1796746268,
+  "keyfp": "41e91d13f517df2e0f20fb05ee08c9920f88e12a6af57047869f6726332b7388",
+  "manifest": "dfcc893d79d96dcdd5635d8a6fe095bbe47f7449d0512f00dcadb87d29e1faab",
+  "nonce": "d86926fe2cc82b208f297f1970422e3a",
+  "run": "ecosys-3367ad2702014b4e833178f3",
+  "state": "accepted",
+  "supervisor": "4c34c6fad8f11f490ceffc8f069e10c3ef0a550323ff1736468495e8a17e6ce4"
+}

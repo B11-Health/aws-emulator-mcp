@@ -92,3 +92,7 @@ not a count of distinct AWS operations. Existing archives are unchanged.
 ```sh
 python -B -m unittest discover -s tests -p test_live_observation.py -v
 ```
+
+## Integrated local engineering loop
+
+See the [closed-loop supervisor](../closed-loop/README.md) for a single-use approved challenge, complete producer assertion and trace validation, signed separate-process observation receipt, and single-use ledger acceptance. Trust remains local and shared.

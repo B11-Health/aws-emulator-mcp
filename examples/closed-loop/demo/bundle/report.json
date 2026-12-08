@@ -1,0 +1,2418 @@
+{
+  "schemaVersion": "1.0.0",
+  "run": "ecosys-3367ad2702014b4e833178f3",
+  "baseCommit": "bfc850dba1d014c6d36225b394ce124b43fa3fc5",
+  "started": "2026-12-08T16:01:18.386326+00:00",
+  "origin": "https://127.0.0.1:9297",
+  "region": "us-east-1",
+  "sdk": "1.44.20",
+  "sourceSha256": "4fa7a6004ed72c7b5027b094530d0dc4445faf048ee41e57065901d43f7fd934",
+  "probes": [],
+  "cases": [
+    {
+      "id": "observed_analytics",
+      "checks": [
+        {
+          "name": "stream active",
+          "observed": "ACTIVE",
+          "expected": "ACTIVE"
+        },
+        {
+          "name": "single shard",
+          "observed": 1,
+          "expected": 1
+        },
+        {
+          "name": "complete shard inventory",
+          "observed": false,
+          "expected": false
+        },
+        {
+          "name": "unique stream receipts",
+          "observed": 5,
+          "expected": 5
+        },
+        {
+          "name": "exact stream bytes",
+          "observed": [
+            "044c42a7512262cda30b3eda1786984c9481a7be4b8adf893ce4157e8ca0eb7e",
+            "38e76fa6859f52f75f2f6bff50d7fa8ca81aab09e236ff8a4a9c119a58d4fedf",
+            "903a396ffb28a195fd00a2f421dce977050be27b37f40a711c0ebfd92c539645",
+            "a23478f99ecbf4da03a771a6db315ae4861794e792a1a01e561d3788f5a62387",
+            "38e76fa6859f52f75f2f6bff50d7fa8ca81aab09e236ff8a4a9c119a58d4fedf"
+          ],
+          "expected": [
+            "044c42a7512262cda30b3eda1786984c9481a7be4b8adf893ce4157e8ca0eb7e",
+            "38e76fa6859f52f75f2f6bff50d7fa8ca81aab09e236ff8a4a9c119a58d4fedf",
+            "903a396ffb28a195fd00a2f421dce977050be27b37f40a711c0ebfd92c539645",
+            "a23478f99ecbf4da03a771a6db315ae4861794e792a1a01e561d3788f5a62387",
+            "38e76fa6859f52f75f2f6bff50d7fa8ca81aab09e236ff8a4a9c119a58d4fedf"
+          ]
+        },
+        {
+          "name": "strict receipt order",
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "stream sequence identities",
+          "observed": [
+            "491796745679734000000000000000000",
+            "491796745679734000000000000000001",
+            "491796745679734000000000000000002",
+            "491796745679734000000000000000003",
+            "491796745679734000000000000000004"
+          ],
+          "expected": [
+            "491796745679734000000000000000000",
+            "491796745679734000000000000000001",
+            "491796745679734000000000000000002",
+            "491796745679734000000000000000003",
+            "491796745679734000000000000000004"
+          ]
+        },
+        {
+          "name": "stream partition identities",
+          "observed": [
+            "synthetic-sales",
+            "synthetic-sales",
+            "synthetic-sales",
+            "synthetic-sales",
+            "synthetic-sales"
+          ],
+          "expected": [
+            "synthetic-sales",
+            "synthetic-sales",
+            "synthetic-sales",
+            "synthetic-sales",
+            "synthetic-sales"
+          ]
+        },
+        {
+          "name": "lake bytes exact",
+          "observed": "id,region,amount\nsale-1-d86926fe2cc82b208f297f1970422e3a,east,10\nsale-2-d86926fe2cc82b208f297f1970422e3a,west,7\nsale-3-d86926fe2cc82b208f297f1970422e3a,east,15\nsale-4-d86926fe2cc82b208f297f1970422e3a,west,3\nsale-2-d86926fe2cc82b208f297f1970422e3a,west,7\n",
+          "expected": "id,region,amount\nsale-1-d86926fe2cc82b208f297f1970422e3a,east,10\nsale-2-d86926fe2cc82b208f297f1970422e3a,west,7\nsale-3-d86926fe2cc82b208f297f1970422e3a,east,15\nsale-4-d86926fe2cc82b208f297f1970422e3a,west,3\nsale-2-d86926fe2cc82b208f297f1970422e3a,west,7\n"
+        },
+        {
+          "name": "catalog database",
+          "observed": "ecosys_3367ad2702014b4e833178f3",
+          "expected": "ecosys_3367ad2702014b4e833178f3"
+        },
+        {
+          "name": "catalog source location",
+          "observed": "s3://ecosys-3367ad2702014b4e833178f3/input/",
+          "expected": "s3://ecosys-3367ad2702014b4e833178f3/input/"
+        },
+        {
+          "name": "catalog source schema",
+          "observed": [
+            [
+              "id",
+              "string"
+            ],
+            [
+              "region",
+              "string"
+            ],
+            [
+              "amount",
+              "int"
+            ]
+          ],
+          "expected": [
+            [
+              "id",
+              "string"
+            ],
+            [
+              "region",
+              "string"
+            ],
+            [
+              "amount",
+              "int"
+            ]
+          ]
+        },
+        {
+          "name": "CSV header matches catalog",
+          "observed": [
+            "id",
+            "region",
+            "amount"
+          ],
+          "expected": [
+            "id",
+            "region",
+            "amount"
+          ]
+        },
+        {
+          "name": "cataloged records exact",
+          "observed": [
+            [
+              "sale-1-d86926fe2cc82b208f297f1970422e3a",
+              "east",
+              10
+            ],
+            [
+              "sale-2-d86926fe2cc82b208f297f1970422e3a",
+              "west",
+              7
+            ],
+            [
+              "sale-3-d86926fe2cc82b208f297f1970422e3a",
+              "east",
+              15
+            ],
+            [
+              "sale-4-d86926fe2cc82b208f297f1970422e3a",
+              "west",
+              3
+            ],
+            [
+              "sale-2-d86926fe2cc82b208f297f1970422e3a",
+              "west",
+              7
+            ]
+          ],
+          "expected": [
+            [
+              "sale-1-d86926fe2cc82b208f297f1970422e3a",
+              "east",
+              10
+            ],
+            [
+              "sale-2-d86926fe2cc82b208f297f1970422e3a",
+              "west",
+              7
+            ],
+            [
+              "sale-3-d86926fe2cc82b208f297f1970422e3a",
+              "east",
+              15
+            ],
+            [
+              "sale-4-d86926fe2cc82b208f297f1970422e3a",
+              "west",
+              3
+            ],
+            [
+              "sale-2-d86926fe2cc82b208f297f1970422e3a",
+              "west",
+              7
+            ]
+          ]
+        },
+        {
+          "name": "durable unique sales",
+          "observed": [
+            [
+              "sale-1-d86926fe2cc82b208f297f1970422e3a",
+              "east",
+              10
+            ],
+            [
+              "sale-2-d86926fe2cc82b208f297f1970422e3a",
+              "west",
+              7
+            ],
+            [
+              "sale-3-d86926fe2cc82b208f297f1970422e3a",
+              "east",
+              15
+            ],
+            [
+              "sale-4-d86926fe2cc82b208f297f1970422e3a",
+              "west",
+              3
+            ]
+          ],
+          "expected": [
+            [
+              "sale-1-d86926fe2cc82b208f297f1970422e3a",
+              "east",
+              10
+            ],
+            [
+              "sale-2-d86926fe2cc82b208f297f1970422e3a",
+              "west",
+              7
+            ],
+            [
+              "sale-3-d86926fe2cc82b208f297f1970422e3a",
+              "east",
+              15
+            ],
+            [
+              "sale-4-d86926fe2cc82b208f297f1970422e3a",
+              "west",
+              3
+            ]
+          ]
+        },
+        {
+          "name": "valid first insert visible inside transaction",
+          "observed": [
+            "sale-5-d86926fe2cc82b208f297f1970422e3a",
+            "east",
+            99
+          ],
+          "expected": [
+            "sale-5-d86926fe2cc82b208f297f1970422e3a",
+            "east",
+            99
+          ]
+        },
+        {
+          "name": "invalid second insert check constraint",
+          "observed": "SQLITE_CONSTRAINT_CHECK",
+          "expected": "SQLITE_CONSTRAINT_CHECK"
+        },
+        {
+          "name": "transaction rollback exact",
+          "observed": [
+            [
+              "sale-1-d86926fe2cc82b208f297f1970422e3a",
+              "east",
+              10
+            ],
+            [
+              "sale-2-d86926fe2cc82b208f297f1970422e3a",
+              "west",
+              7
+            ],
+            [
+              "sale-3-d86926fe2cc82b208f297f1970422e3a",
+              "east",
+              15
+            ],
+            [
+              "sale-4-d86926fe2cc82b208f297f1970422e3a",
+              "west",
+              3
+            ]
+          ],
+          "expected": [
+            [
+              "sale-1-d86926fe2cc82b208f297f1970422e3a",
+              "east",
+              10
+            ],
+            [
+              "sale-2-d86926fe2cc82b208f297f1970422e3a",
+              "west",
+              7
+            ],
+            [
+              "sale-3-d86926fe2cc82b208f297f1970422e3a",
+              "east",
+              15
+            ],
+            [
+              "sale-4-d86926fe2cc82b208f297f1970422e3a",
+              "west",
+              3
+            ]
+          ]
+        },
+        {
+          "name": "replay unchanged",
+          "observed": [
+            [
+              "sale-1-d86926fe2cc82b208f297f1970422e3a",
+              "east",
+              10
+            ],
+            [
+              "sale-2-d86926fe2cc82b208f297f1970422e3a",
+              "west",
+              7
+            ],
+            [
+              "sale-3-d86926fe2cc82b208f297f1970422e3a",
+              "east",
+              15
+            ],
+            [
+              "sale-4-d86926fe2cc82b208f297f1970422e3a",
+              "west",
+              3
+            ]
+          ],
+          "expected": [
+            [
+              "sale-1-d86926fe2cc82b208f297f1970422e3a",
+              "east",
+              10
+            ],
+            [
+              "sale-2-d86926fe2cc82b208f297f1970422e3a",
+              "west",
+              7
+            ],
+            [
+              "sale-3-d86926fe2cc82b208f297f1970422e3a",
+              "east",
+              15
+            ],
+            [
+              "sale-4-d86926fe2cc82b208f297f1970422e3a",
+              "west",
+              3
+            ]
+          ]
+        },
+        {
+          "name": "SQL grouped totals",
+          "observed": [
+            [
+              "east",
+              25,
+              2
+            ],
+            [
+              "west",
+              10,
+              2
+            ]
+          ],
+          "expected": [
+            [
+              "east",
+              25,
+              2
+            ],
+            [
+              "west",
+              10,
+              2
+            ]
+          ]
+        },
+        {
+          "name": "published analytics exact bytes",
+          "observed": "{\"challenge\":\"d86926fe2cc82b208f297f1970422e3a\",\"regions\":[[\"east\",25,2],[\"west\",10,2]],\"uniqueSales\":4}",
+          "expected": "{\"challenge\":\"d86926fe2cc82b208f297f1970422e3a\",\"regions\":[[\"east\",25,2],[\"west\",10,2]],\"uniqueSales\":4}"
+        },
+        {
+          "name": "baseline observer exit",
+          "observed": 0,
+          "expected": 0
+        },
+        {
+          "name": "baseline observer result",
+          "observed": "pass",
+          "expected": "pass"
+        },
+        {
+          "name": "baseline identity",
+          "observed": [
+            "ecosys-3367ad2702014b4e833178f3",
+            "d86926fe2cc82b208f297f1970422e3a",
+            "live"
+          ],
+          "expected": [
+            "ecosys-3367ad2702014b4e833178f3",
+            "d86926fe2cc82b208f297f1970422e3a",
+            "live"
+          ]
+        },
+        {
+          "name": "baseline observer source",
+          "observed": "75f7cb7dd0a86780fc1dab076de3b2111f5310bfc0163bf8467d8a8c89cc2f48",
+          "expected": "75f7cb7dd0a86780fc1dab076de3b2111f5310bfc0163bf8467d8a8c89cc2f48"
+        },
+        {
+          "name": "baseline namespace",
+          "observed": [
+            "net:[4026532294]",
+            "pid:[4026532293]"
+          ],
+          "expected": [
+            "net:[4026532294]",
+            "pid:[4026532293]"
+          ]
+        },
+        {
+          "name": "baseline separate process",
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "baseline exact observation set",
+          "observed": [
+            "local STS identity",
+            "stream state",
+            "complete shard inventory",
+            "exact event bytes",
+            "strict sequence order",
+            "partition keys",
+            "bounded trailing events",
+            "complete object inventory",
+            "exact source object",
+            "exact published result",
+            "catalog database",
+            "catalog source",
+            "catalog schema",
+            "durable rows",
+            "independent SQL aggregates"
+          ],
+          "expected": [
+            "local STS identity",
+            "stream state",
+            "complete shard inventory",
+            "exact event bytes",
+            "strict sequence order",
+            "partition keys",
+            "bounded trailing events",
+            "complete object inventory",
+            "exact source object",
+            "exact published result",
+            "catalog database",
+            "catalog source",
+            "catalog schema",
+            "durable rows",
+            "independent SQL aggregates"
+          ]
+        },
+        {
+          "name": "baseline computed mismatch list",
+          "observed": [],
+          "expected": []
+        },
+        {
+          "name": "baseline observer failure list",
+          "observed": [],
+          "expected": []
+        },
+        {
+          "name": "baseline typed observation verdicts",
+          "observed": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "expected": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "name": "baseline producer/observer sequence agreement",
+          "observed": [
+            "491796745679734000000000000000000",
+            "491796745679734000000000000000001",
+            "491796745679734000000000000000002",
+            "491796745679734000000000000000003",
+            "491796745679734000000000000000004"
+          ],
+          "expected": [
+            "491796745679734000000000000000000",
+            "491796745679734000000000000000001",
+            "491796745679734000000000000000002",
+            "491796745679734000000000000000003",
+            "491796745679734000000000000000004"
+          ]
+        },
+        {
+          "name": "corrupt_summary observer exit",
+          "observed": 3,
+          "expected": 3
+        },
+        {
+          "name": "corrupt_summary observer result",
+          "observed": "mismatch",
+          "expected": "mismatch"
+        },
+        {
+          "name": "corrupt_summary identity",
+          "observed": [
+            "ecosys-3367ad2702014b4e833178f3",
+            "d86926fe2cc82b208f297f1970422e3a",
+            "live"
+          ],
+          "expected": [
+            "ecosys-3367ad2702014b4e833178f3",
+            "d86926fe2cc82b208f297f1970422e3a",
+            "live"
+          ]
+        },
+        {
+          "name": "corrupt_summary observer source",
+          "observed": "75f7cb7dd0a86780fc1dab076de3b2111f5310bfc0163bf8467d8a8c89cc2f48",
+          "expected": "75f7cb7dd0a86780fc1dab076de3b2111f5310bfc0163bf8467d8a8c89cc2f48"
+        },
+        {
+          "name": "corrupt_summary namespace",
+          "observed": [
+            "net:[4026532294]",
+            "pid:[4026532293]"
+          ],
+          "expected": [
+            "net:[4026532294]",
+            "pid:[4026532293]"
+          ]
+        },
+        {
+          "name": "corrupt_summary separate process",
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "corrupt_summary exact observation set",
+          "observed": [
+            "local STS identity",
+            "stream state",
+            "complete shard inventory",
+            "exact event bytes",
+            "strict sequence order",
+            "partition keys",
+            "bounded trailing events",
+            "complete object inventory",
+            "exact source object",
+            "exact published result",
+            "catalog database",
+            "catalog source",
+            "catalog schema",
+            "durable rows",
+            "independent SQL aggregates"
+          ],
+          "expected": [
+            "local STS identity",
+            "stream state",
+            "complete shard inventory",
+            "exact event bytes",
+            "strict sequence order",
+            "partition keys",
+            "bounded trailing events",
+            "complete object inventory",
+            "exact source object",
+            "exact published result",
+            "catalog database",
+            "catalog source",
+            "catalog schema",
+            "durable rows",
+            "independent SQL aggregates"
+          ]
+        },
+        {
+          "name": "corrupt_summary computed mismatch list",
+          "observed": [
+            "exact published result"
+          ],
+          "expected": [
+            "exact published result"
+          ]
+        },
+        {
+          "name": "corrupt_summary observer failure list",
+          "observed": [
+            "exact published result"
+          ],
+          "expected": [
+            "exact published result"
+          ]
+        },
+        {
+          "name": "corrupt_summary typed observation verdicts",
+          "observed": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            false,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "expected": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            false,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "name": "corrupt_summary producer/observer sequence agreement",
+          "observed": [
+            "491796745679734000000000000000000",
+            "491796745679734000000000000000001",
+            "491796745679734000000000000000002",
+            "491796745679734000000000000000003",
+            "491796745679734000000000000000004"
+          ],
+          "expected": [
+            "491796745679734000000000000000000",
+            "491796745679734000000000000000001",
+            "491796745679734000000000000000002",
+            "491796745679734000000000000000003",
+            "491796745679734000000000000000004"
+          ]
+        },
+        {
+          "name": "observer read corrupted bytes",
+          "observed": "261b8f59a1ba6301f48ee0c41ddc144a526849aa8119d443368b0de9249db330",
+          "expected": "261b8f59a1ba6301f48ee0c41ddc144a526849aa8119d443368b0de9249db330"
+        },
+        {
+          "name": "restored observer exit",
+          "observed": 0,
+          "expected": 0
+        },
+        {
+          "name": "restored observer result",
+          "observed": "pass",
+          "expected": "pass"
+        },
+        {
+          "name": "restored identity",
+          "observed": [
+            "ecosys-3367ad2702014b4e833178f3",
+            "d86926fe2cc82b208f297f1970422e3a",
+            "live"
+          ],
+          "expected": [
+            "ecosys-3367ad2702014b4e833178f3",
+            "d86926fe2cc82b208f297f1970422e3a",
+            "live"
+          ]
+        },
+        {
+          "name": "restored observer source",
+          "observed": "75f7cb7dd0a86780fc1dab076de3b2111f5310bfc0163bf8467d8a8c89cc2f48",
+          "expected": "75f7cb7dd0a86780fc1dab076de3b2111f5310bfc0163bf8467d8a8c89cc2f48"
+        },
+        {
+          "name": "restored namespace",
+          "observed": [
+            "net:[4026532294]",
+            "pid:[4026532293]"
+          ],
+          "expected": [
+            "net:[4026532294]",
+            "pid:[4026532293]"
+          ]
+        },
+        {
+          "name": "restored separate process",
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "restored exact observation set",
+          "observed": [
+            "local STS identity",
+            "stream state",
+            "complete shard inventory",
+            "exact event bytes",
+            "strict sequence order",
+            "partition keys",
+            "bounded trailing events",
+            "complete object inventory",
+            "exact source object",
+            "exact published result",
+            "catalog database",
+            "catalog source",
+            "catalog schema",
+            "durable rows",
+            "independent SQL aggregates"
+          ],
+          "expected": [
+            "local STS identity",
+            "stream state",
+            "complete shard inventory",
+            "exact event bytes",
+            "strict sequence order",
+            "partition keys",
+            "bounded trailing events",
+            "complete object inventory",
+            "exact source object",
+            "exact published result",
+            "catalog database",
+            "catalog source",
+            "catalog schema",
+            "durable rows",
+            "independent SQL aggregates"
+          ]
+        },
+        {
+          "name": "restored computed mismatch list",
+          "observed": [],
+          "expected": []
+        },
+        {
+          "name": "restored observer failure list",
+          "observed": [],
+          "expected": []
+        },
+        {
+          "name": "restored typed observation verdicts",
+          "observed": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "expected": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "name": "restored producer/observer sequence agreement",
+          "observed": [
+            "491796745679734000000000000000000",
+            "491796745679734000000000000000001",
+            "491796745679734000000000000000002",
+            "491796745679734000000000000000003",
+            "491796745679734000000000000000004"
+          ],
+          "expected": [
+            "491796745679734000000000000000000",
+            "491796745679734000000000000000001",
+            "491796745679734000000000000000002",
+            "491796745679734000000000000000003",
+            "491796745679734000000000000000004"
+          ]
+        },
+        {
+          "name": "complete empty bucket",
+          "observed": [
+            [],
+            false,
+            false
+          ],
+          "expected": [
+            [],
+            false,
+            false
+          ]
+        },
+        {
+          "name": "post_cleanup observer exit",
+          "observed": 0,
+          "expected": 0
+        },
+        {
+          "name": "post_cleanup observer result",
+          "observed": "pass",
+          "expected": "pass"
+        },
+        {
+          "name": "post_cleanup identity",
+          "observed": [
+            "ecosys-3367ad2702014b4e833178f3",
+            "d86926fe2cc82b208f297f1970422e3a",
+            "absent"
+          ],
+          "expected": [
+            "ecosys-3367ad2702014b4e833178f3",
+            "d86926fe2cc82b208f297f1970422e3a",
+            "absent"
+          ]
+        },
+        {
+          "name": "post_cleanup observer source",
+          "observed": "75f7cb7dd0a86780fc1dab076de3b2111f5310bfc0163bf8467d8a8c89cc2f48",
+          "expected": "75f7cb7dd0a86780fc1dab076de3b2111f5310bfc0163bf8467d8a8c89cc2f48"
+        },
+        {
+          "name": "post_cleanup namespace",
+          "observed": [
+            "net:[4026532294]",
+            "pid:[4026532293]"
+          ],
+          "expected": [
+            "net:[4026532294]",
+            "pid:[4026532293]"
+          ]
+        },
+        {
+          "name": "post_cleanup separate process",
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "post_cleanup exact observation set",
+          "observed": [
+            "local STS identity",
+            "stream absent",
+            "bucket absent",
+            "catalog table absent",
+            "catalog database absent",
+            "SQLite files absent"
+          ],
+          "expected": [
+            "local STS identity",
+            "stream absent",
+            "bucket absent",
+            "catalog table absent",
+            "catalog database absent",
+            "SQLite files absent"
+          ]
+        },
+        {
+          "name": "post_cleanup computed mismatch list",
+          "observed": [],
+          "expected": []
+        },
+        {
+          "name": "post_cleanup observer failure list",
+          "observed": [],
+          "expected": []
+        },
+        {
+          "name": "post_cleanup typed observation verdicts",
+          "observed": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "expected": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "cleanup": [
+        {
+          "resource": "ecosys-3367ad2702014b4e833178f3 local SQLite",
+          "absence": "verified"
+        },
+        {
+          "resource": "ecosys_3367ad2702014b4e833178f3 table",
+          "absence": "verified"
+        },
+        {
+          "resource": "ecosys_3367ad2702014b4e833178f3 database",
+          "absence": "verified"
+        },
+        {
+          "resource": "ecosys-3367ad2702014b4e833178f3 bucket",
+          "absence": "verified"
+        },
+        {
+          "resource": "ecosys-3367ad2702014b4e833178f3 stream",
+          "absence": "verified"
+        }
+      ],
+      "behavior": "pass"
+    }
+  ],
+  "calls": [
+    {
+      "case": "preflight",
+      "phase": "preflight",
+      "service": "sts",
+      "operation": "GetCallerIdentity",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "precondition",
+      "service": "kinesis",
+      "operation": "DescribeStreamSummary",
+      "http": 400,
+      "code": "ResourceNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "precondition",
+      "service": "s3",
+      "operation": "HeadBucket",
+      "http": 404,
+      "code": "404",
+      "result": "api_error"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "precondition",
+      "service": "glue",
+      "operation": "GetDatabase",
+      "http": 400,
+      "code": "EntityNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "positive",
+      "service": "kinesis",
+      "operation": "CreateStream",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "positive",
+      "service": "kinesis",
+      "operation": "DescribeStreamSummary",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "positive",
+      "service": "kinesis",
+      "operation": "DescribeStreamSummary",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "positive",
+      "service": "kinesis",
+      "operation": "DescribeStreamSummary",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "positive",
+      "service": "kinesis",
+      "operation": "ListShards",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "positive",
+      "service": "kinesis",
+      "operation": "PutRecord",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "positive",
+      "service": "kinesis",
+      "operation": "PutRecord",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "positive",
+      "service": "kinesis",
+      "operation": "PutRecord",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "positive",
+      "service": "kinesis",
+      "operation": "PutRecord",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "positive",
+      "service": "kinesis",
+      "operation": "PutRecord",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "positive",
+      "service": "kinesis",
+      "operation": "GetShardIterator",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "positive",
+      "service": "kinesis",
+      "operation": "GetRecords",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "positive",
+      "service": "s3",
+      "operation": "CreateBucket",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "positive",
+      "service": "s3",
+      "operation": "PutObject",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "positive",
+      "service": "s3",
+      "operation": "GetObject",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "positive",
+      "service": "glue",
+      "operation": "CreateDatabase",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "positive",
+      "service": "glue",
+      "operation": "GetDatabase",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "precondition",
+      "service": "glue",
+      "operation": "GetTable",
+      "http": 400,
+      "code": "EntityNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "positive",
+      "service": "glue",
+      "operation": "CreateTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "positive",
+      "service": "glue",
+      "operation": "GetTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "positive",
+      "service": "s3",
+      "operation": "PutObject",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "positive",
+      "service": "s3",
+      "operation": "GetObject",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "negative",
+      "service": "s3",
+      "operation": "PutObject",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "positive",
+      "service": "s3",
+      "operation": "PutObject",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "cleanup",
+      "service": "glue",
+      "operation": "DeleteTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "cleanup",
+      "service": "glue",
+      "operation": "GetTable",
+      "http": 400,
+      "code": "EntityNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "cleanup",
+      "service": "glue",
+      "operation": "DeleteDatabase",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "cleanup",
+      "service": "glue",
+      "operation": "GetDatabase",
+      "http": 400,
+      "code": "EntityNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "cleanup",
+      "service": "s3",
+      "operation": "ListObjectsV2",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "cleanup",
+      "service": "s3",
+      "operation": "DeleteObject",
+      "http": 204,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "cleanup",
+      "service": "s3",
+      "operation": "DeleteObject",
+      "http": 204,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "cleanup",
+      "service": "s3",
+      "operation": "ListObjectsV2",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "cleanup",
+      "service": "s3",
+      "operation": "DeleteBucket",
+      "http": 204,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "cleanup",
+      "service": "s3",
+      "operation": "HeadBucket",
+      "http": 404,
+      "code": "404",
+      "result": "api_error"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "cleanup",
+      "service": "kinesis",
+      "operation": "DeleteStream",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "cleanup",
+      "service": "kinesis",
+      "operation": "DescribeStreamSummary",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "cleanup",
+      "service": "kinesis",
+      "operation": "DescribeStreamSummary",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "cleanup",
+      "service": "kinesis",
+      "operation": "DescribeStreamSummary",
+      "http": 400,
+      "code": "ResourceNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "observed_analytics",
+      "phase": "cleanup",
+      "service": "kinesis",
+      "operation": "DescribeStreamSummary",
+      "http": 400,
+      "code": "ResourceNotFoundException",
+      "result": "api_error"
+    }
+  ],
+  "parity": "unmeasured",
+  "workloadSha256": "e4604c8532de5268ed6de47397ad3608db520e4d92fd22153052146657367189",
+  "host": {
+    "build": [
+      "Version: 1.0.322",
+      "Release date: 2026.11.10",
+      "Commit: 7753983c6e495ec3612695b1336bf4936fc7b7fd"
+    ],
+    "binarySha256": "d22feccbf8fe522ea9c90ce4cb4e4c197f8dcfdd1c3e83e0420a9fd2e5dd7462",
+    "caFileSha256": "dd7c0da9a5782dc2e14809cec5d6f16e99e23778a369612e71e0d04173e8f6eb",
+    "telemetryFlag": "off",
+    "listenerPid": 6
+  },
+  "isolation": {
+    "network": "loopback-only Linux network namespace",
+    "process": "disposable PID namespace",
+    "filesystem": "not sandboxed",
+    "details": {
+      "interfaces": [
+        "lo"
+      ],
+      "mainRoutes": [],
+      "netNamespace": "net:[4026532294]",
+      "pidNamespace": "pid:[4026532293]",
+      "innerPid": 1
+    }
+  },
+  "requestedCase": "observed_analytics",
+  "challenge": "d86926fe2cc82b208f297f1970422e3a",
+  "observations": [
+    {
+      "stage": "baseline",
+      "returnCode": 0,
+      "observation": {
+        "schemaVersion": 1,
+        "run": "ecosys-3367ad2702014b4e833178f3",
+        "challenge": "d86926fe2cc82b208f297f1970422e3a",
+        "mode": "live",
+        "pid": 20,
+        "netNamespace": "net:[4026532294]",
+        "pidNamespace": "pid:[4026532293]",
+        "sourceSha256": "75f7cb7dd0a86780fc1dab076de3b2111f5310bfc0163bf8467d8a8c89cc2f48",
+        "checks": [
+          {
+            "name": "local STS identity",
+            "observed": "000000000000",
+            "expected": "000000000000",
+            "pass": true
+          },
+          {
+            "name": "stream state",
+            "observed": [
+              "ACTIVE",
+              1
+            ],
+            "expected": [
+              "ACTIVE",
+              1
+            ],
+            "pass": true
+          },
+          {
+            "name": "complete shard inventory",
+            "observed": [
+              1,
+              false
+            ],
+            "expected": [
+              1,
+              false
+            ],
+            "pass": true
+          },
+          {
+            "name": "exact event bytes",
+            "observed": [
+              "044c42a7512262cda30b3eda1786984c9481a7be4b8adf893ce4157e8ca0eb7e",
+              "38e76fa6859f52f75f2f6bff50d7fa8ca81aab09e236ff8a4a9c119a58d4fedf",
+              "903a396ffb28a195fd00a2f421dce977050be27b37f40a711c0ebfd92c539645",
+              "a23478f99ecbf4da03a771a6db315ae4861794e792a1a01e561d3788f5a62387",
+              "38e76fa6859f52f75f2f6bff50d7fa8ca81aab09e236ff8a4a9c119a58d4fedf"
+            ],
+            "expected": [
+              "044c42a7512262cda30b3eda1786984c9481a7be4b8adf893ce4157e8ca0eb7e",
+              "38e76fa6859f52f75f2f6bff50d7fa8ca81aab09e236ff8a4a9c119a58d4fedf",
+              "903a396ffb28a195fd00a2f421dce977050be27b37f40a711c0ebfd92c539645",
+              "a23478f99ecbf4da03a771a6db315ae4861794e792a1a01e561d3788f5a62387",
+              "38e76fa6859f52f75f2f6bff50d7fa8ca81aab09e236ff8a4a9c119a58d4fedf"
+            ],
+            "pass": true
+          },
+          {
+            "name": "strict sequence order",
+            "observed": true,
+            "expected": true,
+            "pass": true
+          },
+          {
+            "name": "partition keys",
+            "observed": [
+              "synthetic-sales",
+              "synthetic-sales",
+              "synthetic-sales",
+              "synthetic-sales",
+              "synthetic-sales"
+            ],
+            "expected": [
+              "synthetic-sales",
+              "synthetic-sales",
+              "synthetic-sales",
+              "synthetic-sales",
+              "synthetic-sales"
+            ],
+            "pass": true
+          },
+          {
+            "name": "bounded trailing events",
+            "observed": [],
+            "expected": [],
+            "pass": true
+          },
+          {
+            "name": "complete object inventory",
+            "observed": [
+              [
+                "input/sales.csv",
+                "results/summary.json"
+              ],
+              false,
+              false
+            ],
+            "expected": [
+              [
+                "input/sales.csv",
+                "results/summary.json"
+              ],
+              false,
+              false
+            ],
+            "pass": true
+          },
+          {
+            "name": "exact source object",
+            "observed": "ad6e82871fa69715c8e05214829420b7707fe6f81dc46338826d592cab9f8906",
+            "expected": "ad6e82871fa69715c8e05214829420b7707fe6f81dc46338826d592cab9f8906",
+            "pass": true
+          },
+          {
+            "name": "exact published result",
+            "observed": "697cae915574b43a0729ec27ae2c7fde151e2ffa789b6fb86e435ef7a2e3a575",
+            "expected": "697cae915574b43a0729ec27ae2c7fde151e2ffa789b6fb86e435ef7a2e3a575",
+            "pass": true
+          },
+          {
+            "name": "catalog database",
+            "observed": "ecosys_3367ad2702014b4e833178f3",
+            "expected": "ecosys_3367ad2702014b4e833178f3",
+            "pass": true
+          },
+          {
+            "name": "catalog source",
+            "observed": "s3://ecosys-3367ad2702014b4e833178f3/input/",
+            "expected": "s3://ecosys-3367ad2702014b4e833178f3/input/",
+            "pass": true
+          },
+          {
+            "name": "catalog schema",
+            "observed": [
+              [
+                "id",
+                "string"
+              ],
+              [
+                "region",
+                "string"
+              ],
+              [
+                "amount",
+                "int"
+              ]
+            ],
+            "expected": [
+              [
+                "id",
+                "string"
+              ],
+              [
+                "region",
+                "string"
+              ],
+              [
+                "amount",
+                "int"
+              ]
+            ],
+            "pass": true
+          },
+          {
+            "name": "durable rows",
+            "observed": [
+              [
+                "sale-1-d86926fe2cc82b208f297f1970422e3a",
+                "east",
+                10
+              ],
+              [
+                "sale-2-d86926fe2cc82b208f297f1970422e3a",
+                "west",
+                7
+              ],
+              [
+                "sale-3-d86926fe2cc82b208f297f1970422e3a",
+                "east",
+                15
+              ],
+              [
+                "sale-4-d86926fe2cc82b208f297f1970422e3a",
+                "west",
+                3
+              ]
+            ],
+            "expected": [
+              [
+                "sale-1-d86926fe2cc82b208f297f1970422e3a",
+                "east",
+                10
+              ],
+              [
+                "sale-2-d86926fe2cc82b208f297f1970422e3a",
+                "west",
+                7
+              ],
+              [
+                "sale-3-d86926fe2cc82b208f297f1970422e3a",
+                "east",
+                15
+              ],
+              [
+                "sale-4-d86926fe2cc82b208f297f1970422e3a",
+                "west",
+                3
+              ]
+            ],
+            "pass": true
+          },
+          {
+            "name": "independent SQL aggregates",
+            "observed": [
+              [
+                "east",
+                25,
+                2
+              ],
+              [
+                "west",
+                10,
+                2
+              ]
+            ],
+            "expected": [
+              [
+                "east",
+                25,
+                2
+              ],
+              [
+                "west",
+                10,
+                2
+              ]
+            ],
+            "pass": true
+          }
+        ],
+        "calls": [
+          {
+            "service": "sts",
+            "operation": "GetCallerIdentity",
+            "http": 200
+          },
+          {
+            "service": "kinesis",
+            "operation": "DescribeStreamSummary",
+            "http": 200
+          },
+          {
+            "service": "kinesis",
+            "operation": "ListShards",
+            "http": 200
+          },
+          {
+            "service": "kinesis",
+            "operation": "GetShardIterator",
+            "http": 200
+          },
+          {
+            "service": "kinesis",
+            "operation": "GetRecords",
+            "http": 200
+          },
+          {
+            "service": "kinesis",
+            "operation": "GetRecords",
+            "http": 200
+          },
+          {
+            "service": "kinesis",
+            "operation": "GetRecords",
+            "http": 200
+          },
+          {
+            "service": "s3",
+            "operation": "ListObjectsV2",
+            "http": 200
+          },
+          {
+            "service": "s3",
+            "operation": "GetObject",
+            "http": 200
+          },
+          {
+            "service": "s3",
+            "operation": "GetObject",
+            "http": 200
+          },
+          {
+            "service": "glue",
+            "operation": "GetDatabase",
+            "http": 200
+          },
+          {
+            "service": "glue",
+            "operation": "GetTable",
+            "http": 200
+          }
+        ],
+        "scope": "separate read-only process; same OS trust domain",
+        "sequenceReceipts": [
+          "491796745679734000000000000000000",
+          "491796745679734000000000000000001",
+          "491796745679734000000000000000002",
+          "491796745679734000000000000000003",
+          "491796745679734000000000000000004"
+        ],
+        "failedChecks": [],
+        "result": "pass"
+      }
+    },
+    {
+      "stage": "corrupt_summary",
+      "returnCode": 3,
+      "observation": {
+        "schemaVersion": 1,
+        "run": "ecosys-3367ad2702014b4e833178f3",
+        "challenge": "d86926fe2cc82b208f297f1970422e3a",
+        "mode": "live",
+        "pid": 23,
+        "netNamespace": "net:[4026532294]",
+        "pidNamespace": "pid:[4026532293]",
+        "sourceSha256": "75f7cb7dd0a86780fc1dab076de3b2111f5310bfc0163bf8467d8a8c89cc2f48",
+        "checks": [
+          {
+            "name": "local STS identity",
+            "observed": "000000000000",
+            "expected": "000000000000",
+            "pass": true
+          },
+          {
+            "name": "stream state",
+            "observed": [
+              "ACTIVE",
+              1
+            ],
+            "expected": [
+              "ACTIVE",
+              1
+            ],
+            "pass": true
+          },
+          {
+            "name": "complete shard inventory",
+            "observed": [
+              1,
+              false
+            ],
+            "expected": [
+              1,
+              false
+            ],
+            "pass": true
+          },
+          {
+            "name": "exact event bytes",
+            "observed": [
+              "044c42a7512262cda30b3eda1786984c9481a7be4b8adf893ce4157e8ca0eb7e",
+              "38e76fa6859f52f75f2f6bff50d7fa8ca81aab09e236ff8a4a9c119a58d4fedf",
+              "903a396ffb28a195fd00a2f421dce977050be27b37f40a711c0ebfd92c539645",
+              "a23478f99ecbf4da03a771a6db315ae4861794e792a1a01e561d3788f5a62387",
+              "38e76fa6859f52f75f2f6bff50d7fa8ca81aab09e236ff8a4a9c119a58d4fedf"
+            ],
+            "expected": [
+              "044c42a7512262cda30b3eda1786984c9481a7be4b8adf893ce4157e8ca0eb7e",
+              "38e76fa6859f52f75f2f6bff50d7fa8ca81aab09e236ff8a4a9c119a58d4fedf",
+              "903a396ffb28a195fd00a2f421dce977050be27b37f40a711c0ebfd92c539645",
+              "a23478f99ecbf4da03a771a6db315ae4861794e792a1a01e561d3788f5a62387",
+              "38e76fa6859f52f75f2f6bff50d7fa8ca81aab09e236ff8a4a9c119a58d4fedf"
+            ],
+            "pass": true
+          },
+          {
+            "name": "strict sequence order",
+            "observed": true,
+            "expected": true,
+            "pass": true
+          },
+          {
+            "name": "partition keys",
+            "observed": [
+              "synthetic-sales",
+              "synthetic-sales",
+              "synthetic-sales",
+              "synthetic-sales",
+              "synthetic-sales"
+            ],
+            "expected": [
+              "synthetic-sales",
+              "synthetic-sales",
+              "synthetic-sales",
+              "synthetic-sales",
+              "synthetic-sales"
+            ],
+            "pass": true
+          },
+          {
+            "name": "bounded trailing events",
+            "observed": [],
+            "expected": [],
+            "pass": true
+          },
+          {
+            "name": "complete object inventory",
+            "observed": [
+              [
+                "input/sales.csv",
+                "results/summary.json"
+              ],
+              false,
+              false
+            ],
+            "expected": [
+              [
+                "input/sales.csv",
+                "results/summary.json"
+              ],
+              false,
+              false
+            ],
+            "pass": true
+          },
+          {
+            "name": "exact source object",
+            "observed": "ad6e82871fa69715c8e05214829420b7707fe6f81dc46338826d592cab9f8906",
+            "expected": "ad6e82871fa69715c8e05214829420b7707fe6f81dc46338826d592cab9f8906",
+            "pass": true
+          },
+          {
+            "name": "exact published result",
+            "observed": "261b8f59a1ba6301f48ee0c41ddc144a526849aa8119d443368b0de9249db330",
+            "expected": "697cae915574b43a0729ec27ae2c7fde151e2ffa789b6fb86e435ef7a2e3a575",
+            "pass": false
+          },
+          {
+            "name": "catalog database",
+            "observed": "ecosys_3367ad2702014b4e833178f3",
+            "expected": "ecosys_3367ad2702014b4e833178f3",
+            "pass": true
+          },
+          {
+            "name": "catalog source",
+            "observed": "s3://ecosys-3367ad2702014b4e833178f3/input/",
+            "expected": "s3://ecosys-3367ad2702014b4e833178f3/input/",
+            "pass": true
+          },
+          {
+            "name": "catalog schema",
+            "observed": [
+              [
+                "id",
+                "string"
+              ],
+              [
+                "region",
+                "string"
+              ],
+              [
+                "amount",
+                "int"
+              ]
+            ],
+            "expected": [
+              [
+                "id",
+                "string"
+              ],
+              [
+                "region",
+                "string"
+              ],
+              [
+                "amount",
+                "int"
+              ]
+            ],
+            "pass": true
+          },
+          {
+            "name": "durable rows",
+            "observed": [
+              [
+                "sale-1-d86926fe2cc82b208f297f1970422e3a",
+                "east",
+                10
+              ],
+              [
+                "sale-2-d86926fe2cc82b208f297f1970422e3a",
+                "west",
+                7
+              ],
+              [
+                "sale-3-d86926fe2cc82b208f297f1970422e3a",
+                "east",
+                15
+              ],
+              [
+                "sale-4-d86926fe2cc82b208f297f1970422e3a",
+                "west",
+                3
+              ]
+            ],
+            "expected": [
+              [
+                "sale-1-d86926fe2cc82b208f297f1970422e3a",
+                "east",
+                10
+              ],
+              [
+                "sale-2-d86926fe2cc82b208f297f1970422e3a",
+                "west",
+                7
+              ],
+              [
+                "sale-3-d86926fe2cc82b208f297f1970422e3a",
+                "east",
+                15
+              ],
+              [
+                "sale-4-d86926fe2cc82b208f297f1970422e3a",
+                "west",
+                3
+              ]
+            ],
+            "pass": true
+          },
+          {
+            "name": "independent SQL aggregates",
+            "observed": [
+              [
+                "east",
+                25,
+                2
+              ],
+              [
+                "west",
+                10,
+                2
+              ]
+            ],
+            "expected": [
+              [
+                "east",
+                25,
+                2
+              ],
+              [
+                "west",
+                10,
+                2
+              ]
+            ],
+            "pass": true
+          }
+        ],
+        "calls": [
+          {
+            "service": "sts",
+            "operation": "GetCallerIdentity",
+            "http": 200
+          },
+          {
+            "service": "kinesis",
+            "operation": "DescribeStreamSummary",
+            "http": 200
+          },
+          {
+            "service": "kinesis",
+            "operation": "ListShards",
+            "http": 200
+          },
+          {
+            "service": "kinesis",
+            "operation": "GetShardIterator",
+            "http": 200
+          },
+          {
+            "service": "kinesis",
+            "operation": "GetRecords",
+            "http": 200
+          },
+          {
+            "service": "kinesis",
+            "operation": "GetRecords",
+            "http": 200
+          },
+          {
+            "service": "kinesis",
+            "operation": "GetRecords",
+            "http": 200
+          },
+          {
+            "service": "s3",
+            "operation": "ListObjectsV2",
+            "http": 200
+          },
+          {
+            "service": "s3",
+            "operation": "GetObject",
+            "http": 200
+          },
+          {
+            "service": "s3",
+            "operation": "GetObject",
+            "http": 200
+          },
+          {
+            "service": "glue",
+            "operation": "GetDatabase",
+            "http": 200
+          },
+          {
+            "service": "glue",
+            "operation": "GetTable",
+            "http": 200
+          }
+        ],
+        "scope": "separate read-only process; same OS trust domain",
+        "sequenceReceipts": [
+          "491796745679734000000000000000000",
+          "491796745679734000000000000000001",
+          "491796745679734000000000000000002",
+          "491796745679734000000000000000003",
+          "491796745679734000000000000000004"
+        ],
+        "failedChecks": [
+          "exact published result"
+        ],
+        "result": "mismatch"
+      }
+    },
+    {
+      "stage": "restored",
+      "returnCode": 0,
+      "observation": {
+        "schemaVersion": 1,
+        "run": "ecosys-3367ad2702014b4e833178f3",
+        "challenge": "d86926fe2cc82b208f297f1970422e3a",
+        "mode": "live",
+        "pid": 26,
+        "netNamespace": "net:[4026532294]",
+        "pidNamespace": "pid:[4026532293]",
+        "sourceSha256": "75f7cb7dd0a86780fc1dab076de3b2111f5310bfc0163bf8467d8a8c89cc2f48",
+        "checks": [
+          {
+            "name": "local STS identity",
+            "observed": "000000000000",
+            "expected": "000000000000",
+            "pass": true
+          },
+          {
+            "name": "stream state",
+            "observed": [
+              "ACTIVE",
+              1
+            ],
+            "expected": [
+              "ACTIVE",
+              1
+            ],
+            "pass": true
+          },
+          {
+            "name": "complete shard inventory",
+            "observed": [
+              1,
+              false
+            ],
+            "expected": [
+              1,
+              false
+            ],
+            "pass": true
+          },
+          {
+            "name": "exact event bytes",
+            "observed": [
+              "044c42a7512262cda30b3eda1786984c9481a7be4b8adf893ce4157e8ca0eb7e",
+              "38e76fa6859f52f75f2f6bff50d7fa8ca81aab09e236ff8a4a9c119a58d4fedf",
+              "903a396ffb28a195fd00a2f421dce977050be27b37f40a711c0ebfd92c539645",
+              "a23478f99ecbf4da03a771a6db315ae4861794e792a1a01e561d3788f5a62387",
+              "38e76fa6859f52f75f2f6bff50d7fa8ca81aab09e236ff8a4a9c119a58d4fedf"
+            ],
+            "expected": [
+              "044c42a7512262cda30b3eda1786984c9481a7be4b8adf893ce4157e8ca0eb7e",
+              "38e76fa6859f52f75f2f6bff50d7fa8ca81aab09e236ff8a4a9c119a58d4fedf",
+              "903a396ffb28a195fd00a2f421dce977050be27b37f40a711c0ebfd92c539645",
+              "a23478f99ecbf4da03a771a6db315ae4861794e792a1a01e561d3788f5a62387",
+              "38e76fa6859f52f75f2f6bff50d7fa8ca81aab09e236ff8a4a9c119a58d4fedf"
+            ],
+            "pass": true
+          },
+          {
+            "name": "strict sequence order",
+            "observed": true,
+            "expected": true,
+            "pass": true
+          },
+          {
+            "name": "partition keys",
+            "observed": [
+              "synthetic-sales",
+              "synthetic-sales",
+              "synthetic-sales",
+              "synthetic-sales",
+              "synthetic-sales"
+            ],
+            "expected": [
+              "synthetic-sales",
+              "synthetic-sales",
+              "synthetic-sales",
+              "synthetic-sales",
+              "synthetic-sales"
+            ],
+            "pass": true
+          },
+          {
+            "name": "bounded trailing events",
+            "observed": [],
+            "expected": [],
+            "pass": true
+          },
+          {
+            "name": "complete object inventory",
+            "observed": [
+              [
+                "input/sales.csv",
+                "results/summary.json"
+              ],
+              false,
+              false
+            ],
+            "expected": [
+              [
+                "input/sales.csv",
+                "results/summary.json"
+              ],
+              false,
+              false
+            ],
+            "pass": true
+          },
+          {
+            "name": "exact source object",
+            "observed": "ad6e82871fa69715c8e05214829420b7707fe6f81dc46338826d592cab9f8906",
+            "expected": "ad6e82871fa69715c8e05214829420b7707fe6f81dc46338826d592cab9f8906",
+            "pass": true
+          },
+          {
+            "name": "exact published result",
+            "observed": "697cae915574b43a0729ec27ae2c7fde151e2ffa789b6fb86e435ef7a2e3a575",
+            "expected": "697cae915574b43a0729ec27ae2c7fde151e2ffa789b6fb86e435ef7a2e3a575",
+            "pass": true
+          },
+          {
+            "name": "catalog database",
+            "observed": "ecosys_3367ad2702014b4e833178f3",
+            "expected": "ecosys_3367ad2702014b4e833178f3",
+            "pass": true
+          },
+          {
+            "name": "catalog source",
+            "observed": "s3://ecosys-3367ad2702014b4e833178f3/input/",
+            "expected": "s3://ecosys-3367ad2702014b4e833178f3/input/",
+            "pass": true
+          },
+          {
+            "name": "catalog schema",
+            "observed": [
+              [
+                "id",
+                "string"
+              ],
+              [
+                "region",
+                "string"
+              ],
+              [
+                "amount",
+                "int"
+              ]
+            ],
+            "expected": [
+              [
+                "id",
+                "string"
+              ],
+              [
+                "region",
+                "string"
+              ],
+              [
+                "amount",
+                "int"
+              ]
+            ],
+            "pass": true
+          },
+          {
+            "name": "durable rows",
+            "observed": [
+              [
+                "sale-1-d86926fe2cc82b208f297f1970422e3a",
+                "east",
+                10
+              ],
+              [
+                "sale-2-d86926fe2cc82b208f297f1970422e3a",
+                "west",
+                7
+              ],
+              [
+                "sale-3-d86926fe2cc82b208f297f1970422e3a",
+                "east",
+                15
+              ],
+              [
+                "sale-4-d86926fe2cc82b208f297f1970422e3a",
+                "west",
+                3
+              ]
+            ],
+            "expected": [
+              [
+                "sale-1-d86926fe2cc82b208f297f1970422e3a",
+                "east",
+                10
+              ],
+              [
+                "sale-2-d86926fe2cc82b208f297f1970422e3a",
+                "west",
+                7
+              ],
+              [
+                "sale-3-d86926fe2cc82b208f297f1970422e3a",
+                "east",
+                15
+              ],
+              [
+                "sale-4-d86926fe2cc82b208f297f1970422e3a",
+                "west",
+                3
+              ]
+            ],
+            "pass": true
+          },
+          {
+            "name": "independent SQL aggregates",
+            "observed": [
+              [
+                "east",
+                25,
+                2
+              ],
+              [
+                "west",
+                10,
+                2
+              ]
+            ],
+            "expected": [
+              [
+                "east",
+                25,
+                2
+              ],
+              [
+                "west",
+                10,
+                2
+              ]
+            ],
+            "pass": true
+          }
+        ],
+        "calls": [
+          {
+            "service": "sts",
+            "operation": "GetCallerIdentity",
+            "http": 200
+          },
+          {
+            "service": "kinesis",
+            "operation": "DescribeStreamSummary",
+            "http": 200
+          },
+          {
+            "service": "kinesis",
+            "operation": "ListShards",
+            "http": 200
+          },
+          {
+            "service": "kinesis",
+            "operation": "GetShardIterator",
+            "http": 200
+          },
+          {
+            "service": "kinesis",
+            "operation": "GetRecords",
+            "http": 200
+          },
+          {
+            "service": "kinesis",
+            "operation": "GetRecords",
+            "http": 200
+          },
+          {
+            "service": "kinesis",
+            "operation": "GetRecords",
+            "http": 200
+          },
+          {
+            "service": "s3",
+            "operation": "ListObjectsV2",
+            "http": 200
+          },
+          {
+            "service": "s3",
+            "operation": "GetObject",
+            "http": 200
+          },
+          {
+            "service": "s3",
+            "operation": "GetObject",
+            "http": 200
+          },
+          {
+            "service": "glue",
+            "operation": "GetDatabase",
+            "http": 200
+          },
+          {
+            "service": "glue",
+            "operation": "GetTable",
+            "http": 200
+          }
+        ],
+        "scope": "separate read-only process; same OS trust domain",
+        "sequenceReceipts": [
+          "491796745679734000000000000000000",
+          "491796745679734000000000000000001",
+          "491796745679734000000000000000002",
+          "491796745679734000000000000000003",
+          "491796745679734000000000000000004"
+        ],
+        "failedChecks": [],
+        "result": "pass"
+      }
+    },
+    {
+      "stage": "post_cleanup",
+      "returnCode": 0,
+      "observation": {
+        "schemaVersion": 1,
+        "run": "ecosys-3367ad2702014b4e833178f3",
+        "challenge": "d86926fe2cc82b208f297f1970422e3a",
+        "mode": "absent",
+        "pid": 29,
+        "netNamespace": "net:[4026532294]",
+        "pidNamespace": "pid:[4026532293]",
+        "sourceSha256": "75f7cb7dd0a86780fc1dab076de3b2111f5310bfc0163bf8467d8a8c89cc2f48",
+        "checks": [
+          {
+            "name": "local STS identity",
+            "observed": "000000000000",
+            "expected": "000000000000",
+            "pass": true
+          },
+          {
+            "name": "stream absent",
+            "observed": true,
+            "expected": true,
+            "pass": true
+          },
+          {
+            "name": "bucket absent",
+            "observed": true,
+            "expected": true,
+            "pass": true
+          },
+          {
+            "name": "catalog table absent",
+            "observed": true,
+            "expected": true,
+            "pass": true
+          },
+          {
+            "name": "catalog database absent",
+            "observed": true,
+            "expected": true,
+            "pass": true
+          },
+          {
+            "name": "SQLite files absent",
+            "observed": [],
+            "expected": [],
+            "pass": true
+          }
+        ],
+        "calls": [
+          {
+            "service": "sts",
+            "operation": "GetCallerIdentity",
+            "http": 200
+          },
+          {
+            "service": "kinesis",
+            "operation": "DescribeStreamSummary",
+            "http": 400,
+            "code": "ResourceNotFoundException"
+          },
+          {
+            "service": "s3",
+            "operation": "HeadBucket",
+            "http": 404,
+            "code": "404"
+          },
+          {
+            "service": "glue",
+            "operation": "GetTable",
+            "http": 400,
+            "code": "EntityNotFoundException"
+          },
+          {
+            "service": "glue",
+            "operation": "GetDatabase",
+            "http": 400,
+            "code": "EntityNotFoundException"
+          }
+        ],
+        "scope": "separate read-only process; same OS trust domain",
+        "failedChecks": [],
+        "result": "pass"
+      }
+    }
+  ],
+  "observerSha256": "75f7cb7dd0a86780fc1dab076de3b2111f5310bfc0163bf8467d8a8c89cc2f48",
+  "architecture": "host-mediated SQLite analytics; not Athena or RDS",
+  "sqliteVersion": "3.45.1",
+  "runnerBaseSha256": "8dd760486668930f1bc859b3fcd8953355a32213aea030c0c1e4b6713df9a1eb",
+  "account": "000000000000",
+  "result": "pass",
+  "teardown": {
+    "ownedEmulatorExited": true,
+    "exitCode": 0,
+    "namespaceExitExpected": true,
+    "sameSessionCleanupRequiredForPass": true
+  },
+  "finished": "2026-12-08T16:01:22.802303+00:00"
+}

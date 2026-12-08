@@ -39,3 +39,4 @@ examples/analytics-lab/** -text
 examples/application-factory/** -text
 examples/supervisor-lab/** -text
 examples/observation-lab/** -text
+examples/closed-loop/** -text
