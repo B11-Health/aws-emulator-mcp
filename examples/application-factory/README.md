@@ -101,3 +101,7 @@ producer, live AWS parity, or authorization-enforcement claim.
 ```sh
 python -B -m unittest discover -s tests -p test_application_factory.py
 ```
+
+## Local supervisor experiment
+
+See the [supervisor lab](../supervisor-lab/README.md) for external single-use ledger and signed evidence statements. This does not establish independent execution proof or human identity.
