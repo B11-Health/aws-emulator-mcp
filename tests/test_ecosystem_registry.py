@@ -22,15 +22,15 @@ class EcosystemTests(unittest.TestCase):
     def test_catalog_counts(self):
         r=registry.summary(self.reg)
         self.assertEqual((r["modeledServices"],r["modeledOperations"]),(456,20786))
-        self.assertEqual((r["operationsWithRecordedCalls"],r["operationsWithResponse"],r["servicesWithResponse"]),(92,82,20))
-        self.assertEqual(r["unprobedOperations"],20694)
+        self.assertEqual((r["operationsWithRecordedCalls"],r["operationsWithResponse"],r["servicesWithResponse"]),(121,103,20))
+        self.assertEqual(r["unprobedOperations"],20665)
         self.assertEqual(r["productionParity"],"UNVERIFIED")
 
     def test_review_calls_are_not_unprobed_or_promoted(self):
         r=registry.summary(self.reg)
-        self.assertEqual(r["operationsWithPrimaryTrace"],85)
-        self.assertEqual(r["operationsWithReviewAttempts"],30)
-        self.assertEqual(r["reviewCallRecords"],222)
+        self.assertEqual(r["operationsWithPrimaryTrace"],106)
+        self.assertEqual(r["operationsWithReviewAttempts"],38)
+        self.assertEqual(r["reviewCallRecords"],240)
         op=registry.operation(self.reg,"stepfunctions","StartExecution")
         self.assertEqual(op["status"],"observed_in_review")
         self.assertEqual(op["counts"],{})
@@ -42,7 +42,7 @@ class EcosystemTests(unittest.TestCase):
 
     def test_workloads_and_scopes(self):
         rows={r["id"]:r for r in self.reg["workloads"]}
-        self.assertEqual(len(rows),14)
+        self.assertEqual(len(rows),17)
         self.assertEqual(rows["eventbridge_routing"]["tier"],"cross_service")
         self.assertEqual((rows["eventbridge_routing"]["assertions"],rows["eventbridge_routing"]["cleanupChecks"]),(9,4))
         self.assertEqual(rows["workflow-execution"]["tier"],"workflow_runtime")

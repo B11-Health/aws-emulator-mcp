@@ -107,3 +107,7 @@ unsupported.
 python -B -m unittest discover -s tests -p test_architecture_planner.py
 python -B -m unittest discover -s tests -p "test_ecosystem*.py"
 ```
+
+## v5 extension
+
+The [domain lab](../domain-lab/README.md) adds narrow secrets, VPC and container control-plane recipes, plus REQUIRES_LIFECYCLE_REVIEW for the KMS contract. The planner accepts up to 512 characters and eight unique mandatory requirement IDs. All advertised recipes are now representable. No change to the archived adaptive experiment.

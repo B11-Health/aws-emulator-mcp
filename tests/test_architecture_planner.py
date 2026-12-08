@@ -61,8 +61,22 @@ class PlannerTests(unittest.TestCase):
     def test_known_narrow_contracts(self):
         for req,recipe in (("event_filter_delivery","event_approval"),("workflow_choice","simple_workflow"),("gateway_lambda_test","gateway_order_compute")):
             self.assertEqual(self.plan(req)["selectedRecipe"],recipe)
+    def test_all_advertised_recipe_requirements_representable(self):
+        for recipe in p.RECIPES:
+            req=",".join(recipe["capabilities"])
+            d=self.plan(req,allow_host=True)
+            self.assertIn(recipe["id"],[x["id"] for x in d["candidates"] if not x["missing"]])
+    def test_domain_capability_gates(self):
+        for req,recipe in (("secret_version_lifecycle","secret_versioning"),("vpc_config_lifecycle","vpc_configuration"),("container_control_plane","container_configuration")):
+            self.assertEqual(self.plan(req)["selectedRecipe"],recipe)
+        self.assertEqual(self.plan("kms_context_crypto")["verdict"],"REQUIRES_LIFECYCLE_REVIEW")
+        self.assertIsNone(self.plan("kms_context_crypto")["selectedRecipe"])
+        self.assertIsNone(self.plan("container_control_plane,container_execution")["selectedRecipe"])
+        self.assertIsNone(self.plan("secret_version_lifecycle,kms_context_crypto")["selectedRecipe"])
+        self.assertIsNone(self.plan("vpc_config_lifecycle,iam_enforcement")["selectedRecipe"])
+        self.assertIsNone(self.plan("secret_version_lifecycle",target="production")["selectedRecipe"])
     def test_input_rejection(self):
-        for req in ("","unknown","order_persistence,order_persistence","order_persistence,","x"*129,True,[]):
+        for req in ("","unknown","order_persistence,order_persistence","order_persistence,","x"*513,True,[]):
             with self.assertRaises(p.InvalidPlan):self.plan(req if req is not None else "")
         for kw in ({"allow_host":1},{"target":"staging"}):
             with self.assertRaises(p.InvalidPlan):self.plan(**kw)

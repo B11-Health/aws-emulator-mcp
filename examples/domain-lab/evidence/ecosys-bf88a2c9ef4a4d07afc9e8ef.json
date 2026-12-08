@@ -1,0 +1,243 @@
+{
+  "schemaVersion": "1.0.0",
+  "run": "ecosys-bf88a2c9ef4a4d07afc9e8ef",
+  "baseCommit": "bfc850dba1d014c6d36225b394ce124b43fa3fc5",
+  "started": "2026-12-08T12:15:56.691672+00:00",
+  "origin": "https://127.0.0.1:9297",
+  "region": "us-east-1",
+  "sdk": "1.44.20",
+  "sourceSha256": "4fa7a6004ed72c7b5027b094530d0dc4445faf048ee41e57065901d43f7fd934",
+  "probes": [],
+  "cases": [
+    {
+      "id": "secrets_lifecycle",
+      "checks": [
+        {
+          "name": "secret version one",
+          "observed": "11111111-1111-4111-8111-111111111111",
+          "expected": "11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "name": "secret identity",
+          "observed": "ecosys-bf88a2c9ef4a4d07afc9e8ef",
+          "expected": "ecosys-bf88a2c9ef4a4d07afc9e8ef"
+        },
+        {
+          "name": "initial value hash",
+          "observed": [
+            "11111111-1111-4111-8111-111111111111",
+            "e2feaaf63bc9b8a6d16d6f0c23b35fec70a209e51d9e58b26a1dbb7b12f5bc75"
+          ],
+          "expected": [
+            "11111111-1111-4111-8111-111111111111",
+            "e2feaaf63bc9b8a6d16d6f0c23b35fec70a209e51d9e58b26a1dbb7b12f5bc75"
+          ]
+        },
+        {
+          "name": "current rotated value",
+          "observed": [
+            "22222222-2222-4222-8222-222222222222",
+            "cf9b4d6bf48df8c1cae02b9c7dfdeab0640926110bb7f359ca73c9c6ea1651c5"
+          ],
+          "expected": [
+            "22222222-2222-4222-8222-222222222222",
+            "cf9b4d6bf48df8c1cae02b9c7dfdeab0640926110bb7f359ca73c9c6ea1651c5"
+          ]
+        },
+        {
+          "name": "previous retained value",
+          "observed": [
+            "11111111-1111-4111-8111-111111111111",
+            "e2feaaf63bc9b8a6d16d6f0c23b35fec70a209e51d9e58b26a1dbb7b12f5bc75"
+          ],
+          "expected": [
+            "11111111-1111-4111-8111-111111111111",
+            "e2feaaf63bc9b8a6d16d6f0c23b35fec70a209e51d9e58b26a1dbb7b12f5bc75"
+          ]
+        },
+        {
+          "name": "negative read preserved current",
+          "observed": [
+            "22222222-2222-4222-8222-222222222222",
+            "cf9b4d6bf48df8c1cae02b9c7dfdeab0640926110bb7f359ca73c9c6ea1651c5"
+          ],
+          "expected": [
+            "22222222-2222-4222-8222-222222222222",
+            "cf9b4d6bf48df8c1cae02b9c7dfdeab0640926110bb7f359ca73c9c6ea1651c5"
+          ]
+        }
+      ],
+      "cleanup": [
+        {
+          "resource": "ecosys-bf88a2c9ef4a4d07afc9e8ef secret",
+          "absence": "verified"
+        }
+      ],
+      "behavior": "pass"
+    }
+  ],
+  "calls": [
+    {
+      "case": "preflight",
+      "phase": "preflight",
+      "service": "sts",
+      "operation": "GetCallerIdentity",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "secrets_lifecycle",
+      "phase": "precondition",
+      "service": "secretsmanager",
+      "operation": "DescribeSecret",
+      "http": 400,
+      "code": "ResourceNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "secrets_lifecycle",
+      "phase": "positive",
+      "service": "secretsmanager",
+      "operation": "CreateSecret",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "secrets_lifecycle",
+      "phase": "positive",
+      "service": "secretsmanager",
+      "operation": "DescribeSecret",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "secrets_lifecycle",
+      "phase": "positive",
+      "service": "secretsmanager",
+      "operation": "GetSecretValue",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "secrets_lifecycle",
+      "phase": "positive",
+      "service": "secretsmanager",
+      "operation": "PutSecretValue",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "secrets_lifecycle",
+      "phase": "positive",
+      "service": "secretsmanager",
+      "operation": "GetSecretValue",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "secrets_lifecycle",
+      "phase": "positive",
+      "service": "secretsmanager",
+      "operation": "GetSecretValue",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "secrets_lifecycle",
+      "phase": "negative",
+      "service": "secretsmanager",
+      "operation": "GetSecretValue",
+      "http": 400,
+      "code": "ResourceNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "secrets_lifecycle",
+      "phase": "negative",
+      "service": "secretsmanager",
+      "operation": "GetSecretValue",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "secrets_lifecycle",
+      "phase": "cleanup",
+      "service": "secretsmanager",
+      "operation": "DeleteSecret",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "secrets_lifecycle",
+      "phase": "cleanup",
+      "service": "secretsmanager",
+      "operation": "DescribeSecret",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "secrets_lifecycle",
+      "phase": "cleanup",
+      "service": "secretsmanager",
+      "operation": "DescribeSecret",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "secrets_lifecycle",
+      "phase": "cleanup",
+      "service": "secretsmanager",
+      "operation": "DescribeSecret",
+      "http": 400,
+      "code": "ResourceNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "secrets_lifecycle",
+      "phase": "cleanup",
+      "service": "secretsmanager",
+      "operation": "DescribeSecret",
+      "http": 400,
+      "code": "ResourceNotFoundException",
+      "result": "api_error"
+    }
+  ],
+  "parity": "unmeasured",
+  "workloadSha256": "6c91cedd4f2f72f72355c01c9afdffc3b09c7e2b74542cc7c3fba7480d83aa55",
+  "host": {
+    "build": [
+      "Version: 1.0.322",
+      "Release date: 2026.11.10",
+      "Commit: 7753983c6e495ec3612695b1336bf4936fc7b7fd"
+    ],
+    "binarySha256": "d22feccbf8fe522ea9c90ce4cb4e4c197f8dcfdd1c3e83e0420a9fd2e5dd7462",
+    "caFileSha256": "d80cc45e565fa17a10b1663a86688c79500f15225463d1db9a72f6926797746f",
+    "telemetryFlag": "off",
+    "listenerPid": 6
+  },
+  "isolation": {
+    "network": "loopback-only Linux network namespace",
+    "process": "disposable PID namespace",
+    "filesystem": "not sandboxed",
+    "details": {
+      "interfaces": [
+        "lo"
+      ],
+      "mainRoutes": [],
+      "netNamespace": "net:[4026532294]",
+      "pidNamespace": "pid:[4026532293]",
+      "innerPid": 1
+    }
+  },
+  "requestedCase": "secrets_lifecycle",
+  "runnerBaseSha256": "8dd760486668930f1bc859b3fcd8953355a32213aea030c0c1e4b6713df9a1eb",
+  "account": "000000000000",
+  "result": "pass",
+  "teardown": {
+    "ownedEmulatorExited": true,
+    "exitCode": 0,
+    "namespaceExitExpected": true,
+    "sameSessionCleanupRequiredForPass": true
+  },
+  "finished": "2026-12-08T12:15:59.122428+00:00"
+}

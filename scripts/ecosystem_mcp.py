@@ -53,12 +53,12 @@ def serve():
     server.FUNCTIONS={"ecosystem_summary":lambda:registry.summary(reg),"ecosystem_discover":find,
                       "ecosystem_service":service,"ecosystem_operation":operation,"ecosystem_workloads":workloads,
                       "architecture_catalog":planner.catalog,"architecture_plan":plan}
-    server.SERVER_INFO={"name":"aws-emulator-ecosystem-registry","version":"0.4.0"}
+    server.SERVER_INFO={"name":"aws-emulator-ecosystem-registry","version":"0.5.0"}
     original_arguments_ok=server._tool_arguments_ok
     def bounded_arguments(name,args):
         if not isinstance(args,dict):return False
         for k,v in args.items():
-            if isinstance(v,str) and (len(v)>128 or len(v.encode("utf-8"))>512):
+            if isinstance(v,str) and (len(v)>(512 if name=="architecture_plan" and k=="requirements" else 128) or len(v.encode("utf-8"))>512):
                 return False
         check=dict(args)
         if name=="ecosystem_discover" and check.get("query")=="":

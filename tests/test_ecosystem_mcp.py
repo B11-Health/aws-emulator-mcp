@@ -35,7 +35,10 @@ class CompanionTests(unittest.TestCase):
             call(32,"architecture_plan",{"requirements":"gateway_lambda_test,order_persistence,duplicate_rejection","allow_host":True}),
             call(33,"architecture_plan",{"requirements":"gateway_lambda_test,order_persistence","allow_host":True,"target":"production"}),
             call(34,"architecture_plan",{"requirements":"invented"}),
-            call(35,"architecture_plan",{"requirements":"order_persistence","allow_host":"true"})]
+            call(35,"architecture_plan",{"requirements":"order_persistence","allow_host":"true"}),
+            call(36,"architecture_plan",{"requirements":"order_validation,order_persistence,duplicate_rejection,invalid_no_write,cfn_order_table,workflow_lambda_task,workflow_dynamodb_task"}),
+            call(37,"architecture_plan",{"requirements":"x"*513}),
+            call(38,"architecture_plan",{"requirements":"kms_context_crypto"})]
         text="\n".join(map(json.dumps,requests))+'\n{"jsonrpc":"2.0","id":12,"id":13,"method":"tools/list"}\n'
         r=subprocess.run([sys.executable,"-B",str(SCRIPT)],input=text,capture_output=True,text=True,timeout=20,cwd=ROOT)
         if r.returncode:raise RuntimeError(r.stderr)
@@ -71,6 +74,9 @@ class CompanionTests(unittest.TestCase):
         self.assertIsNone(self.content(33)["selectedRecipe"])
         self.assertTrue(self.rows[34]["result"]["isError"])
         self.assertEqual(self.rows[35]["error"]["code"],-32602)
+        self.assertEqual(self.content(36)["verdict"],"BLOCKED_BY_RECORDED_FAILURE")
+        self.assertEqual(self.rows[37]["error"]["code"],-32602)
+        self.assertEqual(self.content(38)["verdict"],"REQUIRES_LIFECYCLE_REVIEW")
     def test_duplicate_json_rejected(self):
         self.assertEqual(self.rows[None]["error"]["code"],-32700)
 

@@ -33,6 +33,10 @@ REQUIREMENTS={
  "bedrock_inference":"Actual Bedrock model inference output, not catalog listing.",
  "relational_transaction":"Actual relational data-plane transaction.",
  "container_execution":"Actual ECS task/container execution.",
+ "secret_version_lifecycle":"Synthetic secret current and previous versions, explicit rotation and deletion.",
+ "vpc_config_lifecycle":"VPC, subnet and security group configuration, not traffic enforcement.",
+ "container_control_plane":"ECR empty repository and ECS cluster metadata lifecycle.",
+ "kms_context_crypto":"KMS encrypt/decrypt with context, tamper and disabled-key negative controls, full lifecycle closure required.",
 }
 TESTS={
  "lambda_direct_tls":"Supply a supported TLS-capable runtime without weakening certificate validation; exercise actual write and independent readback.",
@@ -45,6 +49,7 @@ TESTS={
  "bedrock_inference":"Use an available local inference backend and prove model output and error semantics.",
  "relational_transaction":"Prove actual SQL commit, rollback and independent readback.",
  "container_execution":"Prove container code executes and produces observable result; metadata alone is insufficient.",
+ "kms_context_crypto":"Review explicit scheduled-deletion policy or verify permanent deletion; preserve cryptographic negative controls and test authorization separately.",
 }
 def recipe(id,mode,capabilities,workload=None,blockers=(),notes=""):
     return dict(id=id,mode=mode,capabilities=tuple(capabilities.split()),workload=workload,blockers=tuple(blockers),notes=notes)
@@ -65,6 +70,10 @@ RECIPES=(
  recipe("bedrock_runtime","aws_native","bedrock_inference"),
  recipe("rds_transaction","aws_native","relational_transaction"),
  recipe("ecs_runtime","aws_native","container_execution"),
+ recipe("secret_versioning","aws_native","secret_version_lifecycle","secrets_lifecycle"),
+ recipe("vpc_configuration","aws_native","vpc_config_lifecycle","network_topology"),
+ recipe("container_configuration","aws_native","container_control_plane","container_metadata"),
+ recipe("kms_context_lifecycle","aws_native","kms_context_crypto",blockers=(("kms","ScheduleKeyDeletion","pending_key_deletion_review"),),notes="Crypto behavior passed; permanent key absence not established. Explicit lifecycle review required."),
 )
 
 # Each positive mapping is scoped to a particular reviewed workload, not
@@ -80,6 +89,9 @@ BINDINGS={
  "workflow-execution":("workflow_runtime","native/stateful-coverage.json",3,1),
  "cloudformation_stack":("infrastructure_lifecycle","examples/infrastructure-lab/evidence/ecosys-3beffe658fe748e7a1bdc88c.json",8,3),
  "gateway_mock":("mock_runtime","examples/infrastructure-lab/evidence/ecosys-d24bff1647b3419e9462db28.json",7,1),
+ "secrets_lifecycle":("stateful","examples/domain-lab/evidence/ecosys-bf88a2c9ef4a4d07afc9e8ef.json",6,1),
+ "network_topology":("control_plane_lifecycle","examples/domain-lab/evidence/ecosys-1283d189aa2a4be3b62eb0af.json",8,3),
+ "container_metadata":("control_plane_lifecycle","examples/domain-lab/evidence/ecosys-9a2463ec273e4294b5399453.json",6,2),
 }
 class InvalidPlan(ValueError):pass
 def require(ok,message):
@@ -91,7 +103,7 @@ def catalog():
             "scope":"Reviewed synthetic contracts only; no arbitrary architecture synthesis."}
 
 def plan(reg,requirements,allow_host=False,target="local"):
-    require(type(requirements) is str and 1<=len(requirements)<=128,"requirements must be a comma-separated string of 1-128 characters")
+    require(type(requirements) is str and 1<=len(requirements)<=512,"requirements must be a comma-separated string of 1-512 characters")
     wanted=[x.strip() for x in requirements.split(",")]
     require(1<=len(wanted)<=8 and len(wanted)==len(set(wanted)),"one to eight unique requirements required")
     require(all(x in REQUIREMENTS for x in wanted),"unknown or empty requirement; inspect architecture_catalog")
@@ -116,13 +128,14 @@ def plan(reg,requirements,allow_host=False,target="local"):
             require({(c["service"],c["operation"],c["status"]) for c in blockers}==set(r["blockers"]),"missing recorded blocker")
         permission=r["mode"]!="host_mediated" or allow_host
         if missing:status="PARTIAL_MATCH"
+        elif blockers and all(b["status"]=="pending_key_deletion_review" for b in blockers):status="REQUIRES_LIFECYCLE_REVIEW"
         elif blockers:status="BLOCKED_BY_RECORDED_FAILURE"
         elif not evidence:status="REQUIRES_TESTING"
         elif not permission:status="REQUIRES_HOST_APPROVAL"
         else:status="RECORDED_LOCAL_FIT"
         candidates.append(dict(id=r["id"],mode=r["mode"],status=status,matched=matched,missing=missing,
             evidence=evidence,blockers=blockers,hostAllowed=permission,notes=r["notes"]))
-    priority={"RECORDED_LOCAL_FIT":0,"REQUIRES_HOST_APPROVAL":1,"BLOCKED_BY_RECORDED_FAILURE":2,"REQUIRES_TESTING":3,"PARTIAL_MATCH":4}
+    priority={"RECORDED_LOCAL_FIT":0,"REQUIRES_HOST_APPROVAL":1,"BLOCKED_BY_RECORDED_FAILURE":2,"REQUIRES_LIFECYCLE_REVIEW":3,"REQUIRES_TESTING":4,"PARTIAL_MATCH":5}
     candidates.sort(key=lambda r:(len(r["missing"]),priority[r["status"]],len(next(x["capabilities"] for x in RECIPES if x["id"]==r["id"])),r["id"]))
     local=next((c for c in candidates if c["status"]=="RECORDED_LOCAL_FIT"),None)
     top=candidates[0] if candidates and not candidates[0]["missing"] else None
