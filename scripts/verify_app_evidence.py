@@ -2,6 +2,8 @@
 import argparse
 import hashlib
 import json
+import os
+import stat
 import re
 import sys
 import time
@@ -65,11 +67,66 @@ def no_duplicate_keys(pairs):
 def invalid_constant(value):
     raise InvalidEvidence("invalid JSON constant: "+value)
 
+def checked_stat(path):
+    try:
+        info=path.lstat()
+    except FileNotFoundError as exc:
+        raise InvalidEvidence("missing regular file or directory: "+str(path)) from exc
+    reparse=getattr(info,"st_file_attributes",0) & getattr(stat,"FILE_ATTRIBUTE_REPARSE_POINT",0)
+    require(not stat.S_ISLNK(info.st_mode) and not reparse,"symlink or reparse point rejected: "+str(path))
+    return info
+
+def checked_directory(base):
+    base=Path(base).absolute()
+    require(".." not in base.parts,"ambiguous base path")
+    for p in reversed((base,*base.parents)):
+        require(stat.S_ISDIR(checked_stat(p).st_mode),"not a directory: "+str(p))
+    return base
+
+def read_regular(base,name,limit=1048576):
+    base=checked_directory(base)
+    rel=Path(name)
+    require(rel.parts and not rel.is_absolute() and ".." not in rel.parts and not rel.drive,"invalid relative path")
+    path=base
+    for component in rel.parts[:-1]:
+        path=path/component
+        require(stat.S_ISDIR(checked_stat(path).st_mode),"not a directory: "+str(path))
+    path=path/rel.parts[-1]
+    before=checked_stat(path)
+    require(stat.S_ISREG(before.st_mode),"not a regular file: "+str(rel))
+    flags=os.O_RDONLY | getattr(os,"O_BINARY",0) | getattr(os,"O_NOFOLLOW",0) | getattr(os,"O_NONBLOCK",0)
+    with os.fdopen(os.open(path,flags),"rb") as stream:
+        actual=os.fstat(stream.fileno())
+        require(stat.S_ISREG(actual.st_mode),"not a regular file: "+str(rel))
+        require((actual.st_dev,actual.st_ino)==(before.st_dev,before.st_ino),"file changed during open")
+        require(actual.st_size<=limit,"file too large: "+str(rel))
+        data=stream.read(limit+1)
+    require(len(data)<=limit,"file too large: "+str(rel))
+    return data
+
+def parse_json(data):
+    text=data.decode("utf-8")
+    depth=0
+    quoted=escaped=False
+    for ch in text:
+        if quoted:
+            if escaped:escaped=False
+            elif ch=="\\":escaped=True
+            elif ch=='"':quoted=False
+        elif ch=='"':quoted=True
+        elif ch in "[{":
+            depth+=1
+            require(depth<=64,"JSON nesting exceeds 64")
+        elif ch in "]}":depth-=1
+    return json.loads(text,object_pairs_hook=no_duplicate_keys,parse_constant=invalid_constant)
+
+def check_evidence_inventory(evidence_dir):
+    base=checked_directory(evidence_dir)
+    extra={p.name for p in base.iterdir() if p.suffix.lower()==".json"}-set(SPECS)
+    require(not extra,"unexpected evidence JSON: "+", ".join(sorted(extra)))
+
 def load_report(path):
-    with path.open("rb") as stream:
-        data=stream.read(1048577)
-    require(len(data)<=1048576, "report exceeds 1 MiB")
-    return json.loads(data,object_pairs_hook=no_duplicate_keys,parse_constant=invalid_constant)
+    return parse_json(read_regular(path.parent,path.name))
 
 def verify_source(report,root,recovery):
     source=report["source"]
@@ -82,10 +139,8 @@ def verify_source(report,root,recovery):
         require(source["sha256"]==hashlib.sha256(canonical).hexdigest(), "manifest hash mismatch")
     exact_fields(files, RECOVERY if recovery else BASE, "source file coverage")
     for name,digest in files.items():
-        path=(root/name).resolve()
-        require(path.is_relative_to(root.resolve()), "source outside repository")
         require(isinstance(digest,str) and re.fullmatch(r"[0-9a-f]{64}",digest),"invalid source digest")
-        require(hashlib.sha256(path.read_bytes()).hexdigest()==digest, "source mismatch: "+name)
+        require(hashlib.sha256(read_regular(root,name)).hexdigest()==digest, "source mismatch: "+name)
 
 def verify_control(control,expected,changes,cleanup,recovery,bad):
     exact_fields(control, CONTROL_FIELDS | ({"defective"} if recovery else {"mutation", "expectedViolations"}), "control")
@@ -121,6 +176,7 @@ def verify_control(control,expected,changes,cleanup,recovery,bad):
 def verify_bundle(root,evidence_dir, *, now=None):
     # Historical reports remain valid; this is a clock sanity check, not freshness.
     now=time.time() if now is None else now
+    check_evidence_inventory(evidence_dir)
     run_ids,namespaces=set(),set()
     results=[]
     for filename,(case_id,expected,changes,cleanup) in SPECS.items():
@@ -156,7 +212,7 @@ def verify_bundle(root,evidence_dir, *, now=None):
             require(good==bad and good not in namespaces,"namespace mismatch or replay")
             namespaces.add(good)
             results.append(dict(scenario=case_id,positiveAssertions=len(expected),detectedViolations=len(changes),cleanupChecks=2*len(cleanup)))
-        except (OSError,ValueError,TypeError,KeyError,AttributeError) as exc:
+        except (OSError,ValueError,TypeError,KeyError,AttributeError,RuntimeError) as exc:
             raise InvalidEvidence(filename+": "+str(exc)) from exc
     return dict(status="PASS",scope="recorded-evidence-consistency-only",productionParity="UNVERIFIED",
                 executionAuthenticity="UNVERIFIED",scenarios=results,
@@ -168,7 +224,7 @@ def main():
     args=parser.parse_args()
     try:
         result=verify_bundle(ROOT,args.evidence_dir)
-    except InvalidEvidence as exc:
+    except (OSError,ValueError,RuntimeError) as exc:
         print(json.dumps(dict(status="FAIL",error=str(exc))))
         return 1
     print(json.dumps(result,indent=2))

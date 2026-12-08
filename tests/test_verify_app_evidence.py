@@ -1,6 +1,9 @@
 """Mutation tests for the offline evidence gate."""
 import importlib.util
 import json
+import os
+import subprocess
+import sys
 import shutil
 import tempfile
 import time
@@ -87,7 +90,7 @@ class EvidenceTests(unittest.TestCase):
 
     def test_missing_report(self):
         (self.evidence/"crash-after-commit.json").unlink()
-        self.fails('crash-after-commit.json:.*No such file')
+        self.fails('crash-after-commit.json:.*missing regular file')
 
     def test_namespace_mismatch(self):
         self.edit("crash-after-commit.json",lambda r:r["negative"].update(resourcePrefix="mcp-recovery-"+"f"*20+"-bad"))
@@ -124,6 +127,83 @@ class EvidenceTests(unittest.TestCase):
     def test_duplicate_assertion(self):
         self.edit("crash-after-commit.json",lambda r:r["positive"]["assertions"].append(r["positive"]["assertions"][0].copy()))
         self.fails("assertion coverage mismatch")
+
+    def test_extra_json_rejected(self):
+        (self.evidence/"unlisted.json").write_text('{"status":"FAIL"}',encoding="utf-8")
+        self.fails("unexpected evidence JSON")
+
+    def test_json_depth_bounded(self):
+        (self.evidence/"logistics-final.json").write_bytes(b"["*20000+b"0"+b"]"*20000)
+        self.fails("JSON nesting exceeds 64")
+
+    def test_invalid_utf8(self):
+        (self.evidence/"logistics-final.json").write_bytes(b"\xff")
+        self.fails("utf-8")
+
+    def test_fifo_report_does_not_block(self):
+        if not hasattr(os,"mkfifo"):
+            self.skipTest("FIFO unsupported")
+        p=self.evidence/"logistics-final.json"
+        p.unlink()
+        os.mkfifo(p)
+        self.fails("not a regular file")
+
+    def test_symlink_report_rejected(self):
+        p=self.evidence/"logistics-final.json"
+        original=Path(self.temp.name)/"original.json"
+        shutil.copyfile(p,original)
+        p.unlink()
+        try:
+            p.symlink_to(original)
+        except OSError:
+            self.skipTest("symlink creation unavailable")
+        self.fails("symlink or reparse point rejected")
+
+    def test_fifo_source_does_not_block(self):
+        if not hasattr(os,"mkfifo"):
+            self.skipTest("FIFO unsupported")
+        base=Path(self.temp.name)/"source"
+        base.mkdir()
+        os.mkfifo(base/"source.py")
+        with self.assertRaisesRegex(gate.InvalidEvidence,"not a regular file"):
+            gate.read_regular(base,"source.py")
+
+    def test_source_symlink_loop_rejected(self):
+        base=Path(self.temp.name)/"source"
+        base.mkdir()
+        p=base/"source.py"
+        try:
+            p.symlink_to("source.py")
+        except OSError:
+            self.skipTest("symlink creation unavailable")
+        with self.assertRaisesRegex(gate.InvalidEvidence,"symlink or reparse point rejected"):
+            gate.read_regular(base,"source.py")
+
+    def test_source_parent_symlink_rejected(self):
+        base=Path(self.temp.name)/"source"
+        base.mkdir()
+        target=base/"actual"
+        target.mkdir()
+        (target/"file.py").write_bytes(b"ok")
+        try:
+            (base/"alias").symlink_to(target,target_is_directory=True)
+        except OSError:
+            self.skipTest("symlink creation unavailable")
+        with self.assertRaisesRegex(gate.InvalidEvidence,"symlink or reparse point rejected"):
+            gate.read_regular(base,"alias/file.py")
+
+    def test_source_read_size_bounded(self):
+        p=Path(self.temp.name)/"large.py"
+        p.write_bytes(b"x"*1048577)
+        with self.assertRaisesRegex(gate.InvalidEvidence,"file too large"):
+            gate.read_regular(p.parent,p.name)
+
+    def test_deep_json_cli_structured_failure(self):
+        (self.evidence/"logistics-final.json").write_bytes(b"["*20000+b"0"+b"]"*20000)
+        result=subprocess.run([sys.executable,str(ROOT/"scripts/verify_app_evidence.py"),"--evidence-dir",str(self.evidence)],capture_output=True,text=True,timeout=5)
+        self.assertEqual(result.returncode,1)
+        self.assertEqual(json.loads(result.stdout)["status"],"FAIL")
+        self.assertIn("JSON nesting exceeds 64",json.loads(result.stdout)["error"])
 
 if __name__=="__main__":
     unittest.main()

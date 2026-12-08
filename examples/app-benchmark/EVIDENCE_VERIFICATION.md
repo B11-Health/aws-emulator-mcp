@@ -44,3 +44,11 @@ five minutes in the future relative to the verifier clock. These are sanity
 checks, not authenticated capability discovery or proof of freshness. Each
 negative regression first validates its original fixture and then checks the
 expected rejection reason.
+
+## Bounded input handling
+
+The verifier rejects unexpected JSON reports, static symlinks/reparse points,
+special files, files above 1 MiB and JSON nesting above 64. These checks do
+not establish a sandbox against concurrent adversarial filesystem mutation.
+For optional externally anchored signatures over the same evidence, see
+[ATTESTATION.md](ATTESTATION.md).
