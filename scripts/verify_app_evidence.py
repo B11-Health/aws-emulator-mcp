@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,12 +32,25 @@ SPECS = {
         {"effect-after-retry":2}, {"tableAbsent","queueAbsent"}),
 }
 
+REQUIREMENTS = {
+    "logistics": ["SQS.SendMessage", "SQS.ReceiveMessage", "DynamoDB.UpdateItem"],
+    "saas-documents": ["S3.PutObject", "S3.GetObject", "DynamoDB.PutItem"],
+}
+REPORT_FIELDS = {"account", "emulatorVersion", "finishedUnix", "isolation", "mode",
+                 "productionParity", "runId", "schemaVersion", "sdk", "source",
+                 "startedUnix", "status"}
+CONTROL_FIELDS = {"assertions", "cleanup", "resourcePrefix", "status", "violations"}
+ASSERTION_FIELDS = {"expected", "id", "observed", "passed"}
+
 class InvalidEvidence(ValueError):
     pass
 
 def require(condition, reason):
     if not condition:
         raise InvalidEvidence(reason)
+
+def exact_fields(obj, fields, label):
+    require(isinstance(obj, dict) and set(obj) == fields, label + " fields mismatch")
 
 def equal(a,b):
     return type(a) is type(b) and a == b
@@ -59,12 +73,14 @@ def load_report(path):
 
 def verify_source(report,root,recovery):
     source=report["source"]
+    if not recovery:
+        exact_fields(source, {"files", "sha256"}, "source manifest")
     files=source if recovery else source["files"]
     if not recovery:
         require(set(source)=={"files","sha256"}, "unexpected source manifest fields")
         canonical=json.dumps(files,sort_keys=True,separators=(",",":")).encode()
         require(source["sha256"]==hashlib.sha256(canonical).hexdigest(), "manifest hash mismatch")
-    require(set(files)==(RECOVERY if recovery else BASE), "source file coverage mismatch")
+    exact_fields(files, RECOVERY if recovery else BASE, "source file coverage")
     for name,digest in files.items():
         path=(root/name).resolve()
         require(path.is_relative_to(root.resolve()), "source outside repository")
@@ -72,10 +88,14 @@ def verify_source(report,root,recovery):
         require(hashlib.sha256(path.read_bytes()).hexdigest()==digest, "source mismatch: "+name)
 
 def verify_control(control,expected,changes,cleanup,recovery,bad):
-    require(control["status"]=="PASS" and "error" not in control,"control failed")
+    exact_fields(control, CONTROL_FIELDS | ({"defective"} if recovery else {"mutation", "expectedViolations"}), "control")
+    require(control["status"]=="PASS","control failed")
     require(control["defective" if recovery else "mutation"] is bad,"control label mismatch")
     rows=control["assertions"]
     require(isinstance(rows,list),"assertions must be a list")
+    for row in rows:
+        exact_fields(row, ASSERTION_FIELDS | ({"observedPresent"} if recovery else set()), "assertion")
+        require(isinstance(row["id"],str),"invalid assertion id")
     ids=[r["id"] for r in rows]
     require(len(ids)==len(set(ids)) and set(ids)==set(expected),"assertion coverage mismatch")
     violations=sorted(changes) if bad else []
@@ -90,19 +110,24 @@ def verify_control(control,expected,changes,cleanup,recovery,bad):
     require(control["violations"]==violations,"violation list mismatch")
     if not recovery:
         require(control["expectedViolations"]==violations,"negative contract mismatch")
-    require(set(control["cleanup"])==cleanup and all(v is True for v in control["cleanup"].values()),"cleanup not verified")
+    exact_fields(control["cleanup"], cleanup, "cleanup")
+    require(all(v is True for v in control["cleanup"].values()),"cleanup not verified")
     prefix=control["resourcePrefix"]
     stem="mcp-recovery-" if recovery else "mcp-bench-"
     suffix="-bad" if bad else "-good"
     require(isinstance(prefix,str) and re.fullmatch(stem+r"[0-9a-f]{20}"+suffix,prefix),"invalid namespace")
     return prefix[:-len(suffix)]
 
-def verify_bundle(root,evidence_dir):
+def verify_bundle(root,evidence_dir, *, now=None):
+    # Historical reports remain valid; this is a clock sanity check, not freshness.
+    now=time.time() if now is None else now
     run_ids,namespaces=set(),set()
     results=[]
     for filename,(case_id,expected,changes,cleanup) in SPECS.items():
         try:
             report=load_report(evidence_dir/filename)
+            recovery=case_id=="crash-after-commit"
+            exact_fields(report, REPORT_FIELDS | ({"scenario", "positive", "negative"} if recovery else {"cases"}), "report")
             require(equal(report["schemaVersion"],1),"unsupported schema")
             require(report["status"]=="PASS" and "error" not in report,"report failed")
             require(report["mode"]=="trusted-native-sdk" and report["account"]=="000000000000","not local native SDK evidence")
@@ -112,8 +137,10 @@ def verify_bundle(root,evidence_dir):
             run_ids.add(run_id)
             start,end=report["startedUnix"],report["finishedUnix"]
             require(type(start) is int and type(end) is int and 0<start<=end,"invalid timestamps")
-            require(set(report["sdk"])=={"boto3","botocore"} and all(isinstance(v,str) and v.strip() for v in report["sdk"].values()) and isinstance(report["emulatorVersion"],str) and report["emulatorVersion"].strip(),"missing versions")
-            recovery=case_id=="crash-after-commit"
+            require(end <= now + 300, "future timestamp")
+            exact_fields(report["sdk"], {"boto3", "botocore"}, "sdk")
+            require(all(isinstance(v,str) and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+",v) for v in report["sdk"].values()), "invalid SDK version")
+            require(isinstance(report["emulatorVersion"],str) and re.fullmatch(r"Version: [0-9]+\.[0-9]+\.[0-9]+",report["emulatorVersion"]), "invalid emulator version")
             verify_source(report,root,recovery)
             if recovery:
                 require(report["scenario"]==case_id,"unexpected scenario")
@@ -121,6 +148,8 @@ def verify_bundle(root,evidence_dir):
             else:
                 require(isinstance(report["cases"],list) and len(report["cases"])==1,"expected one case")
                 case=report["cases"][0]
+                exact_fields(case, {"id", "status", "requires", "positive", "negative"}, "case")
+                require(case["requires"] == REQUIREMENTS[case_id], "capability declaration mismatch")
                 require(case["id"]==case_id and case["status"]=="PASS" and "error" not in case,"unexpected or failed case")
             good=verify_control(case["positive"],expected,changes,cleanup,recovery,False)
             bad=verify_control(case["negative"],expected,changes,cleanup,recovery,True)

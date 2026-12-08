@@ -34,3 +34,13 @@ The source allowlist and evidence JSON files use explicit LF checkout rules in
 `.gitattributes`. The verifier hashes exact file bytes, not normalized text.
 The three reports were rerun against those exact LF source files; the previous
 Windows checkout reports remain available in commit `fd12eb4`.
+
+## Strict version-1 validation
+
+The gate rejects unknown report, case, control, and assertion fields; missing
+or altered capability declarations; contradictory cleanup and observation
+metadata; malformed SDK/emulator version strings; and timestamps more than
+five minutes in the future relative to the verifier clock. These are sanity
+checks, not authenticated capability discovery or proof of freshness. Each
+negative regression first validates its original fixture and then checks the
+expected rejection reason.
