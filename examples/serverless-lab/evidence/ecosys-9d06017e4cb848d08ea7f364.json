@@ -1,0 +1,379 @@
+{
+  "schemaVersion": "1.0.0",
+  "run": "ecosys-9d06017e4cb848d08ea7f364",
+  "baseCommit": "bfc850dba1d014c6d36225b394ce124b43fa3fc5",
+  "started": "2026-12-08T11:25:52.146713+00:00",
+  "origin": "https://127.0.0.1:9297",
+  "region": "us-east-1",
+  "sdk": "1.44.20",
+  "sourceSha256": "4fa7a6004ed72c7b5027b094530d0dc4445faf048ee41e57065901d43f7fd934",
+  "probes": [],
+  "cases": [
+    {
+      "id": "lambda_storage",
+      "checks": [
+        {
+          "name": "table ready",
+          "observed": "ACTIVE",
+          "expected": "ACTIVE"
+        },
+        {
+          "name": "initial state complete scan",
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "initial state",
+          "observed": [],
+          "expected": []
+        },
+        {
+          "name": "role identity",
+          "observed": "arn:aws:iam::000000000000:role/ecosys-9d06017e4cb848d08ea7f364",
+          "expected": "arn:aws:iam::000000000000:role/ecosys-9d06017e4cb848d08ea7f364"
+        },
+        {
+          "name": "function active",
+          "observed": "Active",
+          "expected": "Active"
+        },
+        {
+          "name": "function identity",
+          "observed": "arn:aws:lambda:us-east-1:000000000000:function:ecosys-9d06017e4cb848d08ea7f364",
+          "expected": "arn:aws:lambda:us-east-1:000000000000:function:ecosys-9d06017e4cb848d08ea7f364"
+        },
+        {
+          "name": "function code hash",
+          "observed": "JjjskIbGWfjKsQNxvx0b210OpAVPDyDK7GB5keGFWBw=",
+          "expected": "JjjskIbGWfjKsQNxvx0b210OpAVPDyDK7GB5keGFWBw="
+        }
+      ],
+      "cleanup": [
+        {
+          "resource": "ecosys-9d06017e4cb848d08ea7f364 function",
+          "absence": "verified"
+        },
+        {
+          "resource": "ecosys-9d06017e4cb848d08ea7f364 role",
+          "absence": "verified"
+        },
+        {
+          "resource": "ecosys-9d06017e4cb848d08ea7f364-orders",
+          "absence": "verified"
+        }
+      ],
+      "behavior": "failed",
+      "error": "CheckFailure",
+      "failedCheck": "function invocation failed"
+    }
+  ],
+  "calls": [
+    {
+      "case": "preflight",
+      "phase": "preflight",
+      "service": "sts",
+      "operation": "GetCallerIdentity",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "lambda_storage",
+      "phase": "precondition",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 400,
+      "code": "ResourceNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "lambda_storage",
+      "phase": "precondition",
+      "service": "iam",
+      "operation": "GetRole",
+      "http": 404,
+      "code": "NoSuchEntity",
+      "result": "api_error"
+    },
+    {
+      "case": "lambda_storage",
+      "phase": "precondition",
+      "service": "lambda",
+      "operation": "GetFunctionConfiguration",
+      "http": 404,
+      "code": "ResourceNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "lambda_storage",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "CreateTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "lambda_storage",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "result": "client_or_transport_failure",
+      "error": "ReadTimeoutError"
+    },
+    {
+      "case": "lambda_storage",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "lambda_storage",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "Scan",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "lambda_storage",
+      "phase": "positive",
+      "service": "iam",
+      "operation": "CreateRole",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "lambda_storage",
+      "phase": "positive",
+      "service": "iam",
+      "operation": "GetRole",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "lambda_storage",
+      "phase": "positive",
+      "service": "lambda",
+      "operation": "CreateFunction",
+      "http": 201,
+      "result": "responded"
+    },
+    {
+      "case": "lambda_storage",
+      "phase": "positive",
+      "service": "lambda",
+      "operation": "GetFunctionConfiguration",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "lambda_storage",
+      "phase": "positive",
+      "service": "lambda",
+      "operation": "GetFunctionConfiguration",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "lambda_storage",
+      "phase": "positive",
+      "service": "lambda",
+      "operation": "GetFunctionConfiguration",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "lambda_storage",
+      "phase": "positive",
+      "service": "lambda",
+      "operation": "Invoke",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "lambda_storage",
+      "phase": "cleanup",
+      "service": "lambda",
+      "operation": "DeleteFunction",
+      "http": 204,
+      "result": "responded"
+    },
+    {
+      "case": "lambda_storage",
+      "phase": "cleanup",
+      "service": "lambda",
+      "operation": "GetFunctionConfiguration",
+      "http": 404,
+      "code": "ResourceNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "lambda_storage",
+      "phase": "cleanup",
+      "service": "iam",
+      "operation": "DeleteRole",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "lambda_storage",
+      "phase": "cleanup",
+      "service": "iam",
+      "operation": "GetRole",
+      "http": 404,
+      "code": "NoSuchEntity",
+      "result": "api_error"
+    },
+    {
+      "case": "lambda_storage",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DeleteTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "lambda_storage",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "lambda_storage",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "lambda_storage",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "lambda_storage",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "lambda_storage",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "lambda_storage",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "lambda_storage",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "lambda_storage",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "lambda_storage",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "lambda_storage",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "lambda_storage",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 400,
+      "code": "ResourceNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "lambda_storage",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 400,
+      "code": "ResourceNotFoundException",
+      "result": "api_error"
+    }
+  ],
+  "parity": "unmeasured",
+  "workloadSha256": "93f4f515bc59e78b71d639850f64f6367abc78d218125e65fa668fd4edf3b1d7",
+  "host": {
+    "build": [
+      "Version: 1.0.322",
+      "Release date: 2026.11.10",
+      "Commit: 7753983c6e495ec3612695b1336bf4936fc7b7fd"
+    ],
+    "binarySha256": "d22feccbf8fe522ea9c90ce4cb4e4c197f8dcfdd1c3e83e0420a9fd2e5dd7462",
+    "caFileSha256": "27b55963830f1bed959a71cdde0d80a01206c486a36a3a1f15187c458459809b",
+    "telemetryFlag": "off",
+    "listenerPid": 6
+  },
+  "isolation": {
+    "network": "loopback-only Linux network namespace",
+    "process": "disposable PID namespace",
+    "filesystem": "not sandboxed",
+    "details": {
+      "interfaces": [
+        "lo"
+      ],
+      "mainRoutes": [],
+      "netNamespace": "net:[4026532294]",
+      "pidNamespace": "pid:[4026532293]",
+      "innerPid": 1
+    }
+  },
+  "requestedCase": "lambda_storage",
+  "runnerBaseSha256": "8dd760486668930f1bc859b3fcd8953355a32213aea030c0c1e4b6713df9a1eb",
+  "account": "000000000000",
+  "handlerSha256": "cc57c6a62bf09cf0adf6d96d6e87b37bcc18b218909570164f58d676c1ed5c96",
+  "packageSha256": "2638ec9086c659f8cab10371bf1d1bdb5d0ea4054f0f20caec607991e185581c",
+  "functionFailure": {
+    "kind": "Unhandled",
+    "errorType": "Runtime.ImportModuleError"
+  },
+  "result": "review",
+  "teardown": {
+    "ownedEmulatorExited": true,
+    "exitCode": 0,
+    "namespaceExitExpected": true,
+    "sameSessionCleanupRequiredForPass": true
+  },
+  "finished": "2026-12-08T11:26:01.137147+00:00"
+}

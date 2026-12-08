@@ -11,6 +11,7 @@ import sys
 
 import verify_app_evidence as safe
 import infrastructure_registry as infra
+import serverless_registry as serverless
 
 ROOT=Path(__file__).resolve().parents[1]/"examples/ecosystem"
 MANIFEST_SHA256="e04d0d6c7e04d06104b34adfe37971ac51f6803fdaa9f9b3a79ccc23166d9013"
@@ -117,6 +118,8 @@ def check_case(report,case_id,expected,resources):
 
 def verified_workloads(docs,files):
     final=docs[FINAL];run=final["run"]
+    for name in (FINAL,"astra/evidence/ecosys-f60d8eceb8e34aed9aabd879.json"):
+        require(sha(json.dumps(docs[name]["probes"],sort_keys=True,separators=(",",":")).encode())=="b44caef11a861f8a20352bbbba6d8a6dcc09ff4727c344764ca07dfc512ee024","frozen Astra probe summary mismatch")
     require(final["result"]=="pass","Astra final run did not pass")
     require(len(final["cases"])==4,"unexpected Astra final cases")
     queue=f"arn:aws:sqs:us-east-1:{ACCOUNT}:{run}"
@@ -225,6 +228,17 @@ def build(root=ROOT):
         histories.append(dict(report=ref,run=doc["run"],status=doc["result"],cases=[dict(id=c["id"],status=c["behavior"]) for c in doc["cases"]]))
         for call in doc["calls"]:
             record(call["service"],call["operation"],call["result"],call.get("http"),ref,call["phase"],call.get("code"))
+    workload,attempts,limitations=serverless.load(root.parent/"serverless-lab",files["astra/tools/native_contracts.py"],safe.read_regular(root.parent/"infrastructure-lab","isolated_lab.py"))
+    workloads.append(workload)
+    caveats.extend(limitations)
+    for ref,doc in attempts:
+        histories.append(dict(report=ref,run=doc["run"],status=doc["result"],
+            cases=[dict(id=c["id"],status=c["behavior"],error=c.get("error"),failedCheck=c.get("failedCheck"),cleanup=c["cleanup"]) for c in doc["cases"]],
+            functionFailure=doc.get("functionFailure"),executionResults=doc.get("executionResults"),teardown=doc["teardown"]))
+        # Preserve failures without promoting partial results to supported workloads.
+        if doc["result"]!="pass":continue
+        for call in doc["calls"]:
+            record(call["service"],call["operation"],call["result"],call.get("http"),ref,call["phase"],call.get("code"))
     return dict(services=services,observations=observations,workloads=workloads,history=histories,caveats=caveats)
 
 def operation(reg,service,op):
@@ -256,7 +270,7 @@ def summary(reg):
     total=sum(len(s["operations"]) for s in reg["services"].values())
     keys=reg["observations"]
     responded={key for key,rows in keys.items() if any(r["status"]=="responded" for r in rows)}
-    return dict(schemaVersion=2,snapshotManifests={"ecosystem":MANIFEST_SHA256,"infrastructure":infra.MANIFEST_SHA256},emulatorVersion=VERSION,sdkVersion=SDK,modeledServices=len(reg["services"]),
+    return dict(schemaVersion=3,snapshotManifests={"ecosystem":MANIFEST_SHA256,"infrastructure":infra.MANIFEST_SHA256,"serverless":serverless.MANIFEST_SHA256},emulatorVersion=VERSION,sdkVersion=SDK,modeledServices=len(reg["services"]),
         modeledOperations=total,operationsWithRecordedCalls=len(keys),operationsWithResponse=len(responded),
         servicesWithResponse=len({s for s,_ in responded}),unprobedOperations=total-len(keys),
         recordedWorkloads=len(reg["workloads"]),workloadsByTier=dict(Counter(x["tier"] for x in reg["workloads"])),

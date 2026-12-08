@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "parentCommit": "d3588033859f906b4dadbb761acdabbf30a64ba4",
+  "emulatorVersion": "Version: 1.0.322",
+  "sdkVersion": "1.44.20",
+  "files": {
+    "compute_handler.py": "50471ea70215d1a16503442ebf7c1f5138164dbad1412c29c42cb09421ac8c99",
+    "evidence/ecosys-03c4b52a88ed4504b8f6c624.json": "e602528a51c3853cd8cbd5b951275463814e451b1cc6b12a092243074b9f8d48",
+    "evidence/ecosys-3c47a52ac17b47baa99884a1.json": "1a442e51be0bed9afdee4ea283365db5eecb10ac6b61aeac13761cf62e3d61b2",
+    "evidence/ecosys-5d9268e6d012470f90e927ab.json": "8435a7a691140403f2ef8ae6f9ecb89398c9f717ae907dea8137bc473861b1b1",
+    "evidence/ecosys-6bcceac54e4a4fd8b293e6b4.json": "d5ae4d03f5d90422dc91f6693d4e712a5bca67ad0b53d42e3308567f1a324b61",
+    "evidence/ecosys-9d06017e4cb848d08ea7f364.json": "ddf6410a1bc46c5079e5f2621a6b56f94898ad09de4ed41e9b75b86286f971d6",
+    "evidence/ecosys-9fbcc9f0d68a4c048db69f3e.json": "2d3f1b911ca69efffb89c95ee75477ca2640b4e5d02211d04380e622d0ce48a6",
+    "evidence/ecosys-db4bb905bbd949d1b07726cb.json": "6aa02ecdb17210755b8a3670f0a309b22e44b408a6cd32653df3681a056fcff2",
+    "evidence/ecosys-eeb239d5214c4cf8acd44e8e.json": "c82937f84f910f346cf835641c6f8b9065cd25c8ad9fd4677d257693efa555c9",
+    "orchestration_direct_lab.py": "42f68b0e9e6d6e4fbd21286e4fd42d9cc44bd29fc8d92de4ae4a5cacfec309e2",
+    "orchestration_lab.py": "bd501fcdf925218cfb6a474d2b89baddcfac460c3f34906bd3f36a9f3f488a76",
+    "orchestration_lab_v1.py": "d3d6774f42b0f03122cdc8e9ec5687aa93dbb5d087fda5ebbf2408c31b289005",
+    "order_handler.py": "cc57c6a62bf09cf0adf6d96d6e87b37bcc18b218909570164f58d676c1ed5c96",
+    "serverless_lab.py": "eab3cce6f43b13b69654318007d253c3747a49aa102639da94242a96db88b1b3",
+    "serverless_lab_v1.py": "45153aac54d55b7e05f4b28d67cb708873c716da51d1323b01487c0bb42e7d57",
+    "serverless_lab_v2.py": "93f4f515bc59e78b71d639850f64f6367abc78d218125e65fa668fd4edf3b1d7",
+    "workflow_dynamodb_lab.py": "cb06d0f7fa816899f3b3b5c7c3405b19fe307d59e0c2829e7b6c2b864627019d"
+  }
+}

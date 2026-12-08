@@ -18,6 +18,8 @@ python scripts/ecosystem_registry.py workloads
 python scripts/ecosystem_registry.py catalog
 ```
 
+Registry v3 adds a separate [serverless laboratory](../serverless-lab/README.md): 82 recorded operation pairs, 79 with successful responses, 13 scoped passing scenarios, 64 recorded assertions, and 23 named-resource absence checks. Seven new REVIEW reports remain visible but are not promoted. The earlier two archives remain unchanged.
+
 The original v1 archive recorded the following historical counts.
 The v2 registry additionally loads the separate [infrastructure lab](../infrastructure-lab/README.md): 80 distinct recorded operations, 77 successful response pairs, 12 scoped scenarios, 54 assertions, and 20 named-resource absence checks. The original archive remains unchanged.
 
@@ -50,7 +52,7 @@ with an absolute path to this source checkout in the client configuration:
 }
 ```
 
-The companion (v0.2.0) exposes exactly five tools:
+The companion (v0.3.0) exposes exactly five tools:
 `ecosystem_summary`, `ecosystem_discover`, `ecosystem_service`,
 `ecosystem_operation`, and `ecosystem_workloads`. Discovery has an explicit
 offset and a maximum page of 100 results. The existing MCP dispatcher is reused

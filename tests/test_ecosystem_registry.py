@@ -22,13 +22,13 @@ class EcosystemTests(unittest.TestCase):
     def test_catalog_counts(self):
         r=registry.summary(self.reg)
         self.assertEqual((r["modeledServices"],r["modeledOperations"]),(456,20786))
-        self.assertEqual((r["operationsWithRecordedCalls"],r["operationsWithResponse"],r["servicesWithResponse"]),(80,77,20))
-        self.assertEqual(r["unprobedOperations"],20706)
+        self.assertEqual((r["operationsWithRecordedCalls"],r["operationsWithResponse"],r["servicesWithResponse"]),(82,79,20))
+        self.assertEqual(r["unprobedOperations"],20704)
         self.assertEqual(r["productionParity"],"UNVERIFIED")
 
     def test_workloads_and_scopes(self):
         rows={r["id"]:r for r in self.reg["workloads"]}
-        self.assertEqual(len(rows),12)
+        self.assertEqual(len(rows),13)
         self.assertEqual(rows["eventbridge_routing"]["tier"],"cross_service")
         self.assertEqual((rows["eventbridge_routing"]["assertions"],rows["eventbridge_routing"]["cleanupChecks"]),(9,4))
         self.assertEqual(rows["workflow-execution"]["tier"],"workflow_runtime")

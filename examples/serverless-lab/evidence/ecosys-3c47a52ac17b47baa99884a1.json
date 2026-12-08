@@ -1,0 +1,384 @@
+{
+  "schemaVersion": "1.0.0",
+  "run": "ecosys-3c47a52ac17b47baa99884a1",
+  "baseCommit": "bfc850dba1d014c6d36225b394ce124b43fa3fc5",
+  "started": "2026-12-08T11:27:54.699236+00:00",
+  "origin": "https://127.0.0.1:9297",
+  "region": "us-east-1",
+  "sdk": "1.44.20",
+  "sourceSha256": "4fa7a6004ed72c7b5027b094530d0dc4445faf048ee41e57065901d43f7fd934",
+  "probes": [],
+  "cases": [
+    {
+      "id": "gateway_compute",
+      "checks": [
+        {
+          "name": "role identity",
+          "observed": "arn:aws:iam::000000000000:role/ecosys-3c47a52ac17b47baa99884a1",
+          "expected": "arn:aws:iam::000000000000:role/ecosys-3c47a52ac17b47baa99884a1"
+        },
+        {
+          "name": "function active",
+          "observed": "Active",
+          "expected": "Active"
+        },
+        {
+          "name": "function identity",
+          "observed": "arn:aws:lambda:us-east-1:000000000000:function:ecosys-3c47a52ac17b47baa99884a1",
+          "expected": "arn:aws:lambda:us-east-1:000000000000:function:ecosys-3c47a52ac17b47baa99884a1"
+        },
+        {
+          "name": "function code hash",
+          "observed": "D2NR9HX67Rxv3/HDKvNv9bQd96V84dIqsIs42r9aIgo=",
+          "expected": "D2NR9HX67Rxv3/HDKvNv9bQd96V84dIqsIs42r9aIgo="
+        },
+        {
+          "name": "gateway root count",
+          "observed": 1,
+          "expected": 1
+        },
+        {
+          "name": "gateway proxy configured",
+          "observed": [
+            "AWS_PROXY",
+            "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:000000000000:function:ecosys-3c47a52ac17b47baa99884a1/invocations"
+          ],
+          "expected": [
+            "AWS_PROXY",
+            "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:000000000000:function:ecosys-3c47a52ac17b47baa99884a1/invocations"
+          ]
+        },
+        {
+          "name": "gateway computation order-1",
+          "observed": [
+            201,
+            {
+              "id": "order-1",
+              "quantity": 2,
+              "total_cents": 850,
+              "accepted": true
+            }
+          ],
+          "expected": [
+            201,
+            {
+              "id": "order-1",
+              "quantity": 2,
+              "total_cents": 850,
+              "accepted": true
+            }
+          ]
+        },
+        {
+          "name": "gateway computation order-2",
+          "observed": [
+            201,
+            {
+              "id": "order-2",
+              "quantity": 3,
+              "total_cents": 1275,
+              "accepted": true
+            }
+          ],
+          "expected": [
+            201,
+            {
+              "id": "order-2",
+              "quantity": 3,
+              "total_cents": 1275,
+              "accepted": true
+            }
+          ]
+        },
+        {
+          "name": "gateway invalid order rejected",
+          "observed": [
+            400,
+            {
+              "accepted": false,
+              "error": "invalid order"
+            }
+          ],
+          "expected": [
+            400,
+            {
+              "accepted": false,
+              "error": "invalid order"
+            }
+          ]
+        }
+      ],
+      "cleanup": [
+        {
+          "resource": "ecosys-3c47a52ac17b47baa99884a1 api",
+          "deleteError": "RuntimeError",
+          "absence": "unverified",
+          "verifyError": "RuntimeError"
+        },
+        {
+          "resource": "ecosys-3c47a52ac17b47baa99884a1 function",
+          "absence": "verified"
+        },
+        {
+          "resource": "ecosys-3c47a52ac17b47baa99884a1 role",
+          "absence": "verified"
+        }
+      ],
+      "behavior": "pass"
+    }
+  ],
+  "calls": [
+    {
+      "case": "preflight",
+      "phase": "preflight",
+      "service": "sts",
+      "operation": "GetCallerIdentity",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_compute",
+      "phase": "precondition",
+      "service": "iam",
+      "operation": "GetRole",
+      "http": 404,
+      "code": "NoSuchEntity",
+      "result": "api_error"
+    },
+    {
+      "case": "gateway_compute",
+      "phase": "precondition",
+      "service": "lambda",
+      "operation": "GetFunctionConfiguration",
+      "http": 404,
+      "code": "ResourceNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "gateway_compute",
+      "phase": "positive",
+      "service": "iam",
+      "operation": "CreateRole",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_compute",
+      "phase": "positive",
+      "service": "iam",
+      "operation": "GetRole",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_compute",
+      "phase": "positive",
+      "service": "lambda",
+      "operation": "CreateFunction",
+      "http": 201,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_compute",
+      "phase": "positive",
+      "service": "lambda",
+      "operation": "GetFunctionConfiguration",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_compute",
+      "phase": "positive",
+      "service": "lambda",
+      "operation": "GetFunctionConfiguration",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_compute",
+      "phase": "positive",
+      "service": "lambda",
+      "operation": "GetFunctionConfiguration",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_compute",
+      "phase": "precondition",
+      "service": "apigateway",
+      "operation": "GetRestApis",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_compute",
+      "phase": "positive",
+      "service": "apigateway",
+      "operation": "CreateRestApi",
+      "http": 201,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_compute",
+      "phase": "positive",
+      "service": "apigateway",
+      "operation": "GetResources",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_compute",
+      "phase": "positive",
+      "service": "apigateway",
+      "operation": "CreateResource",
+      "http": 201,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_compute",
+      "phase": "positive",
+      "service": "apigateway",
+      "operation": "PutMethod",
+      "http": 201,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_compute",
+      "phase": "positive",
+      "service": "apigateway",
+      "operation": "PutIntegration",
+      "http": 201,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_compute",
+      "phase": "positive",
+      "service": "lambda",
+      "operation": "AddPermission",
+      "http": 201,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_compute",
+      "phase": "positive",
+      "service": "apigateway",
+      "operation": "GetIntegration",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_compute",
+      "phase": "positive",
+      "service": "apigateway",
+      "operation": "TestInvokeMethod",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_compute",
+      "phase": "positive",
+      "service": "apigateway",
+      "operation": "TestInvokeMethod",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_compute",
+      "phase": "negative",
+      "service": "apigateway",
+      "operation": "TestInvokeMethod",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_compute",
+      "phase": "cleanup",
+      "service": "apigateway",
+      "operation": "GetRestApis",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_compute",
+      "phase": "cleanup",
+      "service": "apigateway",
+      "operation": "GetRestApis",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_compute",
+      "phase": "cleanup",
+      "service": "lambda",
+      "operation": "DeleteFunction",
+      "http": 204,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_compute",
+      "phase": "cleanup",
+      "service": "lambda",
+      "operation": "GetFunctionConfiguration",
+      "http": 404,
+      "code": "ResourceNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "gateway_compute",
+      "phase": "cleanup",
+      "service": "iam",
+      "operation": "DeleteRole",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_compute",
+      "phase": "cleanup",
+      "service": "iam",
+      "operation": "GetRole",
+      "http": 404,
+      "code": "NoSuchEntity",
+      "result": "api_error"
+    }
+  ],
+  "parity": "unmeasured",
+  "workloadSha256": "d3d6774f42b0f03122cdc8e9ec5687aa93dbb5d087fda5ebbf2408c31b289005",
+  "host": {
+    "build": [
+      "Version: 1.0.322",
+      "Release date: 2026.11.10",
+      "Commit: 7753983c6e495ec3612695b1336bf4936fc7b7fd"
+    ],
+    "binarySha256": "d22feccbf8fe522ea9c90ce4cb4e4c197f8dcfdd1c3e83e0420a9fd2e5dd7462",
+    "caFileSha256": "dc0338a03c8f8954ee6396c8d795efd653566ffe3bc71a1a3a406345b706dab3",
+    "telemetryFlag": "off",
+    "listenerPid": 6
+  },
+  "isolation": {
+    "network": "loopback-only Linux network namespace",
+    "process": "disposable PID namespace",
+    "filesystem": "not sandboxed",
+    "details": {
+      "interfaces": [
+        "lo"
+      ],
+      "mainRoutes": [],
+      "netNamespace": "net:[4026532294]",
+      "pidNamespace": "pid:[4026532293]",
+      "innerPid": 1
+    }
+  },
+  "requestedCase": "gateway_compute",
+  "runnerBaseSha256": "8dd760486668930f1bc859b3fcd8953355a32213aea030c0c1e4b6713df9a1eb",
+  "account": "000000000000",
+  "handlerSha256": "50471ea70215d1a16503442ebf7c1f5138164dbad1412c29c42cb09421ac8c99",
+  "packageSha256": "0f6351f475faed1c6fdff1c32af36ff5b41df7a57ce1d22ab08b38dabf5a220a",
+  "result": "review",
+  "teardown": {
+    "ownedEmulatorExited": true,
+    "exitCode": 0,
+    "namespaceExitExpected": true,
+    "sameSessionCleanupRequiredForPass": true
+  },
+  "finished": "2026-12-08T11:27:57.503412+00:00"
+}

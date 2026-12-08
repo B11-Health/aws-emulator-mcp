@@ -47,7 +47,7 @@ def serve():
     server.TOOLS=tools
     server.FUNCTIONS={"ecosystem_summary":lambda:registry.summary(reg),"ecosystem_discover":find,
                       "ecosystem_service":service,"ecosystem_operation":operation,"ecosystem_workloads":workloads}
-    server.SERVER_INFO={"name":"aws-emulator-ecosystem-registry","version":"0.2.0"}
+    server.SERVER_INFO={"name":"aws-emulator-ecosystem-registry","version":"0.3.0"}
     original_arguments_ok=server._tool_arguments_ok
     def bounded_arguments(name,args):
         if not isinstance(args,dict):return False

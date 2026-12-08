@@ -151,3 +151,9 @@ def validate(case,path,doc,files,helper_bytes):
     require(trace==trace_spec(case),"infrastructure trace contract mismatch")
     if case=="lambda_compute":
         require(sum(x["phase"]=="positive" and x["operation"]=="Invoke" for x in doc["calls"])==2,"two successful Lambda invocations required")
+    ordered_digests={
+        "cloudformation_stack":"e7042dace6b891851464f9dc4895de88a6380478d8fc107bbb7f5b8d4f8527d4",
+        "gateway_mock":"954608f02fc336a175707b1f08bc556cfcdca8d04a7efd3c37d767dee7bd6454",
+        "lambda_compute":"dff4f853e02a695adc698ec3ab3aabac13962075f68d11f2cce4351e0f187eb6",
+    }
+    require(sha(json.dumps(doc["calls"],sort_keys=True,separators=(",",":")).encode())==ordered_digests[case],"infrastructure ordered trace mismatch")
