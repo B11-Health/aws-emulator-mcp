@@ -150,4 +150,9 @@ The [local application factory](../application-factory/README.md) explicitly pre
 
 ## Diagnostic intelligence (v0.7.0)
 
-The current companion exposes nine read-only tools, including diagnostic_catalog and diagnostic_review. See [diagnostic MCP](../healing-lab/MCP.md). Historical recommendations do not authorize repairs.
+Version 0.7.0 exposed nine read-only tools, including diagnostic_catalog and diagnostic_review. See [diagnostic MCP](../healing-lab/MCP.md). Historical recommendations do not authorize repairs.
+
+
+## Application portfolio (v0.8.0)
+
+The companion exposes twelve read-only tools, including application_catalog, application_evidence and application_assess. See [the business application portfolio](../app-benchmark/PORTFOLIO.md). No execution authority or production readiness is implied.

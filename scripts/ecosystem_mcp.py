@@ -10,6 +10,7 @@ import sys
 import ecosystem_registry as registry
 import architecture_planner as planner
 import diagnostic_registry as diagnostic
+import application_portfolio as portfolio
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"src"))
@@ -25,6 +26,7 @@ def serve():
     from aws_emulator_mcp import server
     reg=registry.build()
     diagnoses=diagnostic.build()
+    applications=portfolio.build(reg)
     def find(service=None,query="",offset=0,limit=50):
         return registry.discover(reg,service,query,offset,limit)
     def service(service):
@@ -50,6 +52,9 @@ def serve():
         server.spec("architecture_plan","Select a single historical recipe for mandatory comma-separated requirement IDs; allow_host defaults false; target local or production. Never authorizes execution or deployment.",{"requirements":string,"allow_host":{"type":"boolean"},"target":string},("requirements",)),
         server.spec("diagnostic_catalog","Discover pinned historical diagnostic cases and advisory policy. No current health or mutation authority."),
         server.spec("diagnostic_review","Review a pinned archived run by exact run_id. Historical decisions only; no execution, signature verification, ledger acceptance or repair authorization.",{"run_id":string},("run_id",)),
+        server.spec("application_catalog","List reviewed business application profiles, exact requirement IDs, evidence and gaps; no current readiness or execution authority."),
+        server.spec("application_evidence","Return historical business assertions, defect counterexamples and limitations for one exact application_id.",{"application_id":string},("application_id",)),
+        server.spec("application_assess","Match one to eight mandatory comma-separated business requirement IDs to a single recorded application; explicit host permission required for local fit; never authorizes execution or deployment.",{"requirements":string,"allow_host":{"type":"boolean"},"target":string,"application_id":string},("requirements",)),
     ]
     for tool in tools:
         tool["annotations"]={"readOnlyHint":True,"destructiveHint":False,"idempotentHint":True,"openWorldHint":False}
@@ -58,13 +63,16 @@ def serve():
                       "ecosystem_service":service,"ecosystem_operation":operation,"ecosystem_workloads":workloads,
                       "architecture_catalog":planner.catalog,"architecture_plan":plan,
                       "diagnostic_catalog":lambda:diagnostic.catalog(diagnoses),
-                      "diagnostic_review":lambda run_id:diagnostic.review(diagnoses,run_id)}
-    server.SERVER_INFO={"name":"aws-emulator-ecosystem-registry","version":"0.7.0"}
+                      "diagnostic_review":lambda run_id:diagnostic.review(diagnoses,run_id),
+                      "application_catalog":lambda:portfolio.catalog(applications),
+                      "application_evidence":lambda application_id:portfolio.evidence(applications,application_id),
+                      "application_assess":lambda requirements,allow_host=False,target="local",application_id=None:portfolio.assess(applications,requirements,allow_host,target,application_id)}
+    server.SERVER_INFO={"name":"aws-emulator-ecosystem-registry","version":"0.8.0"}
     original_arguments_ok=server._tool_arguments_ok
     def bounded_arguments(name,args):
         if not isinstance(args,dict):return False
         for k,v in args.items():
-            if isinstance(v,str) and (len(v)>(512 if name=="architecture_plan" and k=="requirements" else 128) or len(v.encode("utf-8"))>512):
+            if isinstance(v,str) and (len(v)>(512 if name in ("architecture_plan","application_assess") and k=="requirements" else 128) or len(v.encode("utf-8"))>512):
                 return False
         check=dict(args)
         if name=="ecosystem_discover" and check.get("query")=="":

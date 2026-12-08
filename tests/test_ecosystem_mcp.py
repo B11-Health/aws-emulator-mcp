@@ -44,7 +44,17 @@ class CompanionTests(unittest.TestCase):
             call(42,"diagnostic_review",{"run_id":"../../private.pem"}),
             call(43,"diagnostic_review",{"run_id":"ecosys-3367ad2702014b4e833178f3","path":"other.json"}),
             call(44,"diagnostic_review",{}),
-            call(45,"repair_execute",{"run_id":"ecosys-3367ad2702014b4e833178f3"})]
+            call(45,"repair_execute",{"run_id":"ecosys-3367ad2702014b4e833178f3"}),
+            call(50,"application_catalog"),
+            call(51,"application_evidence",{"application_id":"worker-recovery"},modern=True),
+            call(52,"application_assess",{"requirements":"forced_retry_idempotency"}),
+            call(53,"application_assess",{"requirements":"forced_retry_idempotency","allow_host":True}),
+            call(54,"application_assess",{"requirements":"tenant_scoped_index,iam_authorization","allow_host":True}),
+            call(55,"application_assess",{"requirements":"forced_retry_idempotency","allow_host":True,"target":"production"}),
+            call(56,"application_evidence",{"application_id":"../../secret.pem"}),
+            call(57,"application_assess",{"requirements":"forced_retry_idempotency","allow_host":"true"}),
+            call(58,"application_execute",{"application_id":"worker-recovery"}),
+            call(59,"application_evidence",{"application_id":"worker-recovery","path":"private.pem"})]
         text="\n".join(map(json.dumps,requests))+'\n{"jsonrpc":"2.0","id":12,"id":13,"method":"tools/list"}\n'
         r=subprocess.run([sys.executable,"-B",str(SCRIPT)],input=text,capture_output=True,text=True,timeout=20,cwd=ROOT)
         if r.returncode:raise RuntimeError(r.stderr)
@@ -54,7 +64,7 @@ class CompanionTests(unittest.TestCase):
         self.assertEqual(self.rows[1]["result"]["serverInfo"]["name"],"aws-emulator-ecosystem-registry")
     def test_exact_read_only_allowlist(self):
         tools=self.rows[2]["result"]["tools"]
-        self.assertEqual({t["name"] for t in tools},{"ecosystem_summary","ecosystem_discover","ecosystem_service","ecosystem_operation","ecosystem_workloads","architecture_catalog","architecture_plan","diagnostic_catalog","diagnostic_review"})
+        self.assertEqual({t["name"] for t in tools},{"ecosystem_summary","ecosystem_discover","ecosystem_service","ecosystem_operation","ecosystem_workloads","architecture_catalog","architecture_plan","diagnostic_catalog","diagnostic_review","application_catalog","application_evidence","application_assess"})
         self.assertTrue(all(t["annotations"]["readOnlyHint"] and not t["annotations"]["destructiveHint"] for t in tools))
     def test_paged_discovery(self):
         self.assertTrue(any(x["operation"]=="Invoke" and x["status"]=="mixed_observations" for x in self.content(3)["results"]))
@@ -95,6 +105,21 @@ class CompanionTests(unittest.TestCase):
         self.assertEqual(report["ledgerAcceptance"],"NOT_CHECKED")
         self.assertTrue(self.rows[42]["result"]["isError"])
         for i in (43,44,45):self.assertEqual(self.rows[i]["error"]["code"],-32602)
+    def test_business_application_tools(self):
+        cat=self.content(50)
+        self.assertEqual(len(cat["applications"]),5)
+        self.assertEqual(len(cat["requirements"]),24)
+        e=self.content(51)
+        self.assertEqual(e["claimEvidence"]["forced_retry_idempotency"]["effect-after-retry"],1)
+        self.assertEqual(e["defectCounterexamples"],[{"assertion":"effect-after-retry","expected":1,"observed":2}])
+        self.assertEqual(e["executionAuthority"],"NONE")
+        self.assertEqual(self.content(52)["verdict"],"REQUIRES_HOST_APPROVAL")
+        self.assertEqual(self.content(53)["selectedApplication"],"worker-recovery")
+        self.assertEqual(self.content(54)["verdict"],"NO_SINGLE_APPLICATION")
+        self.assertEqual(self.content(55)["verdict"],"PRODUCTION_PARITY_UNVERIFIED")
+        self.assertIsNone(self.content(55)["selectedApplication"])
+        self.assertTrue(self.rows[56]["result"]["isError"])
+        for i in (57,58,59):self.assertEqual(self.rows[i]["error"]["code"],-32602)
     def test_duplicate_json_rejected(self):
         self.assertEqual(self.rows[None]["error"]["code"],-32700)
 
