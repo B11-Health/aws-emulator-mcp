@@ -1,0 +1,29 @@
+# Offline evidence consistency gate
+
+Review the three checked-in, source-bound native SDK benchmark reports without
+running application code, loading an AWS SDK, contacting an emulator, or
+requiring cloud credentials:
+
+```sh
+python scripts/verify_app_evidence.py
+python -m unittest discover -s tests -p test_verify_app_evidence.py
+```
+
+The gate compares each report against independently declared, typed expected
+observations for both the positive and the deliberately defective controls.
+It requires exact assertion coverage, expected violation IDs, matching
+namespace pairs, unique run IDs, explicit successful cleanup, and SHA-256
+matches for all allowlisted source files. It rejects malformed or duplicate
+JSON keys, missing reports and unsupported claims of production parity.
+Pass flags and summary counts are recomputed rather than accepted as proof.
+
+Expected recorded totals: 21 positive assertions, 10 detected negative-control
+violations and 12 cleanup checks, across logistics, multitenant documents and
+crash-after-commit recovery.
+
+This is an offline **consistency** check, not a signed execution attestation:
+a wholly fabricated internally consistent report could still pass. It does not
+prove that cleanup happened, prove isolation, verify AWS production parity,
+or validate arbitrary application schemas. Source bytes must match the
+recorded evidence; if the workload changes, rerun the relevant benchmark
+rather than rewriting the report to match the new source.
