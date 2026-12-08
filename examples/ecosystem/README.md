@@ -142,3 +142,7 @@ must be trusted. Archive inputs use exact Git bytes across operating systems.
 ## Architecture planning (v0.6.0)
 
 The companion also exposes architecture_catalog and architecture_plan. See the [adaptive laboratory](../adaptive-lab/README.md) for explicit host permission, no implicit composition, and production parity gates. The companion exposes seven read-only tools in total.
+
+## Application factory
+
+The [local application factory](../application-factory/README.md) explicitly prepares, launches and verifies two fixed recipes, with portable evidence bundles. It does not expand coverage counts or establish authenticated execution.

@@ -1,0 +1,853 @@
+{
+  "schemaVersion": "1.0.0",
+  "run": "ecosys-7b01572d069b45e08fec907e",
+  "baseCommit": "bfc850dba1d014c6d36225b394ce124b43fa3fc5",
+  "started": "2026-12-08T12:54:07.382494+00:00",
+  "origin": "https://127.0.0.1:9297",
+  "region": "us-east-1",
+  "sdk": "1.44.20",
+  "sourceSha256": "4fa7a6004ed72c7b5027b094530d0dc4445faf048ee41e57065901d43f7fd934",
+  "probes": [],
+  "cases": [
+    {
+      "id": "host_analytics",
+      "checks": [
+        {
+          "name": "stream active",
+          "observed": "ACTIVE",
+          "expected": "ACTIVE"
+        },
+        {
+          "name": "single shard",
+          "observed": 1,
+          "expected": 1
+        },
+        {
+          "name": "unique stream receipts",
+          "observed": 5,
+          "expected": 5
+        },
+        {
+          "name": "stream payloads exact",
+          "observed": [
+            [
+              "sale-1",
+              "east",
+              10
+            ],
+            [
+              "sale-2",
+              "west",
+              7
+            ],
+            [
+              "sale-3",
+              "east",
+              15
+            ],
+            [
+              "sale-4",
+              "west",
+              3
+            ],
+            [
+              "sale-2",
+              "west",
+              7
+            ]
+          ],
+          "expected": [
+            [
+              "sale-1",
+              "east",
+              10
+            ],
+            [
+              "sale-2",
+              "west",
+              7
+            ],
+            [
+              "sale-3",
+              "east",
+              15
+            ],
+            [
+              "sale-4",
+              "west",
+              3
+            ],
+            [
+              "sale-2",
+              "west",
+              7
+            ]
+          ]
+        },
+        {
+          "name": "stream sequence identities",
+          "observed": [
+            "491796734448740000000000000000000",
+            "491796734448740000000000000000001",
+            "491796734448740000000000000000002",
+            "491796734448740000000000000000003",
+            "491796734448740000000000000000004"
+          ],
+          "expected": [
+            "491796734448740000000000000000000",
+            "491796734448740000000000000000001",
+            "491796734448740000000000000000002",
+            "491796734448740000000000000000003",
+            "491796734448740000000000000000004"
+          ]
+        },
+        {
+          "name": "stream partition identities",
+          "observed": [
+            "synthetic-sales",
+            "synthetic-sales",
+            "synthetic-sales",
+            "synthetic-sales",
+            "synthetic-sales"
+          ],
+          "expected": [
+            "synthetic-sales",
+            "synthetic-sales",
+            "synthetic-sales",
+            "synthetic-sales",
+            "synthetic-sales"
+          ]
+        },
+        {
+          "name": "lake bytes exact",
+          "observed": "id,region,amount\nsale-1,east,10\nsale-2,west,7\nsale-3,east,15\nsale-4,west,3\nsale-2,west,7\n",
+          "expected": "id,region,amount\nsale-1,east,10\nsale-2,west,7\nsale-3,east,15\nsale-4,west,3\nsale-2,west,7\n"
+        },
+        {
+          "name": "catalog database",
+          "observed": "ecosys_7b01572d069b45e08fec907e",
+          "expected": "ecosys_7b01572d069b45e08fec907e"
+        },
+        {
+          "name": "catalog source location",
+          "observed": "s3://ecosys-7b01572d069b45e08fec907e/input/",
+          "expected": "s3://ecosys-7b01572d069b45e08fec907e/input/"
+        },
+        {
+          "name": "catalog source schema",
+          "observed": [
+            [
+              "id",
+              "string"
+            ],
+            [
+              "region",
+              "string"
+            ],
+            [
+              "amount",
+              "int"
+            ]
+          ],
+          "expected": [
+            [
+              "id",
+              "string"
+            ],
+            [
+              "region",
+              "string"
+            ],
+            [
+              "amount",
+              "int"
+            ]
+          ]
+        },
+        {
+          "name": "CSV header matches catalog",
+          "observed": [
+            "id",
+            "region",
+            "amount"
+          ],
+          "expected": [
+            "id",
+            "region",
+            "amount"
+          ]
+        },
+        {
+          "name": "cataloged records exact",
+          "observed": [
+            [
+              "sale-1",
+              "east",
+              10
+            ],
+            [
+              "sale-2",
+              "west",
+              7
+            ],
+            [
+              "sale-3",
+              "east",
+              15
+            ],
+            [
+              "sale-4",
+              "west",
+              3
+            ],
+            [
+              "sale-2",
+              "west",
+              7
+            ]
+          ],
+          "expected": [
+            [
+              "sale-1",
+              "east",
+              10
+            ],
+            [
+              "sale-2",
+              "west",
+              7
+            ],
+            [
+              "sale-3",
+              "east",
+              15
+            ],
+            [
+              "sale-4",
+              "west",
+              3
+            ],
+            [
+              "sale-2",
+              "west",
+              7
+            ]
+          ]
+        },
+        {
+          "name": "durable unique sales",
+          "observed": [
+            [
+              "sale-1",
+              "east",
+              10
+            ],
+            [
+              "sale-2",
+              "west",
+              7
+            ],
+            [
+              "sale-3",
+              "east",
+              15
+            ],
+            [
+              "sale-4",
+              "west",
+              3
+            ]
+          ],
+          "expected": [
+            [
+              "sale-1",
+              "east",
+              10
+            ],
+            [
+              "sale-2",
+              "west",
+              7
+            ],
+            [
+              "sale-3",
+              "east",
+              15
+            ],
+            [
+              "sale-4",
+              "west",
+              3
+            ]
+          ]
+        },
+        {
+          "name": "invalid batch rejected",
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "transaction rollback exact",
+          "observed": [
+            [
+              "sale-1",
+              "east",
+              10
+            ],
+            [
+              "sale-2",
+              "west",
+              7
+            ],
+            [
+              "sale-3",
+              "east",
+              15
+            ],
+            [
+              "sale-4",
+              "west",
+              3
+            ]
+          ],
+          "expected": [
+            [
+              "sale-1",
+              "east",
+              10
+            ],
+            [
+              "sale-2",
+              "west",
+              7
+            ],
+            [
+              "sale-3",
+              "east",
+              15
+            ],
+            [
+              "sale-4",
+              "west",
+              3
+            ]
+          ]
+        },
+        {
+          "name": "replay unchanged",
+          "observed": [
+            [
+              "sale-1",
+              "east",
+              10
+            ],
+            [
+              "sale-2",
+              "west",
+              7
+            ],
+            [
+              "sale-3",
+              "east",
+              15
+            ],
+            [
+              "sale-4",
+              "west",
+              3
+            ]
+          ],
+          "expected": [
+            [
+              "sale-1",
+              "east",
+              10
+            ],
+            [
+              "sale-2",
+              "west",
+              7
+            ],
+            [
+              "sale-3",
+              "east",
+              15
+            ],
+            [
+              "sale-4",
+              "west",
+              3
+            ]
+          ]
+        },
+        {
+          "name": "SQL grouped totals",
+          "observed": [
+            [
+              "east",
+              25,
+              2
+            ],
+            [
+              "west",
+              10,
+              2
+            ]
+          ],
+          "expected": [
+            [
+              "east",
+              25,
+              2
+            ],
+            [
+              "west",
+              10,
+              2
+            ]
+          ]
+        },
+        {
+          "name": "published analytics exact",
+          "observed": {
+            "regions": [
+              [
+                "east",
+                25,
+                2
+              ],
+              [
+                "west",
+                10,
+                2
+              ]
+            ],
+            "uniqueSales": 4
+          },
+          "expected": {
+            "regions": [
+              [
+                "east",
+                25,
+                2
+              ],
+              [
+                "west",
+                10,
+                2
+              ]
+            ],
+            "uniqueSales": 4
+          }
+        },
+        {
+          "name": "bucket empty before deletion",
+          "observed": [],
+          "expected": []
+        }
+      ],
+      "cleanup": [
+        {
+          "resource": "ecosys-7b01572d069b45e08fec907e local SQLite",
+          "absence": "verified"
+        },
+        {
+          "resource": "ecosys_7b01572d069b45e08fec907e table",
+          "absence": "verified"
+        },
+        {
+          "resource": "ecosys_7b01572d069b45e08fec907e database",
+          "absence": "verified"
+        },
+        {
+          "resource": "ecosys-7b01572d069b45e08fec907e bucket",
+          "absence": "verified"
+        },
+        {
+          "resource": "ecosys-7b01572d069b45e08fec907e stream",
+          "absence": "verified"
+        }
+      ],
+      "behavior": "pass"
+    }
+  ],
+  "calls": [
+    {
+      "case": "preflight",
+      "phase": "preflight",
+      "service": "sts",
+      "operation": "GetCallerIdentity",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "precondition",
+      "service": "kinesis",
+      "operation": "DescribeStreamSummary",
+      "http": 400,
+      "code": "ResourceNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "precondition",
+      "service": "s3",
+      "operation": "HeadBucket",
+      "http": 404,
+      "code": "404",
+      "result": "api_error"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "precondition",
+      "service": "glue",
+      "operation": "GetDatabase",
+      "http": 400,
+      "code": "EntityNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "positive",
+      "service": "kinesis",
+      "operation": "CreateStream",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "positive",
+      "service": "kinesis",
+      "operation": "DescribeStreamSummary",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "positive",
+      "service": "kinesis",
+      "operation": "DescribeStreamSummary",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "positive",
+      "service": "kinesis",
+      "operation": "DescribeStreamSummary",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "positive",
+      "service": "kinesis",
+      "operation": "ListShards",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "positive",
+      "service": "kinesis",
+      "operation": "PutRecord",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "positive",
+      "service": "kinesis",
+      "operation": "PutRecord",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "positive",
+      "service": "kinesis",
+      "operation": "PutRecord",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "positive",
+      "service": "kinesis",
+      "operation": "PutRecord",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "positive",
+      "service": "kinesis",
+      "operation": "PutRecord",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "positive",
+      "service": "kinesis",
+      "operation": "GetShardIterator",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "positive",
+      "service": "kinesis",
+      "operation": "GetRecords",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "positive",
+      "service": "s3",
+      "operation": "CreateBucket",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "positive",
+      "service": "s3",
+      "operation": "PutObject",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "positive",
+      "service": "s3",
+      "operation": "GetObject",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "positive",
+      "service": "glue",
+      "operation": "CreateDatabase",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "positive",
+      "service": "glue",
+      "operation": "GetDatabase",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "precondition",
+      "service": "glue",
+      "operation": "GetTable",
+      "http": 400,
+      "code": "EntityNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "positive",
+      "service": "glue",
+      "operation": "CreateTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "positive",
+      "service": "glue",
+      "operation": "GetTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "positive",
+      "service": "s3",
+      "operation": "PutObject",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "positive",
+      "service": "s3",
+      "operation": "GetObject",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "cleanup",
+      "service": "glue",
+      "operation": "DeleteTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "cleanup",
+      "service": "glue",
+      "operation": "GetTable",
+      "http": 400,
+      "code": "EntityNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "cleanup",
+      "service": "glue",
+      "operation": "DeleteDatabase",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "cleanup",
+      "service": "glue",
+      "operation": "GetDatabase",
+      "http": 400,
+      "code": "EntityNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "cleanup",
+      "service": "s3",
+      "operation": "ListObjectsV2",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "cleanup",
+      "service": "s3",
+      "operation": "DeleteObject",
+      "http": 204,
+      "result": "responded"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "cleanup",
+      "service": "s3",
+      "operation": "DeleteObject",
+      "http": 204,
+      "result": "responded"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "cleanup",
+      "service": "s3",
+      "operation": "ListObjectsV2",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "cleanup",
+      "service": "s3",
+      "operation": "DeleteBucket",
+      "http": 204,
+      "result": "responded"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "cleanup",
+      "service": "s3",
+      "operation": "HeadBucket",
+      "http": 404,
+      "code": "404",
+      "result": "api_error"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "cleanup",
+      "service": "kinesis",
+      "operation": "DeleteStream",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "cleanup",
+      "service": "kinesis",
+      "operation": "DescribeStreamSummary",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "cleanup",
+      "service": "kinesis",
+      "operation": "DescribeStreamSummary",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "cleanup",
+      "service": "kinesis",
+      "operation": "DescribeStreamSummary",
+      "http": 400,
+      "code": "ResourceNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "host_analytics",
+      "phase": "cleanup",
+      "service": "kinesis",
+      "operation": "DescribeStreamSummary",
+      "http": 400,
+      "code": "ResourceNotFoundException",
+      "result": "api_error"
+    }
+  ],
+  "parity": "unmeasured",
+  "workloadSha256": "788bb03bac7c59a36f82526642e8c0f99cef4b47b8989d94457ebdc1f270ec44",
+  "host": {
+    "build": [
+      "Version: 1.0.322",
+      "Release date: 2026.11.10",
+      "Commit: 7753983c6e495ec3612695b1336bf4936fc7b7fd"
+    ],
+    "binarySha256": "d22feccbf8fe522ea9c90ce4cb4e4c197f8dcfdd1c3e83e0420a9fd2e5dd7462",
+    "caFileSha256": "5e60479b95bb8d2428fa27d7cefc9b307c7c7e255596af94355d482aa060725b",
+    "telemetryFlag": "off",
+    "listenerPid": 6
+  },
+  "isolation": {
+    "network": "loopback-only Linux network namespace",
+    "process": "disposable PID namespace",
+    "filesystem": "not sandboxed",
+    "details": {
+      "interfaces": [
+        "lo"
+      ],
+      "mainRoutes": [],
+      "netNamespace": "net:[4026532294]",
+      "pidNamespace": "pid:[4026532293]",
+      "innerPid": 1
+    }
+  },
+  "requestedCase": "host_analytics",
+  "architecture": "host-mediated SQLite analytics; not Athena or RDS",
+  "sqliteVersion": "3.45.1",
+  "runnerBaseSha256": "8dd760486668930f1bc859b3fcd8953355a32213aea030c0c1e4b6713df9a1eb",
+  "account": "000000000000",
+  "result": "pass",
+  "teardown": {
+    "ownedEmulatorExited": true,
+    "exitCode": 0,
+    "namespaceExitExpected": true,
+    "sameSessionCleanupRequiredForPass": true
+  },
+  "finished": "2026-12-08T12:54:10.423415+00:00"
+}
