@@ -1,0 +1,35 @@
+{
+  "blueprint": "portable-order-intake",
+  "dependenciesPackaged": false,
+  "executionAuthority": "NONE",
+  "files": {
+    "runtime-requirements.txt": "5332bd824cf60f5d8a52f767c349043dda9b3127d351379e24997d9c2213e515",
+    "source-only.zip": "0e7eecf5e5207f790a5beb557ddf8dc672852fb490d94d001843f205f39a48f3",
+    "template.json": "5248ef71f513196baee9e3fffe2208c4c524c1b37c0a7504bb4dc94ef589390f"
+  },
+  "gate": {
+    "artifact": "SOURCE_ONLY",
+    "required": [
+      "resolve and vendor all pinned runtime dependencies with hashes",
+      "validate exact template against AWS resource schemas",
+      "validate package on target Lambda runtime",
+      "authorize staging and verify IAM allow/deny and scoped invoke",
+      "exercise deployed HTTP route and native DynamoDB conditional writes",
+      "exercise concurrent and ambiguous-commit cases against staging",
+      "review retention, costs, rollback, and operator-owned cleanup"
+    ],
+    "testExecution": "NOT_RUN_BY_BUILDER"
+  },
+  "productionParity": "UNVERIFIED",
+  "schemaVersion": 1,
+  "sourceFiles": {
+    "lambda_entry.py": "1a07d5e8e8c3cd5f7267383fa9fba235cf2e687b7e90e8dd06cf93639882d04b",
+    "order_core.py": "423f5b30b533c3a5a97fb5ecff34181bfaf6789652c9a287b07e987e95805c17"
+  },
+  "status": "HOLD_DEPLOYMENT",
+  "templateStructure": {
+    "resources": 9,
+    "scope": "fixed template structure only",
+    "status": "PASS"
+  }
+}

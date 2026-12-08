@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "scope": "actual local SQLite CLI execution; no AWS calls",
+  "pythonVersion": "3.12.10",
+  "sqliteVersion": "3.49.1",
+  "results": [
+    {
+      "arguments": [
+        "init"
+      ],
+      "result": {
+        "status": "initialized",
+        "backend": "local SQLite"
+      }
+    },
+    {
+      "arguments": [
+        "submit",
+        "--id",
+        "order-1",
+        "--quantity",
+        "2"
+      ],
+      "result": {
+        "statusCode": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": "{\"id\":\"order-1\",\"quantity\":2,\"total_cents\":850}"
+      }
+    },
+    {
+      "arguments": [
+        "submit",
+        "--id",
+        "order-1",
+        "--quantity",
+        "9"
+      ],
+      "result": {
+        "statusCode": 409,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": "{\"error\":\"duplicate order\"}"
+      }
+    },
+    {
+      "arguments": [
+        "submit",
+        "--id",
+        "invalid",
+        "--quantity",
+        "-1"
+      ],
+      "result": {
+        "statusCode": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": "{\"error\":\"invalid order\"}"
+      }
+    },
+    {
+      "arguments": [
+        "submit",
+        "--id",
+        "order-2",
+        "--quantity",
+        "3"
+      ],
+      "result": {
+        "statusCode": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": "{\"id\":\"order-2\",\"quantity\":3,\"total_cents\":1275}"
+      }
+    },
+    {
+      "arguments": [
+        "inspect"
+      ],
+      "result": [
+        [
+          "order-1",
+          2,
+          850
+        ],
+        [
+          "order-2",
+          3,
+          1275
+        ]
+      ]
+    }
+  ],
+  "sourceFiles": {
+    "local_order.py": "79f661a51ceccc79af3832241207fab985d87ed15713c7305810af96864af7b2",
+    "local_store.py": "f67eed0afffd26ee405a16e451afe657e1bb2ffff285d99d460538eceabe28cd",
+    "order_core.py": "423f5b30b533c3a5a97fb5ecff34181bfaf6789652c9a287b07e987e95805c17"
+  },
+  "productionParity": "UNVERIFIED"
+}

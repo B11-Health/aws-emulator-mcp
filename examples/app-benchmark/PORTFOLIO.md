@@ -64,3 +64,7 @@ Nine portfolio and thirteen MCP tests passed on Windows and WSL.
 The single/pair requirement matrix checks 1,200 combinations of mandatory
 requirements, host preference and target. Broader regression re-run was
 interrupted by a connector error. No live emulator calls were made.
+
+## Portable application candidate
+
+See the [portable order blueprint](../portable-order-blueprint/README.md) for shared application logic, actual local SQLite tests, SDK request-model tests, scoped infrastructure and reproducible source packaging. It is a separate candidate, not a new historical emulator operation or production parity proof.

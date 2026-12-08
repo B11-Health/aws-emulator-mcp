@@ -41,3 +41,4 @@ examples/supervisor-lab/** -text
 examples/observation-lab/** -text
 examples/closed-loop/** -text
 examples/healing-lab/repair_policy.py -text
+examples/portable-order-blueprint/** -text
