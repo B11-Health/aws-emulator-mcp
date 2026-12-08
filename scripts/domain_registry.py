@@ -63,8 +63,8 @@ def load(root,helper,runner):
         if status!="pass":continue
         services,tier,limits={
           "secrets_lifecycle":(["secretsmanager"],"stateful","Synthetic String version lifecycle with exact digest readbacks; not KMS integration, real secret storage security or automatic rotation."),
-          "network_topology":(["ec2"],"control_plane_lifecycle","Tagged VPC, subnet and security-group metadata; duplicate ingress rejected; no packet flow, routing or enforcement. Cleanup checked by scoped filters."),
-          "container_metadata":(["ecr","ecs"],"control_plane_lifecycle","Empty repository and cluster metadata only; no image push/pull, tag overwrite test, task execution or Docker. ECS cleanup accepts INACTIVE, not permanent record absence.")
+          "network_topology":(["ec2"],"control_plane_lifecycle","Tagged VPC, subnet and security-group metadata; duplicate ingress rejected; no packet flow, routing or enforcement. Cleanup checked by scoped filters; child listings did not guard pagination, and ingress projection covered IPv4 only (not IPv6, group or prefix-list sources)."),
+          "container_metadata":(["ecr","ecs"],"control_plane_lifecycle","Empty repository and cluster metadata only; no image push/pull, tag overwrite test, task execution or Docker. ECS cleanup accepts INACTIVE, not permanent record absence. Empty image listing did not guard pagination.")
         }[case]
         c=doc["cases"][0]
         workloads.append(dict(id=case,services=services,tier=tier,assertions=len(c["checks"]),cleanupChecks=len(c["cleanup"]),

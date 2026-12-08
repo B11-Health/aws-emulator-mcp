@@ -14,6 +14,7 @@ import infrastructure_registry as infra
 import serverless_registry as serverless
 import adaptive_registry as adaptive
 import domain_registry as domain
+import analytics_registry as analytics
 
 ROOT=Path(__file__).resolve().parents[1]/"examples/ecosystem"
 MANIFEST_SHA256="e04d0d6c7e04d06104b34adfe37971ac51f6803fdaa9f9b3a79ccc23166d9013"
@@ -272,6 +273,17 @@ def build(root=ROOT):
         review=None if doc["result"]=="pass" else dict(outcome="REVIEW",serviceExecution="SCOPED_BEHAVIOR_PASSED",cleanup="KEY_PENDING_DELETION",businessInvariant="SCOPED_BEHAVIOR_PASSED")
         for call in doc["calls"]:
             record(call["service"],call["operation"],call["result"],call.get("http"),ref,call["phase"],call.get("code"),review)
+    additional,reports,limits=analytics.load(root.parent/"analytics-lab",files["astra/tools/native_contracts.py"],safe.read_regular(root.parent/"infrastructure-lab","isolated_lab.py"))
+    workloads.extend(additional)
+    caveats.extend(limits)
+    for ref,doc in reports:
+        histories.append(dict(report=ref,run=doc["run"],status=doc["result"],
+            cases=[dict(id=c["id"],status=c["behavior"],cleanup=c["cleanup"]) for c in doc["cases"]],
+            error=doc.get("error"),queryFailure=doc.get("queryFailure"),architecture=doc.get("architecture"),teardown=doc["teardown"]))
+        if doc["result"]=="blocked":continue
+        review=None if doc["result"]=="pass" else dict(outcome="REVIEW",serviceExecution="QUERY_SUBMISSION_FAILED",cleanup="VERIFIED_SCOPED",businessInvariant="NOT_ESTABLISHED")
+        for call in doc["calls"]:
+            record(call["service"],call["operation"],call["result"],call.get("http"),ref,call["phase"],call.get("code"),review)
     return dict(services=services,observations=observations,reviewObservations=review_observations,workloads=workloads,history=histories,caveats=caveats)
 
 def operation(reg,service,op):
@@ -308,7 +320,7 @@ def summary(reg):
     review=reg["reviewObservations"]
     attempted=set(keys)|set(review)
     responded={key for key,rows in keys.items() if any(r["status"]=="responded" for r in rows)}
-    return dict(schemaVersion=5,snapshotManifests={"ecosystem":MANIFEST_SHA256,"infrastructure":infra.MANIFEST_SHA256,"serverless":serverless.MANIFEST_SHA256,"adaptive":adaptive.MANIFEST_SHA256,"domain":domain.MANIFEST_SHA256},emulatorVersion=VERSION,sdkVersion=SDK,modeledServices=len(reg["services"]),
+    return dict(schemaVersion=6,snapshotManifests={"ecosystem":MANIFEST_SHA256,"infrastructure":infra.MANIFEST_SHA256,"serverless":serverless.MANIFEST_SHA256,"adaptive":adaptive.MANIFEST_SHA256,"domain":domain.MANIFEST_SHA256,"analytics":analytics.MANIFEST_SHA256},emulatorVersion=VERSION,sdkVersion=SDK,modeledServices=len(reg["services"]),
         modeledOperations=total,operationsWithRecordedCalls=len(attempted),operationsWithPrimaryTrace=len(keys),operationsWithResponse=len(responded),
         operationsWithReviewAttempts=len(review),reviewCallRecords=sum(len(x) for x in review.values()),
         servicesWithResponse=len({s for s,_ in responded}),unprobedOperations=total-len(attempted),

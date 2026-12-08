@@ -18,6 +18,8 @@ python scripts/ecosystem_registry.py workloads
 python scripts/ecosystem_registry.py catalog
 ```
 
+Registry v6 adds the [analytics and stream laboratory](../analytics-lab/README.md): 142 distinct recorded operation pairs, 126 primary trace pairs, 122 successful primary responses across 22 SDK identifiers, 19 passing scoped scenarios, 145 assertions and 40 scoped cleanup observations. Native Athena query submission failed twice; the host-mediated SQLite pipeline is explicitly separate. The REVIEW index now contains 282 call records.
+
 Registry v5 adds the [security and infrastructure domain laboratory](../domain-lab/README.md): 121 distinct recorded operation pairs, 106 in the primary index, 103 successful primary responses, 17 passing scoped scenarios, 115 typed assertions and 34 scoped cleanup checks. KMS crypto behavior passed but remains REVIEW with pending key deletion; its 18 calls are indexed separately, bringing REVIEW calls to 240.
 
 Registry v4 adds the [adaptive architecture planner](../adaptive-lab/README.md) and a passing host-mediated order contract. There are 92 distinct recorded operation pairs including REVIEW attempts, 85 in the primary trace index, 82 with successful primary responses, 14 passing scoped scenarios, 95 assertions and 28 named-resource absence checks. The 222 REVIEW calls are exposed separately and do not increase the primary response counts.
@@ -137,6 +139,6 @@ classes. It is a historical consistency index, not a general untrusted
 evidence ingestion system or signed execution attestation. The source checkout
 must be trusted. Archive inputs use exact Git bytes across operating systems.
 
-## Architecture planning (v0.5.0)
+## Architecture planning (v0.6.0)
 
 The companion also exposes architecture_catalog and architecture_plan. See the [adaptive laboratory](../adaptive-lab/README.md) for explicit host permission, no implicit composition, and production parity gates. The companion exposes seven read-only tools in total.

@@ -35,3 +35,4 @@ examples/infrastructure-lab/** -text
 examples/serverless-lab/** -text
 examples/adaptive-lab/** -text
 examples/domain-lab/** -text
+examples/analytics-lab/** -text

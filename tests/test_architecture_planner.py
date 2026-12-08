@@ -75,6 +75,22 @@ class PlannerTests(unittest.TestCase):
         self.assertIsNone(self.plan("secret_version_lifecycle,kms_context_crypto")["selectedRecipe"])
         self.assertIsNone(self.plan("vpc_config_lifecycle,iam_enforcement")["selectedRecipe"])
         self.assertIsNone(self.plan("secret_version_lifecycle",target="production")["selectedRecipe"])
+    def test_analytics_constraints(self):
+        self.assertEqual(self.plan("stream_ordered_readback")["selectedRecipe"],"kinesis_stream")
+        self.assertEqual(self.plan("stream_lake_sql,local_sql_rollback")["verdict"],"REQUIRES_HOST_APPROVAL")
+        self.assertEqual(self.plan("stream_lake_sql,local_sql_rollback",allow_host=True)["selectedRecipe"],"host_lake_analytics")
+        self.assertEqual(self.plan("athena_sql_execution",allow_host=True)["verdict"],"BLOCKED_BY_RECORDED_FAILURE")
+        self.assertIsNone(self.plan("stream_lake_sql,athena_sql_execution",allow_host=True)["selectedRecipe"])
+        self.assertIsNone(self.plan("stream_lake_sql,relational_transaction",allow_host=True)["selectedRecipe"])
+        self.assertIsNone(self.plan("stream_lake_sql",allow_host=True,target="production")["selectedRecipe"])
+
+    def test_full_workload_binding(self):
+        reg=copy.deepcopy(self.reg)
+        w=next(x for x in reg["workloads"] if x["id"]=="host_order_adapter")
+        w.update(services=[],evidenceKind="invented",limits="no durable write tested")
+        with self.assertRaisesRegex(p.InvalidPlan,"full evidence binding mismatch"):
+            p.plan(reg,"order_persistence",True)
+
     def test_input_rejection(self):
         for req in ("","unknown","order_persistence,order_persistence","order_persistence,","x"*513,True,[]):
             with self.assertRaises(p.InvalidPlan):self.plan(req if req is not None else "")

@@ -4,6 +4,7 @@ This is not a generic architecture synthesizer or an execution authorization
 mechanism. No service-wide inference, implicit composition or substitution.
 """
 import argparse
+import hashlib
 import json
 import sys
 import ecosystem_registry as registry
@@ -37,6 +38,11 @@ REQUIREMENTS={
  "vpc_config_lifecycle":"VPC, subnet and security group configuration, not traffic enforcement.",
  "container_control_plane":"ECR empty repository and ECS cluster metadata lifecycle.",
  "kms_context_crypto":"KMS encrypt/decrypt with context, tamper and disabled-key negative controls, full lifecycle closure required.",
+ "stream_ordered_readback":"Single-shard sequential Kinesis payload and sequence readback.",
+ "stream_lake_sql":"Stream-to-S3 pipeline with Glue catalog, exact SQL aggregates and S3 result readback.",
+ "identical_event_replay":"Identical duplicate sale and full batch replay preserve four unique sales.",
+ "local_sql_rollback":"Host SQLite transaction rejects invalid batch and preserves exact prior records.",
+ "athena_sql_execution":"Native Athena executes SQL over S3 data; not host SQLite.",
 }
 TESTS={
  "lambda_direct_tls":"Supply a supported TLS-capable runtime without weakening certificate validation; exercise actual write and independent readback.",
@@ -49,6 +55,7 @@ TESTS={
  "bedrock_inference":"Use an available local inference backend and prove model output and error semantics.",
  "relational_transaction":"Prove actual SQL commit, rollback and independent readback.",
  "container_execution":"Prove container code executes and produces observable result; metadata alone is insufficient.",
+ "athena_sql_execution":"Resolve standard SDK query submission failure, then prove exact grouped SQL results and a failing negative control.",
  "kms_context_crypto":"Review explicit scheduled-deletion policy or verify permanent deletion; preserve cryptographic negative controls and test authorization separately.",
 }
 def recipe(id,mode,capabilities,workload=None,blockers=(),notes=""):
@@ -73,6 +80,9 @@ RECIPES=(
  recipe("secret_versioning","aws_native","secret_version_lifecycle","secrets_lifecycle"),
  recipe("vpc_configuration","aws_native","vpc_config_lifecycle","network_topology"),
  recipe("container_configuration","aws_native","container_control_plane","container_metadata"),
+ recipe("kinesis_stream","aws_native","stream_ordered_readback","stream_readback"),
+ recipe("host_lake_analytics","host_mediated","stream_ordered_readback stream_lake_sql identical_event_replay local_sql_rollback","host_analytics",notes="Trusted host SQLite execution; not native Athena, RDS or Glue ETL."),
+ recipe("native_athena_lake","aws_native","stream_lake_sql athena_sql_execution",blockers=(("athena","StartQueryExecution","query_submission_failed"),),notes="Proposed architecture; query submission failed in two tests before returning a query ID."),
  recipe("kms_context_lifecycle","aws_native","kms_context_crypto",blockers=(("kms","ScheduleKeyDeletion","pending_key_deletion_review"),),notes="Crypto behavior passed; permanent key absence not established. Explicit lifecycle review required."),
 )
 
@@ -89,10 +99,14 @@ BINDINGS={
  "workflow-execution":("workflow_runtime","native/stateful-coverage.json",3,1),
  "cloudformation_stack":("infrastructure_lifecycle","examples/infrastructure-lab/evidence/ecosys-3beffe658fe748e7a1bdc88c.json",8,3),
  "gateway_mock":("mock_runtime","examples/infrastructure-lab/evidence/ecosys-d24bff1647b3419e9462db28.json",7,1),
+ "stream_readback":("stream_data_plane","examples/analytics-lab/evidence/ecosys-3d3fbf0fcfba4fe8a75a25ee.json",11,1),
+ "host_analytics":("host_mediated_cross_service","examples/analytics-lab/evidence/ecosys-0bfc1922cf8044c3b4da6898.json",19,5),
  "secrets_lifecycle":("stateful","examples/domain-lab/evidence/ecosys-bf88a2c9ef4a4d07afc9e8ef.json",6,1),
  "network_topology":("control_plane_lifecycle","examples/domain-lab/evidence/ecosys-1283d189aa2a4be3b62eb0af.json",8,3),
  "container_metadata":("control_plane_lifecycle","examples/domain-lab/evidence/ecosys-9a2463ec273e4294b5399453.json",6,2),
 }
+WORKLOAD_DIGESTS={'parameter': '49c68e69d528af3e1fd193a7d2038f345108c7c790d3a217c3ead0288b7ceb27', 'audit_log': '28bce8e98701584548d59a85c752814aec5601ac156dcaab827699844364aa37', 'topic_delivery': '3bec269d668e3d59ec5dba12d4b3abc1d79347d136816176daf347f40e92743e', 'eventbridge_routing': '92b6f0f1d949fe0080ac98871fe020822090b15e90e32a82ff11a49d9264047a', 'workflow-execution': 'c7c79d2e5fc25dc63b64276b1b5bc8b704eebc75d113bfc3a0d8c6c11cdfcd0a', 'lambda_compute': '8913e35f6781910d7c4806b631e0cd9d3cee99d3a6faee81ea36d9d39e87409f', 'cloudformation_stack': '139c48ca519269c63dcdb824366f5607b28c5d26701e0173c61c6e399cdc6422', 'gateway_mock': '111f9294068af0bf297ef449cf2ebbd235588361853eed63419e78f83306b9b6', 'gateway_lambda_proxy': '7cfa9ecf5f8b519bd1a61fc754ea310e0c35830ec87080ceb22b1f28fee1181d', 'host_order_adapter': 'cabcd6e711b98e3fe65ddbf1f65571290a59e40a82b322e68a3716be049650a6', 'network_topology': '5584c1501170226b683bcc22ddf137c69ba436b8b3c2db39ba2bfa4bd8a030ce', 'container_metadata': '6837576b4d19a5f81ea881312686ebc3f3a1ebd3b500c4faae18c1c2732e3315', 'secrets_lifecycle': '5d0c901d9888364d7a58a1edec6e60851601eee05321e8d4f1e02bb7fa90bc18', 'host_analytics': '9f0ea1d397397d98c30835ee230f57d7afb963918d1e57edddcf532bfe68a4a3', 'stream_readback': 'd674077eaf9d25193c06e1e323627fc78a63986e9a340ec69f61e02c04231ac3'}
+
 class InvalidPlan(ValueError):pass
 def require(ok,message):
     if not ok:raise InvalidPlan(message)
@@ -122,6 +136,7 @@ def plan(reg,requirements,allow_host=False,target="local"):
             w=by_id.get(r["workload"])
             require(w is not None,"missing recipe evidence")
             require((w["tier"],w["report"],w["assertions"],w["cleanupChecks"])==BINDINGS[r["workload"]],"recipe evidence binding mismatch")
+            require(hashlib.sha256(json.dumps(w,sort_keys=True,separators=(",",":"),allow_nan=False).encode()).hexdigest()==WORKLOAD_DIGESTS[r["workload"]],"recipe full evidence binding mismatch")
             evidence={k:w[k] for k in ("id","tier","report","assertions","cleanupChecks","limits")}
         blockers=[dict(c) for c in reg["caveats"] if (c["service"],c["operation"],c["status"]) in r["blockers"]]
         if r["blockers"]:
