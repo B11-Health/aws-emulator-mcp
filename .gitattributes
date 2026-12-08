@@ -31,3 +31,4 @@ examples/ecosystem/astra/** -text
 examples/ecosystem/native/** -text
 examples/ecosystem/routing/** -text
 examples/ecosystem/manifest.json text eol=lf
+examples/infrastructure-lab/** -text

@@ -1,5 +1,6 @@
 """Subprocess protocol and tool-allowlist tests for the offline companion."""
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -41,7 +42,7 @@ class CompanionTests(unittest.TestCase):
         self.assertEqual({t["name"] for t in tools},{"ecosystem_summary","ecosystem_discover","ecosystem_service","ecosystem_operation","ecosystem_workloads"})
         self.assertTrue(all(t["annotations"]["readOnlyHint"] and not t["annotations"]["destructiveHint"] for t in tools))
     def test_paged_discovery(self):
-        self.assertTrue(any(x["operation"]=="Invoke" and x["status"]=="modeled_unprobed" for x in self.content(3)["results"]))
+        self.assertTrue(any(x["operation"]=="Invoke" and x["status"]=="mixed_observations" for x in self.content(3)["results"]))
     def test_execution_tools_rejected(self):
         for i in (4,11):self.assertEqual(self.rows[i]["error"]["code"],-32602)
     def test_modern_summary(self):
@@ -57,6 +58,24 @@ class CompanionTests(unittest.TestCase):
         self.assertTrue(self.rows[10]["result"]["isError"])
     def test_duplicate_json_rejected(self):
         self.assertEqual(self.rows[None]["error"]["code"],-32700)
+
+    def test_malformed_unicode_and_nonfinite_inputs_do_not_kill_process(self):
+        messages=[
+            json.dumps(call(20,"ecosystem_service",{"service":chr(0xd800)})),
+            '{"jsonrpc":"2.0","id":21,"method":"ping","params":{"ignored":1e9999}}',
+            json.dumps(call(22,"ecosystem_discover",{"query":"", "limit":1})),
+            json.dumps(call(23,"ecosystem_discover",{"query":chr(0x732b), "limit":1})),
+            json.dumps(call(24,"ecosystem_service",{"service":"x"*129})),
+            json.dumps(req(25,"ping"))]
+        r=subprocess.run([sys.executable,"-B",str(SCRIPT)],input=("\n".join(messages)+"\n").encode(),capture_output=True,timeout=20,cwd=ROOT,env=dict(os.environ,PYTHONIOENCODING="cp1252"))
+        self.assertEqual(r.returncode,0,r.stderr)
+        rows=[json.loads(line) for line in r.stdout.decode("utf-8").splitlines()]
+        self.assertEqual(len(rows),6)
+        self.assertEqual([x["error"]["code"] for x in rows[:2]],[-32700,-32700])
+        self.assertFalse(rows[2]["result"]["isError"])
+        self.assertEqual(json.loads(rows[3]["result"]["content"][0]["text"])["query"],chr(0x732b))
+        self.assertEqual(rows[4]["error"]["code"],-32602)
+        self.assertEqual(rows[5]["id"],25)
 
 if __name__=="__main__":
     unittest.main()

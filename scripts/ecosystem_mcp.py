@@ -19,6 +19,7 @@ def serve():
         if event.startswith("socket.") or event in ("subprocess.Popen","os.system","os.exec","os.posix_spawn","os.spawn"):
             raise RuntimeError("offline registry: network/process action denied")
     sys.addaudithook(guard)
+    sys.stdout.reconfigure(encoding="utf-8",errors="strict")
     from aws_emulator_mcp import server
     reg=registry.build()
     def find(service=None,query="",offset=0,limit=50):
@@ -46,12 +47,28 @@ def serve():
     server.TOOLS=tools
     server.FUNCTIONS={"ecosystem_summary":lambda:registry.summary(reg),"ecosystem_discover":find,
                       "ecosystem_service":service,"ecosystem_operation":operation,"ecosystem_workloads":workloads}
-    server.SERVER_INFO={"name":"aws-emulator-ecosystem-registry","version":"0.1.0"}
+    server.SERVER_INFO={"name":"aws-emulator-ecosystem-registry","version":"0.2.0"}
+    original_arguments_ok=server._tool_arguments_ok
+    def bounded_arguments(name,args):
+        if not isinstance(args,dict):return False
+        for k,v in args.items():
+            if isinstance(v,str) and (len(v)>128 or len(v.encode("utf-8"))>512):
+                return False
+        check=dict(args)
+        if name=="ecosystem_discover" and check.get("query")=="":
+            del check["query"]
+        return original_arguments_ok(name,check)
+    server._tool_arguments_ok=bounded_arguments
     def parse_line(raw):
         if len(raw)>server.MAX_LINE_BYTES:
             return server._rpc_error(None,-32600,"Request exceeds input size limit")
         try:
             message=registry.safe.parse_json(raw)
+            # Reject nonfinite numeric values, lone surrogates and overlong IDs
+            # before they can reach the inherited dispatcher or stdout.
+            json.dumps(message,ensure_ascii=False,allow_nan=False).encode("utf-8")
+            if isinstance(message,dict) and isinstance(message.get("id"),str) and len(message["id"])>256:
+                return server._rpc_error(None,-32600,"Invalid Request")
         except (ValueError,RuntimeError,UnicodeError):
             return server._rpc_error(None,-32700,"Parse error")
         return server.handle(message)

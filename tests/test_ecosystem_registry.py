@@ -22,20 +22,22 @@ class EcosystemTests(unittest.TestCase):
     def test_catalog_counts(self):
         r=registry.summary(self.reg)
         self.assertEqual((r["modeledServices"],r["modeledOperations"]),(456,20786))
-        self.assertEqual((r["operationsWithRecordedCalls"],r["operationsWithResponse"],r["servicesWithResponse"]),(54,51,20))
-        self.assertEqual(r["unprobedOperations"],20732)
+        self.assertEqual((r["operationsWithRecordedCalls"],r["operationsWithResponse"],r["servicesWithResponse"]),(80,77,20))
+        self.assertEqual(r["unprobedOperations"],20706)
         self.assertEqual(r["productionParity"],"UNVERIFIED")
 
     def test_workloads_and_scopes(self):
         rows={r["id"]:r for r in self.reg["workloads"]}
-        self.assertEqual(len(rows),9)
+        self.assertEqual(len(rows),12)
         self.assertEqual(rows["eventbridge_routing"]["tier"],"cross_service")
         self.assertEqual((rows["eventbridge_routing"]["assertions"],rows["eventbridge_routing"]["cleanupChecks"]),(9,4))
         self.assertEqual(rows["workflow-execution"]["tier"],"workflow_runtime")
         self.assertEqual(rows["workflow-execution"]["evidenceKind"],"recorded_boolean_checks")
 
-    def test_lambda_invoke_is_not_verified(self):
-        self.assertEqual(registry.operation(self.reg,"lambda","Invoke")["status"],"modeled_unprobed")
+    def test_lambda_invoke_has_scoped_evidence(self):
+        self.assertEqual(registry.operation(self.reg,"lambda","Invoke")["status"],"mixed_observations")
+        self.assertEqual(registry.operation(self.reg,"lambda","InvokeAsync")["status"],"modeled_unprobed")
+        self.assertEqual(next(x for x in self.reg["workloads"] if x["id"]=="lambda_compute")["tier"],"compute_runtime")
 
     def test_bedrock_catalog_does_not_prove_inference(self):
         self.assertEqual(registry.operation(self.reg,"bedrock","ListFoundationModels")["status"],"observed_response")
@@ -126,6 +128,43 @@ class EcosystemTests(unittest.TestCase):
         docs=copy.deepcopy(self.docs);docs[registry.NATIVE]["results"][0]["httpStatus"]=400
         with patch.object(registry,"load",return_value=(self.services,docs,self.files)):
             with self.assertRaisesRegex(registry.RegistryError,"invalid successful HTTP"):
+                registry.build()
+
+    def test_missing_frozen_trace_rejected(self):
+        docs=copy.deepcopy(self.docs);docs[registry.ROUTE]["calls"]=[]
+        with patch.object(registry,"load",return_value=(self.services,docs,self.files)):
+            with self.assertRaisesRegex(registry.RegistryError,"frozen trace mismatch"):
+                registry.build()
+
+    def test_invented_operation_rejected(self):
+        docs=copy.deepcopy(self.docs)
+        docs[registry.FINAL]["calls"].append({"case":"invented","phase":"positive","service":"lambda","operation":"Invoke","http":200,"result":"responded"})
+        with patch.object(registry,"load",return_value=(self.services,docs,self.files)):
+            with self.assertRaisesRegex(registry.RegistryError,"frozen trace mismatch"):
+                registry.build()
+
+    def test_observer_requires_both_runs(self):
+        docs=copy.deepcopy(self.docs)
+        docs[registry.OBSERVER]["observations"][0]=copy.deepcopy(docs[registry.OBSERVER]["observations"][1])
+        with self.assertRaisesRegex(registry.RegistryError,"observer coverage mismatch"):
+            registry.verified_workloads(docs,self.files)
+
+    def test_contradictory_native_case_rejected(self):
+        docs=copy.deepcopy(self.docs);docs[registry.STATEFUL]["cases"][-1]["error"]="execution failed"
+        with self.assertRaisesRegex(registry.RegistryError,"native case failed"):
+            registry.verified_workloads(docs,self.files)
+
+    def test_duplicate_probe_rejected(self):
+        docs=copy.deepcopy(self.docs);docs[registry.NATIVE]["results"][0]=copy.deepcopy(docs[registry.NATIVE]["results"][1])
+        with patch.object(registry,"load",return_value=(self.services,docs,self.files)):
+            with self.assertRaisesRegex(registry.RegistryError,"probe count or identity"):
+                registry.build()
+
+    def test_diagnostic_input_matrix_rejected(self):
+        docs=copy.deepcopy(self.docs)
+        for sample in docs[registry.PATTERN]["samples"]:sample["time"]="2026-12-08T09:00:00Z"
+        with patch.object(registry,"load",return_value=(self.services,docs,self.files)):
+            with self.assertRaisesRegex(registry.RegistryError,"timestamp input matrix"):
                 registry.build()
 
 if __name__=="__main__":

@@ -1,0 +1,370 @@
+{
+  "schemaVersion": "1.0.0",
+  "run": "ecosys-3beffe658fe748e7a1bdc88c",
+  "baseCommit": "bfc850dba1d014c6d36225b394ce124b43fa3fc5",
+  "started": "2026-12-08T10:26:58.315384+00:00",
+  "origin": "https://127.0.0.1:9297",
+  "region": "us-east-1",
+  "sdk": "1.44.20",
+  "sourceSha256": "4fa7a6004ed72c7b5027b094530d0dc4445faf048ee41e57065901d43f7fd934",
+  "probes": [],
+  "cases": [
+    {
+      "id": "cloudformation_stack",
+      "checks": [
+        {
+          "name": "stack created",
+          "observed": "CREATE_COMPLETE",
+          "expected": "CREATE_COMPLETE"
+        },
+        {
+          "name": "declared resource types",
+          "observed": [
+            "AWS::SNS::Topic",
+            "AWS::SQS::Queue"
+          ],
+          "expected": [
+            "AWS::SNS::Topic",
+            "AWS::SQS::Queue"
+          ]
+        },
+        {
+          "name": "queue created by stack",
+          "observed": "arn:aws:sqs:us-east-1:000000000000:ecosys-3beffe658fe748e7a1bdc88c-queue",
+          "expected": "arn:aws:sqs:us-east-1:000000000000:ecosys-3beffe658fe748e7a1bdc88c-queue"
+        },
+        {
+          "name": "initial queue visibility",
+          "observed": "30",
+          "expected": "30"
+        },
+        {
+          "name": "topic created by stack",
+          "observed": "arn:aws:sns:us-east-1:000000000000:ecosys-3beffe658fe748e7a1bdc88c",
+          "expected": "arn:aws:sns:us-east-1:000000000000:ecosys-3beffe658fe748e7a1bdc88c"
+        },
+        {
+          "name": "stack queue accepts data",
+          "observed": [
+            "ecosys-3beffe658fe748e7a1bdc88c"
+          ],
+          "expected": [
+            "ecosys-3beffe658fe748e7a1bdc88c"
+          ]
+        },
+        {
+          "name": "stack updated",
+          "observed": "UPDATE_COMPLETE",
+          "expected": "UPDATE_COMPLETE"
+        },
+        {
+          "name": "updated queue visibility",
+          "observed": "43",
+          "expected": "43"
+        }
+      ],
+      "cleanup": [
+        {
+          "resource": "ecosys-3beffe658fe748e7a1bdc88c stack",
+          "absence": "verified"
+        },
+        {
+          "resource": "ecosys-3beffe658fe748e7a1bdc88c topic",
+          "absence": "verified"
+        },
+        {
+          "resource": "ecosys-3beffe658fe748e7a1bdc88c-queue",
+          "absence": "verified"
+        }
+      ],
+      "behavior": "pass"
+    }
+  ],
+  "calls": [
+    {
+      "case": "preflight",
+      "phase": "preflight",
+      "service": "sts",
+      "operation": "GetCallerIdentity",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "cloudformation_stack",
+      "phase": "precondition",
+      "service": "cloudformation",
+      "operation": "DescribeStacks",
+      "http": 400,
+      "code": "ValidationError",
+      "result": "api_error"
+    },
+    {
+      "case": "cloudformation_stack",
+      "phase": "precondition",
+      "service": "sqs",
+      "operation": "GetQueueUrl",
+      "http": 400,
+      "code": "AWS.SimpleQueueService.NonExistentQueue",
+      "result": "api_error"
+    },
+    {
+      "case": "cloudformation_stack",
+      "phase": "precondition",
+      "service": "sns",
+      "operation": "GetTopicAttributes",
+      "http": 404,
+      "code": "NotFound",
+      "result": "api_error"
+    },
+    {
+      "case": "cloudformation_stack",
+      "phase": "positive",
+      "service": "cloudformation",
+      "operation": "ValidateTemplate",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "cloudformation_stack",
+      "phase": "positive",
+      "service": "cloudformation",
+      "operation": "CreateStack",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "cloudformation_stack",
+      "phase": "positive",
+      "service": "cloudformation",
+      "operation": "DescribeStacks",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "cloudformation_stack",
+      "phase": "positive",
+      "service": "cloudformation",
+      "operation": "DescribeStacks",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "cloudformation_stack",
+      "phase": "positive",
+      "service": "cloudformation",
+      "operation": "DescribeStacks",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "cloudformation_stack",
+      "phase": "positive",
+      "service": "cloudformation",
+      "operation": "DescribeStackResources",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "cloudformation_stack",
+      "phase": "positive",
+      "service": "sqs",
+      "operation": "GetQueueUrl",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "cloudformation_stack",
+      "phase": "positive",
+      "service": "sqs",
+      "operation": "GetQueueAttributes",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "cloudformation_stack",
+      "phase": "positive",
+      "service": "sqs",
+      "operation": "GetQueueAttributes",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "cloudformation_stack",
+      "phase": "positive",
+      "service": "sns",
+      "operation": "GetTopicAttributes",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "cloudformation_stack",
+      "phase": "positive",
+      "service": "sqs",
+      "operation": "SendMessage",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "cloudformation_stack",
+      "phase": "positive",
+      "service": "sqs",
+      "operation": "ReceiveMessage",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "cloudformation_stack",
+      "phase": "positive",
+      "service": "sqs",
+      "operation": "DeleteMessage",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "cloudformation_stack",
+      "phase": "positive",
+      "service": "cloudformation",
+      "operation": "UpdateStack",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "cloudformation_stack",
+      "phase": "positive",
+      "service": "cloudformation",
+      "operation": "DescribeStacks",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "cloudformation_stack",
+      "phase": "positive",
+      "service": "cloudformation",
+      "operation": "DescribeStacks",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "cloudformation_stack",
+      "phase": "positive",
+      "service": "cloudformation",
+      "operation": "DescribeStacks",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "cloudformation_stack",
+      "phase": "positive",
+      "service": "sqs",
+      "operation": "GetQueueAttributes",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "cloudformation_stack",
+      "phase": "negative",
+      "service": "cloudformation",
+      "operation": "ValidateTemplate",
+      "http": 400,
+      "code": "ValidationError",
+      "result": "api_error"
+    },
+    {
+      "case": "cloudformation_stack",
+      "phase": "cleanup",
+      "service": "cloudformation",
+      "operation": "DeleteStack",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "cloudformation_stack",
+      "phase": "cleanup",
+      "service": "cloudformation",
+      "operation": "DescribeStacks",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "cloudformation_stack",
+      "phase": "cleanup",
+      "service": "cloudformation",
+      "operation": "DescribeStacks",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "cloudformation_stack",
+      "phase": "cleanup",
+      "service": "cloudformation",
+      "operation": "DescribeStacks",
+      "http": 400,
+      "code": "ValidationError",
+      "result": "api_error"
+    },
+    {
+      "case": "cloudformation_stack",
+      "phase": "cleanup",
+      "service": "cloudformation",
+      "operation": "DescribeStacks",
+      "http": 400,
+      "code": "ValidationError",
+      "result": "api_error"
+    },
+    {
+      "case": "cloudformation_stack",
+      "phase": "cleanup",
+      "service": "sns",
+      "operation": "GetTopicAttributes",
+      "http": 404,
+      "code": "NotFound",
+      "result": "api_error"
+    },
+    {
+      "case": "cloudformation_stack",
+      "phase": "cleanup",
+      "service": "sqs",
+      "operation": "GetQueueUrl",
+      "http": 400,
+      "code": "AWS.SimpleQueueService.NonExistentQueue",
+      "result": "api_error"
+    }
+  ],
+  "parity": "unmeasured",
+  "workloadSha256": "8dd760486668930f1bc859b3fcd8953355a32213aea030c0c1e4b6713df9a1eb",
+  "host": {
+    "build": [
+      "Version: 1.0.322",
+      "Release date: 2026.11.10",
+      "Commit: 7753983c6e495ec3612695b1336bf4936fc7b7fd"
+    ],
+    "binarySha256": "d22feccbf8fe522ea9c90ce4cb4e4c197f8dcfdd1c3e83e0420a9fd2e5dd7462",
+    "caFileSha256": "7f2a33364e036b73d84c64d398c35165e14a58420256272829f9c31d4e58fc2b",
+    "telemetryFlag": "off",
+    "listenerPid": 6
+  },
+  "isolation": {
+    "network": "loopback-only Linux network namespace",
+    "process": "disposable PID namespace",
+    "filesystem": "not sandboxed",
+    "details": {
+      "interfaces": [
+        "lo"
+      ],
+      "mainRoutes": [],
+      "netNamespace": "net:[4026532295]",
+      "pidNamespace": "pid:[4026532294]",
+      "innerPid": 1
+    }
+  },
+  "requestedCase": "cloudformation_stack",
+  "account": "000000000000",
+  "result": "pass",
+  "teardown": {
+    "ownedEmulatorExited": true,
+    "exitCode": 0,
+    "namespaceExitExpected": true,
+    "sameSessionCleanupRequiredForPass": true
+  },
+  "finished": "2026-12-08T10:27:02.037890+00:00"
+}

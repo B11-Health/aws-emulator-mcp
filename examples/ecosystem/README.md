@@ -18,6 +18,9 @@ python scripts/ecosystem_registry.py workloads
 python scripts/ecosystem_registry.py catalog
 ```
 
+The original v1 archive recorded the following historical counts.
+The v2 registry additionally loads the separate [infrastructure lab](../infrastructure-lab/README.md): 80 distinct recorded operations, 77 successful response pairs, 12 scoped scenarios, 54 assertions, and 20 named-resource absence checks. The original archive remains unchanged.
+
 The frozen inventory enumerates 456 SDK identifiers and 20,786 operations
 from Botocore 1.44.20. Evidence is from native emulator 1.0.322 only. The
 registry recognizes 54 distinct service/operation pairs with recorded call
@@ -47,7 +50,7 @@ with an absolute path to this source checkout in the client configuration:
 }
 ```
 
-The companion exposes exactly five tools:
+The companion (v0.2.0) exposes exactly five tools:
 `ecosystem_summary`, `ecosystem_discover`, `ecosystem_service`,
 `ecosystem_operation`, and `ecosystem_workloads`. Discovery has an explicit
 offset and a maximum page of 100 results. The existing MCP dispatcher is reused
@@ -106,7 +109,7 @@ observed input-subset limitation, not a proven deviation from live AWS.
 
 | Domain | Next evidence gate |
 |---|---|
-| Serverless | Lambda handler invocation and API Gateway integration, output/negative controls |
+| Serverless | Lambda-to-API-Gateway integration and deployed-stage routing; direct Lambda invocation and MOCK tests now recorded separately |
 | Containers | ECR/ECS resource lifecycle; distinguish registration from task execution |
 | Relational | RDS metadata and an actual SQL transaction if local data plane exists |
 | Security | Scoped KMS and IAM semantics, synthetic secrets only |

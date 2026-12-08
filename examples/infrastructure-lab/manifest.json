@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "parentCommit": "29826cf9c8b17041068d4ef02b8898c845dbbb4c",
+  "helperBaseCommit": "bfc850dba1d014c6d36225b394ce124b43fa3fc5",
+  "emulatorVersion": "Version: 1.0.322",
+  "sdkVersion": "1.44.20",
+  "files": {
+    "evidence/ecosys-3beffe658fe748e7a1bdc88c.json": "330696e4d5be7cd424dbcb0593730ac338bc609c9426f34ab58f89e631b0f7c9",
+    "evidence/ecosys-d24bff1647b3419e9462db28.json": "4ded1d7cfda59baaeedfd17db6d68f0d07f1b576a5526ccb128f49932de16521",
+    "evidence/ecosys-d98d148498244d3c83acdb57.json": "70bd5ec09a31bf2d6367eb133ea8cf7ca896873220a923fdc095d67c3732c587",
+    "isolated_lab.py": "8dd760486668930f1bc859b3fcd8953355a32213aea030c0c1e4b6713df9a1eb",
+    "quote_handler.py": "1c770cf57cfd45e810fec637b51fde56e0c8473c144e60679d0c515ab1d9a05a"
+  }
+}

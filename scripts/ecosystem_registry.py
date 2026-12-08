@@ -10,6 +10,7 @@ import re
 import sys
 
 import verify_app_evidence as safe
+import infrastructure_registry as infra
 
 ROOT=Path(__file__).resolve().parents[1]/"examples/ecosystem"
 MANIFEST_SHA256="e04d0d6c7e04d06104b34adfe37971ac51f6803fdaa9f9b3a79ccc23166d9013"
@@ -37,6 +38,11 @@ CATEGORIES={
     "containers":"ecr ecr-public",
 }
 DOMAIN={s:k for k,v in CATEGORIES.items() for s in v.split()}
+
+
+# Reviewed frozen trace digests; not an automatic ingestion policy.
+TRACE_DIGESTS={'astra/evidence/ecosys-30c83ba1805542b4a41c6d4f.json': '8353ae5f3294229d99abc1c87a3696ac4186bdca3c136743103c73ba1c0d6094', 'astra/evidence/ecosys-4416ea1de50c49c5886168bb.json': '720547d3e445a59224bb9b2e4d3cf71922a16ca31fbf0ff81e8a02b1d11b3647', 'astra/evidence/ecosys-7916693c16fd4ca490acf209.json': '4badee650c304dfbd71966e27abb7bdf1312a6ad622cfef73c1dc97f4ab38263', 'astra/evidence/ecosys-a9db38c23c5046cb9ba9a2f3.json': 'f12952b96827cf21cf6e4832495a84a9568cefdf3dc6059ea567072313680457', 'astra/evidence/ecosys-f60d8eceb8e34aed9aabd879.json': '654282f3397fbfb92900c1906ab1d54abf8951ec928107a30d4efa4bb3128f9f', 'routing/evidence/ecosys-6393b52ad7f047b58676ea83.json': '9b2cea4306331fe1338db39b6ecece1df3953978c3d9a65161538e6eff31d750', 'routing/evidence/ecosys-af540767db794d73a38a1558.json': '6b84a514b2a71c14d414a6fe9e907483da0ea11a46150c6db8af2d96f9b700a8', 'routing/evidence/ecosys-e6738120c0864af68d1c2dab.json': 'e90a09bebc0d13d372b41c728080c47f0f747bc51cbf590b80b16f0ee9940ebc', 'routing/evidence/ecosys-f3840a170a7f40ed8e82ce49.json': 'a6607289a47f1cba3d5518ff614f6e61382025bb17a7696cadbc63c5bfd018d5'}
+NATIVE_PROBES={('ssm', 'DescribeParameters'), ('rds', 'DescribeDBInstances'), ('bedrock', 'ListFoundationModels'), ('dynamodb', 'ListTables'), ('ec2', 'DescribeVpcs'), ('sqs', 'ListQueues'), ('cloudformation', 'ListStacks'), ('ecr', 'DescribeRepositories'), ('secretsmanager', 'ListSecrets'), ('s3', 'ListBuckets'), ('lambda', 'ListFunctions'), ('stepfunctions', 'ListStateMachines'), ('logs', 'DescribeLogGroups'), ('sts', 'GetCallerIdentity'), ('apigateway', 'GetRestApis'), ('iam', 'ListRoles'), ('sns', 'ListTopics'), ('ecs', 'ListClusters'), ('events', 'ListEventBuses'), ('kms', 'ListKeys')}
 
 class RegistryError(ValueError):
     pass
@@ -120,7 +126,7 @@ def verified_workloads(docs,files):
     require(len(sub)==1,"subscription identity mismatch")
     # Corroborating read-only observer binds both original report hashes.
     observer=docs[OBSERVER];require(observer["result"]=="pass","cleanup observer did not pass")
-    require(len(observer["observations"])==2,"observer coverage mismatch")
+    require(len(observer["observations"])==2 and {x["run"] for x in observer["observations"]}=={"ecosys-f60d8eceb8e34aed9aabd879","ecosys-a9db38c23c5046cb9ba9a2f3"},"observer coverage mismatch")
     for o in observer["observations"]:
         path="astra/evidence/"+o["run"]+".json"
         require(path in files and o["reportSha256"]==sha(files[path]),"observer report hash mismatch")
@@ -158,7 +164,7 @@ def verified_workloads(docs,files):
     require(len(native["cases"])==4 and {x["case"] for x in native["cases"]}==set(expected),"native case set mismatch")
     for c in native["cases"]:
         service,keys,tier=expected[c["case"]]
-        require(c["service"]==service and c["status"]=="PASS" and c["cleanup"]=="verified_absent","native case failed")
+        require(c["service"]==service and c["status"]=="PASS" and c["cleanup"]=="verified_absent" and set(c) <= {"case","service","resourceName","checks","cleanup","status","note"},"native case failed")
         require(set(c["checks"])==keys and all(x is True for x in c["checks"].values()),"native check set mismatch")
         rows.append(dict(id=c["case"],services=[service],tier=tier,assertions=len(keys),cleanupChecks=1,report=STATEFUL,evidenceKind="recorded_boolean_checks",limits=c.get("note","Synthetic lifecycle; no raw per-operation call trace.")))
     return rows
@@ -172,12 +178,13 @@ def build(root=ROOT):
         require(service in services and op in services[service]["operations"],"unmodeled observed operation: "+service+"."+op)
         require(status in ("responded","api_error","unsupported","client_or_transport_failure"),"unknown call status")
         if status=="responded":
-            require(type(http) is int and 200<=http<300,"invalid successful HTTP observation")
+            require(type(http) is int and 200<=http<300 and code is None,"invalid successful HTTP observation")
         elif status in ("api_error","unsupported"):
             require(type(http) is int and 400<=http<600 and isinstance(code,str) and bool(code),"invalid error observation")
         observations[(service,op)].append(dict(report=report,phase=phase,status=status,httpStatus=http,errorCode=code))
     for name,doc in sorted(docs.items()):
         if name.startswith(("astra/","routing/")):
+            require(name in TRACE_DIGESTS and sha(json.dumps(doc["calls"],sort_keys=True,separators=(",",":")).encode())==TRACE_DIGESTS[name],"frozen trace mismatch: "+name)
             histories.append(dict(report=name,run=doc["run"],status=doc["result"],cases=[dict(id=c["id"],status=c["behavior"]) for c in doc["cases"]]))
             # The inline URL diagnostic lacks an independently preserved diagnostic
             # script. Keep its report visible, but do not promote its calls.
@@ -188,14 +195,23 @@ def build(root=ROOT):
                 record(call["service"],call["operation"],call["result"],call.get("http"),name,call["phase"],call.get("code"))
     native=docs[NATIVE]
     require(native["modeledServiceCount"]==len(services) and set(native["modeledServiceIds"])==set(services),"native SDK inventory mismatch")
-    require(len(native["results"])==native["totalProbes"]==20,"native probe count mismatch")
+    require(len(native["results"])==native["totalProbes"]==20 and {(x["service"],x["operation"]) for x in native["results"]}==NATIVE_PROBES,"native probe count or identity mismatch")
     require(native["successfulProbes"]==sum(x["status"]=="responded" for x in native["results"]),"native success count mismatch")
     for row in native["results"]:
         status={"not_implemented":"unsupported","error":"client_or_transport_failure"}.get(row["status"],row["status"])
         record(row["service"],row["operation"],status,row.get("httpStatus"),NATIVE,"read_only",row.get("errorCode"))
     pattern=docs[PATTERN]
     require(pattern["result"]=="review" and len(pattern["samples"])==8,"timestamp diagnostic missing")
-    require(sum(x.get("result") is x["expected"] for x in pattern["samples"])==4 and sum(x.get("code")=="ValidationException" for x in pattern["samples"])==4,"timestamp observations changed")
+    stamps=("2026-12-08T09:00:00.123456+00:00","2026-12-08T09:00:00.123456Z","2026-12-08T09:00:00Z","2026-12-08T09:00:00+00:00")
+    required={(stamp,decision) for stamp in stamps for decision in ("approved","draft")}
+    require({(x["time"],x["decision"]) for x in pattern["samples"]}==required,"timestamp input matrix changed")
+    for x in pattern["samples"]:
+        expect=x["decision"]=="approved"
+        require(x["expected"] is expect,"timestamp decision mismatch")
+        if x["time"].endswith("Z"):
+            require(x.get("result") is expect and "code" not in x,"timestamp observations changed")
+        else:
+            require(x.get("code")=="ValidationException" and "Invalid time" in x.get("reason","") and "result" not in x,"timestamp observations changed")
     cleanup=docs["routing/evidence/ecosys-f3840a170a7f40ed8e82ce49.json"]
     blocked="routing/evidence/"+cleanup["originalRun"]+".json"
     require(cleanup["result"]=="pass" and cleanup["absence"]=="verified" and cleanup["originalReportSha256"]==sha(files[blocked]),"blocked routing cleanup not corroborated")
@@ -203,6 +219,12 @@ def build(root=ROOT):
                  detail="Four UTC Z inputs matched expected decisions; four equivalent +00:00 inputs returned ValidationException. AWS parity not tested."),
              dict(service="sqs",operation="CreateQueue",status="client_assumption_corrected",report=blocked,
                   detail="Queue URL can be AWS-shaped; actual SDK HTTPS destination remained pinned to local emulator. Original queue cleanup subsequently verified.")]
+    more,reports=infra.load(root.parent/"infrastructure-lab",files["astra/tools/native_contracts.py"])
+    workloads.extend(more)
+    for ref,doc in reports:
+        histories.append(dict(report=ref,run=doc["run"],status=doc["result"],cases=[dict(id=c["id"],status=c["behavior"]) for c in doc["cases"]]))
+        for call in doc["calls"]:
+            record(call["service"],call["operation"],call["result"],call.get("http"),ref,call["phase"],call.get("code"))
     return dict(services=services,observations=observations,workloads=workloads,history=histories,caveats=caveats)
 
 def operation(reg,service,op):
@@ -234,7 +256,7 @@ def summary(reg):
     total=sum(len(s["operations"]) for s in reg["services"].values())
     keys=reg["observations"]
     responded={key for key,rows in keys.items() if any(r["status"]=="responded" for r in rows)}
-    return dict(schemaVersion=1,emulatorVersion=VERSION,sdkVersion=SDK,modeledServices=len(reg["services"]),
+    return dict(schemaVersion=2,snapshotManifests={"ecosystem":MANIFEST_SHA256,"infrastructure":infra.MANIFEST_SHA256},emulatorVersion=VERSION,sdkVersion=SDK,modeledServices=len(reg["services"]),
         modeledOperations=total,operationsWithRecordedCalls=len(keys),operationsWithResponse=len(responded),
         servicesWithResponse=len({s for s,_ in responded}),unprobedOperations=total-len(keys),
         recordedWorkloads=len(reg["workloads"]),workloadsByTier=dict(Counter(x["tier"] for x in reg["workloads"])),

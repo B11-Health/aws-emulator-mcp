@@ -1,0 +1,234 @@
+{
+  "schemaVersion": "1.0.0",
+  "run": "ecosys-d24bff1647b3419e9462db28",
+  "baseCommit": "bfc850dba1d014c6d36225b394ce124b43fa3fc5",
+  "started": "2026-12-08T10:27:09.959561+00:00",
+  "origin": "https://127.0.0.1:9297",
+  "region": "us-east-1",
+  "sdk": "1.44.20",
+  "sourceSha256": "4fa7a6004ed72c7b5027b094530d0dc4445faf048ee41e57065901d43f7fd934",
+  "probes": [],
+  "cases": [
+    {
+      "id": "gateway_mock",
+      "checks": [
+        {
+          "name": "api initially absent",
+          "observed": [],
+          "expected": []
+        },
+        {
+          "name": "api stored",
+          "observed": "ecosys-d24bff1647b3419e9462db28",
+          "expected": "ecosys-d24bff1647b3419e9462db28"
+        },
+        {
+          "name": "root count",
+          "observed": 1,
+          "expected": 1
+        },
+        {
+          "name": "resource path",
+          "observed": "/quote",
+          "expected": "/quote"
+        },
+        {
+          "name": "stored mock integration",
+          "observed": "MOCK",
+          "expected": "MOCK"
+        },
+        {
+          "name": "mock invocation status",
+          "observed": 200,
+          "expected": 200
+        },
+        {
+          "name": "mock invocation body",
+          "observed": {
+            "status": "ready",
+            "marker": "ecosys-d24bff1647b3419e9462db28"
+          },
+          "expected": {
+            "status": "ready",
+            "marker": "ecosys-d24bff1647b3419e9462db28"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "resource": "ecosys-d24bff1647b3419e9462db28 api",
+          "absence": "verified"
+        }
+      ],
+      "behavior": "pass"
+    }
+  ],
+  "calls": [
+    {
+      "case": "preflight",
+      "phase": "preflight",
+      "service": "sts",
+      "operation": "GetCallerIdentity",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_mock",
+      "phase": "precondition",
+      "service": "apigateway",
+      "operation": "GetRestApis",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_mock",
+      "phase": "positive",
+      "service": "apigateway",
+      "operation": "CreateRestApi",
+      "http": 201,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_mock",
+      "phase": "positive",
+      "service": "apigateway",
+      "operation": "GetRestApi",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_mock",
+      "phase": "positive",
+      "service": "apigateway",
+      "operation": "GetResources",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_mock",
+      "phase": "positive",
+      "service": "apigateway",
+      "operation": "CreateResource",
+      "http": 201,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_mock",
+      "phase": "positive",
+      "service": "apigateway",
+      "operation": "PutMethod",
+      "http": 201,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_mock",
+      "phase": "positive",
+      "service": "apigateway",
+      "operation": "PutIntegration",
+      "http": 201,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_mock",
+      "phase": "positive",
+      "service": "apigateway",
+      "operation": "PutMethodResponse",
+      "http": 201,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_mock",
+      "phase": "positive",
+      "service": "apigateway",
+      "operation": "PutIntegrationResponse",
+      "http": 201,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_mock",
+      "phase": "positive",
+      "service": "apigateway",
+      "operation": "GetMethod",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_mock",
+      "phase": "positive",
+      "service": "apigateway",
+      "operation": "TestInvokeMethod",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_mock",
+      "phase": "negative",
+      "service": "apigateway",
+      "operation": "GetResource",
+      "http": 404,
+      "code": "NotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "gateway_mock",
+      "phase": "cleanup",
+      "service": "apigateway",
+      "operation": "GetRestApis",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_mock",
+      "phase": "cleanup",
+      "service": "apigateway",
+      "operation": "DeleteRestApi",
+      "http": 202,
+      "result": "responded"
+    },
+    {
+      "case": "gateway_mock",
+      "phase": "cleanup",
+      "service": "apigateway",
+      "operation": "GetRestApis",
+      "http": 200,
+      "result": "responded"
+    }
+  ],
+  "parity": "unmeasured",
+  "workloadSha256": "8dd760486668930f1bc859b3fcd8953355a32213aea030c0c1e4b6713df9a1eb",
+  "host": {
+    "build": [
+      "Version: 1.0.322",
+      "Release date: 2026.11.10",
+      "Commit: 7753983c6e495ec3612695b1336bf4936fc7b7fd"
+    ],
+    "binarySha256": "d22feccbf8fe522ea9c90ce4cb4e4c197f8dcfdd1c3e83e0420a9fd2e5dd7462",
+    "caFileSha256": "bba4ce5aff7efa59737c2323ced9207f09d1484741b8a300361ad14e69d7b058",
+    "telemetryFlag": "off",
+    "listenerPid": 6
+  },
+  "isolation": {
+    "network": "loopback-only Linux network namespace",
+    "process": "disposable PID namespace",
+    "filesystem": "not sandboxed",
+    "details": {
+      "interfaces": [
+        "lo"
+      ],
+      "mainRoutes": [],
+      "netNamespace": "net:[4026532295]",
+      "pidNamespace": "pid:[4026532294]",
+      "innerPid": 1
+    }
+  },
+  "requestedCase": "gateway_mock",
+  "account": "000000000000",
+  "result": "pass",
+  "teardown": {
+    "ownedEmulatorExited": true,
+    "exitCode": 0,
+    "namespaceExitExpected": true,
+    "sameSessionCleanupRequiredForPass": true
+  },
+  "finished": "2026-12-08T10:27:11.315881+00:00"
+}
