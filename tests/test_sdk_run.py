@@ -20,8 +20,10 @@ class SdkRunTests(unittest.TestCase):
         with patch.dict(os.environ, original, clear=True), \
                 patch.object(server, "identity", return_value={"Account": "000000000000"}), \
                 patch.object(server, "emulator_keys", return_value=("EMULATORtest", "sample", "")):
+            # Windows normalizes environment variable names on insertion.
+            parent_before = dict(os.environ)
             env = sdk_run.child_environment()
-            self.assertEqual(dict(os.environ), original)
+            self.assertEqual(dict(os.environ), parent_before)
         self.assertTrue(set(original).difference({"no_proxy", "TABLE_NAME", "AWS_SHARED_CREDENTIALS_FILE"}).isdisjoint(env))
         self.assertEqual(env["AWS_ENDPOINT_URL"], server.ENDPOINT)
         self.assertEqual(env["AWS_ACCESS_KEY_ID"], "EMULATORtest")
