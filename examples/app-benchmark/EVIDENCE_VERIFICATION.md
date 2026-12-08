@@ -27,3 +27,10 @@ prove that cleanup happened, prove isolation, verify AWS production parity,
 or validate arbitrary application schemas. Source bytes must match the
 recorded evidence; if the workload changes, rerun the relevant benchmark
 rather than rewriting the report to match the new source.
+
+## Portable source identity
+
+The source allowlist and evidence JSON files use explicit LF checkout rules in
+`.gitattributes`. The verifier hashes exact file bytes, not normalized text.
+The three reports were rerun against those exact LF source files; the previous
+Windows checkout reports remain available in commit `fd12eb4`.

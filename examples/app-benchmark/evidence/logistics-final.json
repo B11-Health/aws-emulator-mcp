@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
-  "runId": "85e210b160234940a9aa4053cd57939a",
-  "startedUnix": 1796692429,
+  "runId": "518434bd547a4358bcc075aa488b4dec",
+  "startedUnix": 1796695520,
   "mode": "trusted-native-sdk",
   "productionParity": "UNVERIFIED",
   "isolation": "local endpoint; not OS-enforced",
   "source": {
     "files": {
-      "scripts/app_benchmark.py": "1789b09fc027f4937f69aa0c2a579b8d3da30302566a7f95bbc0e1b07b8617b7",
-      "examples/app-benchmark/workloads.py": "defdef9618993119e77c5e0f00be57e7757a9c7f7e0ae44e966b4ab72b2f7228",
-      "src/aws_emulator_mcp/server.py": "fcd1e4abb23fdc7b7afbcc41805cd9d6dea228c183b49db37839ad26f8abff3d",
-      "src/aws_emulator_mcp/sdk_run.py": "009e2ea5c54c9aa3dceeab1eeb2189fcbc6784f180803fa17d299cf3ece3bbb7",
-      "src/aws_emulator_mcp/aws_sdk.py": "4a4d166199a0e69f9b8e762a7d020e0a553376c42ff7ef47bf543782ee859cbe"
+      "scripts/app_benchmark.py": "27c67ee25ed115b575b5f834138ad346c0ca0f16c6acece0f79fa0cf511df9b3",
+      "examples/app-benchmark/workloads.py": "6e32b99709fe4d7e729f23cd65bb2352858d7bd98f3b14329a5439cc33176624",
+      "src/aws_emulator_mcp/server.py": "8cd78ecf5f08f0a276f51f247a683d2577c2214d45b17913adb5667adc068249",
+      "src/aws_emulator_mcp/sdk_run.py": "f152622266098d46a545e7836012b1653827978642c99318083148da17b79d33",
+      "src/aws_emulator_mcp/aws_sdk.py": "97fedd127b95d15e5c32fb98dc63715c8f280a292c356e0e9c822b2b0039ae46"
     },
-    "sha256": "85dc707007899d2269d7ccdbdc8341442221297dd9229172457616244d0c216d"
+    "sha256": "615835ef9efb57a8c500e7b5383c70a5b24409824590aa6e099eadd344adf4e1"
   },
   "cases": [
     {
@@ -25,7 +25,7 @@
       ],
       "status": "PASS",
       "positive": {
-        "resourcePrefix": "mcp-bench-3e24711442634e7e9daa-good",
+        "resourcePrefix": "mcp-bench-f88e04d5a8d746bea3a9-good",
         "mutation": false,
         "assertions": [
           {
@@ -68,7 +68,7 @@
         }
       },
       "negative": {
-        "resourcePrefix": "mcp-bench-3e24711442634e7e9daa-bad",
+        "resourcePrefix": "mcp-bench-f88e04d5a8d746bea3a9-bad",
         "mutation": true,
         "assertions": [
           {
@@ -129,5 +129,5 @@
     "botocore": "1.44.20"
   },
   "emulatorVersion": "Version: 1.0.322",
-  "finishedUnix": 1796692444
+  "finishedUnix": 1796695534
 }
