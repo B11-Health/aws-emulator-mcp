@@ -61,6 +61,7 @@ Commands:
                    recover-before-send, recover-lost-ack, partial-compare
                    (before/after a synthetic S3 receipt-upload failure)
   app-case-inspect APP.py [CASE.json] [--entrypoint NAME] [--json]  Read-only onboarding
+  app-replay CASE.json  Run your trusted local worker twice concurrently, then retry and verify state
   app-case <app.py> <case.json>  Verify YOUR trusted Python function with independent SDK assertions
   app-case-compare <before.py> <after.py> <case.json>  Verify an app regression and its fix
                    Explicit local-only code execution; never callable through MCP/PR Actions
@@ -558,6 +559,14 @@ function runPythonReadOnly(scriptName, args) {
 async function main() {
   const [command = 'help', ...args] = process.argv.slice(2);
   if (['help', '--help', '-h'].includes(command)) return help();
+  if (command === 'app-replay') {
+    if (process.platform !== 'linux') fail('Run app-replay on the native Linux or WSL emulator host.', 2);
+    if (args.length !== 1 || !args[0] || args[0].startsWith('-')) fail('Usage: aws-emulator-mcp app-replay CASE.json', 2);
+    const cli = path.join(ROOT, 'src', 'aws_emulator_mcp', 'cli.py');
+    const driver = path.join(ROOT, 'scripts', 'app_replay.py');
+    process.exitCode = await runForeground('python3', ['-I', '-B', cli, 'sdk-run', '--', 'python3', '-I', '-B', driver, args[0]]);
+    return;
+  }
   if (command === 'sdk-run') {
     if (process.platform !== 'linux') fail('Run sdk-run inside Linux or WSL with the native emulator.', 2);
     if (args[0] !== '--' || args.length < 2) fail('Usage: aws-emulator-mcp sdk-run -- PROGRAM [ARGS...]', 2);

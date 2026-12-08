@@ -25,6 +25,12 @@ test('sdk-run requires a program and keeps diagnostics off stdout', () => {
   assert.equal(result.stdout, '');
   assert.match(result.stderr, /sdk-run/);
 });
+test('app-replay requires a reviewed case before starting any worker', () => {
+  const result = cli('app-replay');
+  assert.equal(result.status, 2);
+  assert.equal(result.stdout, '');
+  assert.match(result.stderr, /app-replay/);
+});
 test('Copilot config is valid stdio for installed package', () => {
   const result = cli('config');
   assert.equal(result.status, 0);

@@ -219,6 +219,8 @@ See [AWS SDK endpoint settings and precedence](https://docs.aws.amazon.com/sdkre
 
 ## Find a test for an existing Python app
 
+For a worker in any language, the [application replay check](examples/app-replay/README.md) runs two concurrent attempts and a late retry against the same event ID. An independent command verifies the business effect after each round. The DynamoDB example includes a deliberately broken worker that double-credits the event.
+
 On the development branch, run `node bin/aws-emulator-mcp.mjs project-plan /path/to/app`
 from the MCP checkout. The command lists direct Boto3 calls with their source
 locations, matches them to local SDK tests, and flags calls and arguments that

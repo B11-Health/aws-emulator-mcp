@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "prepare": ["python3", "credits.py", "prepare"],
+  "worker": ["python3", "credits.py", "apply-without-deduplication"],
+  "verify": ["python3", "credits.py", "verify"],
+  "cleanup": ["python3", "credits.py", "cleanup"]
+}

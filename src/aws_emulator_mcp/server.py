@@ -184,7 +184,12 @@ def doctor():
                 "run_in":"trusted application directory on the native Linux or WSL emulator host",
                 "state":"shared with this native emulator"
             },
-            "checks":checks}
+            "checks":checks,
+            "app_replay":{"command":["aws-emulator-mcp","app-replay","CASE.json"],
+                          "runs_on":"native Linux or WSL emulator host with a reviewed local case",
+                          "case":{"version":1,"worker":["YOUR_WORKER"],"verify":["YOUR_VERIFIER"]},
+                          "event_id_env":"MCP_REPLAY_ID",
+                          "verifier_exit_codes":{"assertion_met":0,"assertion_unmet":3}}}
 
 def start():
     if health()["running"]: return {"action":"already_running",**status()}
