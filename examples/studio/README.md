@@ -2,7 +2,11 @@
 
 Studio is the local-first visual workspace for the agent-native cloud engineering project.
 
-## Launch
+## One-command quickstart
+
+Run `python -B scripts/studio_quickstart.py` from the source checkout to launch the persistent dashboard and four local review workers. Use `python -B scripts/studio_quickstart.py config` in another terminal for local MCP client definitions. See the [developer quickstart](../../docs/STUDIO_QUICKSTART.md). No live emulator is installed by this launcher.
+
+## Launch (dashboard only)
 
 From the repository root, run:
 

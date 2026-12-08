@@ -30,6 +30,16 @@
   <a href="SUPPORT.md">Get help</a>
 </p>
 
+## New: agent-native Studio (source preview)
+
+**Use your existing AI assistant to coordinate local engineering reviews, and watch the work in Studio.** This branch includes a one-command local workspace launcher and ready-to-copy MCP configuration.
+
+```sh
+python -B scripts/studio_quickstart.py
+```
+
+In another terminal, run `python -B scripts/studio_quickstart.py config` to get local MCP entries. [Start here: installation and AI-client connection](docs/STUDIO_QUICKSTART.md). This starts the offline review workspace, not the AWS emulator. Real emulator-backed tests require the separate setup below. ChatGPT web requires a supported private tunnel or authenticated remote MCP connection.
+
 ## See the proof in 90 seconds
 
 [![Narrated beta.15 overview](docs/assets/demos/proof-first-beta15-poster.jpg)](docs/assets/demos/proof-first-beta15.mp4)
