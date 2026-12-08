@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "runId": "85e210b160234940a9aa4053cd57939a",
+  "startedUnix": 1796692429,
+  "mode": "trusted-native-sdk",
+  "productionParity": "UNVERIFIED",
+  "isolation": "local endpoint; not OS-enforced",
+  "source": {
+    "files": {
+      "scripts/app_benchmark.py": "1789b09fc027f4937f69aa0c2a579b8d3da30302566a7f95bbc0e1b07b8617b7",
+      "examples/app-benchmark/workloads.py": "defdef9618993119e77c5e0f00be57e7757a9c7f7e0ae44e966b4ab72b2f7228",
+      "src/aws_emulator_mcp/server.py": "fcd1e4abb23fdc7b7afbcc41805cd9d6dea228c183b49db37839ad26f8abff3d",
+      "src/aws_emulator_mcp/sdk_run.py": "009e2ea5c54c9aa3dceeab1eeb2189fcbc6784f180803fa17d299cf3ece3bbb7",
+      "src/aws_emulator_mcp/aws_sdk.py": "4a4d166199a0e69f9b8e762a7d020e0a553376c42ff7ef47bf543782ee859cbe"
+    },
+    "sha256": "85dc707007899d2269d7ccdbdc8341442221297dd9229172457616244d0c216d"
+  },
+  "cases": [
+    {
+      "id": "logistics",
+      "requires": [
+        "SQS.SendMessage",
+        "SQS.ReceiveMessage",
+        "DynamoDB.UpdateItem"
+      ],
+      "status": "PASS",
+      "positive": {
+        "resourcePrefix": "mcp-bench-3e24711442634e7e9daa-good",
+        "mutation": false,
+        "assertions": [
+          {
+            "id": "state",
+            "expected": "DELIVERED",
+            "observed": "DELIVERED",
+            "passed": true
+          },
+          {
+            "id": "sequence",
+            "expected": 3,
+            "observed": 3,
+            "passed": true
+          },
+          {
+            "id": "transitions",
+            "expected": 3,
+            "observed": 3,
+            "passed": true
+          },
+          {
+            "id": "deliveries",
+            "expected": 1,
+            "observed": 1,
+            "passed": true
+          },
+          {
+            "id": "queue-empty",
+            "expected": 0,
+            "observed": 0,
+            "passed": true
+          }
+        ],
+        "status": "PASS",
+        "violations": [],
+        "expectedViolations": [],
+        "cleanup": {
+          "tableAbsent": true,
+          "queueAbsent": true
+        }
+      },
+      "negative": {
+        "resourcePrefix": "mcp-bench-3e24711442634e7e9daa-bad",
+        "mutation": true,
+        "assertions": [
+          {
+            "id": "state",
+            "expected": "DELIVERED",
+            "observed": "IN_TRANSIT",
+            "passed": false
+          },
+          {
+            "id": "sequence",
+            "expected": 3,
+            "observed": 2,
+            "passed": false
+          },
+          {
+            "id": "transitions",
+            "expected": 3,
+            "observed": 5,
+            "passed": false
+          },
+          {
+            "id": "deliveries",
+            "expected": 1,
+            "observed": 2,
+            "passed": false
+          },
+          {
+            "id": "queue-empty",
+            "expected": 0,
+            "observed": 0,
+            "passed": true
+          }
+        ],
+        "status": "PASS",
+        "violations": [
+          "deliveries",
+          "sequence",
+          "state",
+          "transitions"
+        ],
+        "expectedViolations": [
+          "deliveries",
+          "sequence",
+          "state",
+          "transitions"
+        ],
+        "cleanup": {
+          "tableAbsent": true,
+          "queueAbsent": true
+        }
+      }
+    }
+  ],
+  "status": "PASS",
+  "account": "000000000000",
+  "sdk": {
+    "boto3": "1.44.20",
+    "botocore": "1.44.20"
+  },
+  "emulatorVersion": "Version: 1.0.322",
+  "finishedUnix": 1796692444
+}

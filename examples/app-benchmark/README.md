@@ -28,3 +28,7 @@ The runner returns exit 0 for PASS, 1 for failed verification, 2 for setup/ident
 - SaaS verifies application-level tenant isolation, not AWS IAM or authentication policies.
 - Production parity remains UNVERIFIED. Reports are source-bound diagnostics, not signed release attestations.
 - Existing app-replay false-positive and descendant-process findings require separate remediation.
+
+## Recorded local evidence
+
+See [the benchmark reports](evidence/README.md) for reproducible synthetic results and their limitations.
