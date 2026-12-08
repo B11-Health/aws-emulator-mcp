@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "scope": "live local Studio browser and MCP; operator-imported native report",
+  "checks": [
+    "fresh native report in actual browser",
+    "exact assertions expandable",
+    "native lab fits 1440px",
+    "native lab fits 1024px",
+    "native lab fits 768px",
+    "native lab fits 390px",
+    "native lab fits 320px"
+  ],
+  "mcp": "PASS"
+}

@@ -8,10 +8,10 @@ const list=(items)=>{const n=E("ul");for(const item of items)n.append(E("li",ite
 const pretty=s=>String(s).replaceAll("_"," ").replaceAll("-"," ").toLowerCase().replace(/^./,x=>x.toUpperCase());
 const status=s=>pill(pretty(s),["RECORDED_LOCAL_FIT","PASS","HEALTHY","complete"].includes(s)?"good":s==="PARTIAL_MATCH"?"neutral":"hold");
 const token=document.querySelector('meta[name="studio-token"]').content;
-const names={overview:"Overview",command:"Command center",desk:"Agent desk",mission:"Mission control",plan:"Engineering desk",apps:"Applications",capabilities:"AWS capabilities",diagnostics:"Diagnostics",build:"Build candidate",activity:"Activity"};
+const names={overview:"Overview",command:"Command center",desk:"Agent desk",mission:"Mission control",plan:"Engineering desk",apps:"Applications",capabilities:"AWS capabilities",lab:"Native lab",diagnostics:"Diagnostics",build:"Build candidate",activity:"Activity"};
 let snapshot=null,selected=new Set(),history=[],busy=false,page="overview",serviceOffset=0,serviceQuery="",lastResult=null;
 function error(message){$("error").hidden=!message;$("error").textContent=message||""}
-function navigate(id){if(!names[id]||!snapshot)return;page=id;document.querySelectorAll(".page").forEach(n=>n.hidden=n.id!==id);document.querySelectorAll("[data-page]").forEach(n=>{if(n.dataset.page===id)n.setAttribute("aria-current","page");else n.removeAttribute("aria-current")});$("crumb").textContent=names[id];$("main").focus({preventScroll:true});window.scrollTo(0,0);if(id==="capabilities"&&!$("services").children.length)discover(0);if(id==="activity")renderHistory();if(id==="mission")renderMission();if(id==="command")refreshControl();if(id==="desk")refreshDesk()}
+function navigate(id){if(!names[id]||!snapshot)return;page=id;document.querySelectorAll(".page").forEach(n=>n.hidden=n.id!==id);document.querySelectorAll("[data-page]").forEach(n=>{if(n.dataset.page===id)n.setAttribute("aria-current","page");else n.removeAttribute("aria-current")});$("crumb").textContent=names[id];$("main").focus({preventScroll:true});window.scrollTo(0,0);if(id==="capabilities"&&!$("services").children.length)discover(0);if(id==="activity")renderHistory();if(id==="mission")renderMission();if(id==="command")refreshControl();if(id==="desk")refreshDesk();if(id==="lab")loadLab()}
 document.querySelectorAll("[data-page],[data-go]").forEach(n=>n.addEventListener("click",()=>navigate(n.dataset.page||n.dataset.go)));
 async function action(name,args,button,fromMission=false){
  if(missionRunning&&!fromMission){error("Pause the mission before running another action.");return null}
@@ -260,6 +260,29 @@ $("desk-clear-parent").addEventListener("click",clearDeskParent);
 $("desk-refresh").addEventListener("click",refreshDesk);
 $("desk-create").addEventListener("click",()=>deskAction("create",{project:$("desk-project").value,advisor:$("desk-advisor").value,question:$("desk-question").value,parent:deskParent},$("desk-create")));
 setInterval(()=>{if(page==="desk")refreshDesk()},3000);
+
+async function loadLab(){
+ const r=await action("lab_runs",{},$("lab-refresh"));if(!r)return;
+ const items=[];
+ for(const run of r.runs){
+  const n=E("article",null,"project-card"),head=E("div",null,"panel-head"),g=E("div",null,"grow");
+  g.append(E("h3","Kinesis stream readback"),E("small",run.finished+" · "+run.emulatorVersion));
+  head.append(g,pill("Consistency pass","good"));n.append(head);
+  const metrics=E("div",null,"metrics");
+  for(const [title,value] of [["Assertions",run.assertions.length],["Recorded calls",run.calls.length],["Cleanup checks",run.cleanup.length],["Duration",run.durationSeconds+"s"]]){
+   const m=E("div",null,"metric");m.append(E("span",title,"fine"),E("div",value,"value"));metrics.append(m)
+  }
+  n.append(metrics,E("div",run.run,"hash"),E("div","SHA-256 "+run.reportSha256,"hash"),E("p","Owned emulator exited · Sequential single-shard test · No production parity","note"));
+  for(const [label,data] of [["Exact assertions",run.assertions],["API call trace",run.calls],["Scoped cleanup",run.cleanup]]){
+   const d=E("details");d.append(E("summary",label),E("pre",JSON.stringify(data,null,2)));n.append(d)
+  }
+  items.push(n)
+ }
+ for(const bad of r.invalid)items.push(box(E("h3",bad.run),pill("HOLD · invalid report","hold")));
+ put($("lab-results"),...(items.length?items:[E("p","No imported native reports. Follow the Lab View documentation to run and import the fixed stream experiment.")]));
+ $("lab-results").className="result"
+}
+$("lab-refresh").addEventListener("click",loadLab);
 
 async function init(){try{const res=await fetch("/api/snapshot");if(!res.ok)throw Error("Evidence validation unavailable");snapshot=await res.json();$("loading").hidden=true;overview();const opt=(v,t)=>{const o=E("option",t);o.value=v;return o};put($("application"),opt("","Any reviewed application"),...snapshot.portfolio.applications.map(a=>opt(a.id,a.title)));$("application").value="order-intake";setMode();put($("mission-app"),...snapshot.portfolio.applications.map(a=>opt(a.id,a.title)));$("mission-app").value="order-intake";renderMission();put($("project-app"),...snapshot.portfolio.applications.map(a=>opt(a.id,a.title)));$("project-app").value="order-intake";if(!snapshot.commandCenterEnabled)$("control-banner").textContent="Persistent coordinator is not configured. Launch Studio with --state.";if(!snapshot.agentDeskEnabled)$("desk-banner").textContent="Advisory desk is not configured. Launch Studio with --state.";put($("diagnostic-run"),...snapshot.diagnostics.cases.map(x=>opt(x.run,x.evidenceKind+" · "+x.run.slice(-8))));$("loaded").textContent="Evidence loaded "+snapshot.loadedAt;navigate("overview")}catch(e){$("loading").hidden=true;error("Studio could not initialize: "+e.message)}}
 init();

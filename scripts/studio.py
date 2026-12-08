@@ -9,6 +9,7 @@ import diagnostic_registry as diagnostic
 import build_portable_order as blueprint
 from studio_control import Control,MAX_RESULT
 from studio_advice import Desk
+import studio_lab as lab
 
 ROOT=Path(__file__).resolve().parents[1]
 UI=ROOT/"examples/studio"
@@ -31,7 +32,7 @@ class Studio:
     def snapshot(self):
         s=registry.summary(self.reg)
         keys=("modeledServices","modeledOperations","operationsWithRecordedCalls","operationsWithResponse","servicesWithResponse","unprobedOperations","recordedWorkloads","assertions","cleanupChecks","emulatorVersion","sdkVersion")
-        return {"version":"0.4.0","commandCenterEnabled":self.control is not None,"agentDeskEnabled":self.desk is not None,"loadedAt":self.loaded,"summary":{k:s[k] for k in keys},
+        return {"version":"0.5.0","commandCenterEnabled":self.control is not None,"agentDeskEnabled":self.desk is not None,"loadedAt":self.loaded,"summary":{k:s[k] for k in keys},
             "portfolio":portfolio.catalog(self.apps),"architecture":planner.catalog(),
             "diagnostics":diagnostic.catalog(self.diag),"history":s["rawRunHistory"],"limits":dict(LIMITS)}
     def action(self,name,args):
@@ -59,6 +60,10 @@ class Studio:
         elif name=="candidate":
             exact(args,())
             result=stage("Build","Validate source package and template",lambda:json.loads(blueprint.candidate()["manifest.json"]))
+        elif name=="lab_runs":
+            exact(args,())
+            need(self.control is not None,"Lab inventory needs external Studio state")
+            result=stage("Evidence","Inspect imported native emulator run reports",lambda:lab.inventory(self.control.path.parent/"lab-runs"))
         else:raise ValueError("Unknown read-only action")
         events.append({"role":"Release gate","label":"Execution and deployment not authorized","durationMs":0,"at":stamp(),"status":"hold"})
         return {"action":name,"result":result,"activity":events,"limits":dict(LIMITS),"at":stamp()}

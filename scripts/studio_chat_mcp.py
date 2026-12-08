@@ -22,11 +22,13 @@ def serve(port,allow_queue=False):
         server.spec("application_catalog","List reviewed synthetic application profiles and limits; historical evidence only."),
         server.spec("application_evidence","Inspect one exact reviewed application ID, historical assertions and limitations.",{"application_id":string},("application_id",)),
         server.spec("application_assess","Assess mandatory comma-separated requirement IDs for a single recorded application. No deployment or execution authority.",{"requirements":string,"allow_host":{"type":"boolean"},"target":string,"application_id":string},("requirements",)),
+        server.spec("studio_lab_runs","Inspect locally imported native stream test reports, exact assertions and cleanup. Not live execution or current health."),
         server.spec("studio_status","Read private local Studio project and worker status. Not live AWS health."),
         server.spec("studio_task_output","Read one exact verified local task result. Recorded review only.",{"task_id":string},("task_id",))]
     functions={"application_catalog":lambda:portfolio.catalog(apps),
         "application_evidence":lambda application_id:portfolio.evidence(apps,application_id),
         "application_assess":lambda requirements,allow_host=False,target="local",application_id=None:portfolio.assess(apps,requirements,allow_host,target,application_id),
+        "studio_lab_runs":lambda:c.request("/api/action","lab_runs",{})["result"],
         "studio_status":c.status,"studio_task_output":c.output}
     if allow_queue:
         tools.append(server.spec("studio_queue_review","Only with explicit user consent, queue a fixed reviewed synthetic application. This creates a local project, not an AWS deployment.",{"title":string,"application_id":string,"allow_host":{"type":"boolean"}},("title","application_id")))
@@ -35,7 +37,7 @@ def serve(port,allow_queue=False):
         read=t["name"]!="studio_queue_review"
         t["annotations"]={"readOnlyHint":read,"destructiveHint":False,"idempotentHint":read,"openWorldHint":False}
     server.TOOLS=tools;server.FUNCTIONS=functions
-    server.SERVER_INFO={"name":"aws-studio-chat","version":"0.1.0"}
+    server.SERVER_INFO={"name":"aws-studio-chat","version":"0.2.0"}
     original=server._tool_arguments_ok
     def validate(name,args):
         if not isinstance(args,dict):return False

@@ -1,4 +1,4 @@
-# AWS Emulator Studio v0.4
+# AWS Emulator Studio v0.5
 
 Studio is the local-first visual workspace for the agent-native cloud engineering project.
 
@@ -74,3 +74,7 @@ See [Command Center v0.3](COMMAND_CENTER.md) for the optional persistent SQLite 
 ## Model-facing Agent Desk
 
 See [Agent Desk v0.4](AGENT_DESK.md) for the persistent advisory workflow and restricted stdio MCP adapter. On-demand model sessions can claim an assigned review and submit unverified text; autonomous execution and background model integration remain unimplemented.
+
+## Native emulator results
+
+[Native Lab View](NATIVE_LAB.md) displays separately imported native stream experiments. No dashboard execution or production authorization.
