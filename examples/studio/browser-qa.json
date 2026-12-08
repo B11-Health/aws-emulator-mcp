@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "scope": "local headless Chrome UI and real loopback API; no live agents or AWS",
+  "checks": [
+    "overview loaded",
+    "host permission hold",
+    "blocked steps skipped",
+    "single-step pauses",
+    "one step complete",
+    "order mission completes",
+    "deployment hold remains",
+    "production mission stops",
+    "analytics diagnosis mission completes",
+    "real diagnosis output",
+    "real activity recorded",
+    "eight pages fit 1440px",
+    "eight pages fit 1024px",
+    "eight pages fit 768px",
+    "eight pages fit 390px",
+    "eight pages fit 320px"
+  ],
+  "result": "PASS"
+}

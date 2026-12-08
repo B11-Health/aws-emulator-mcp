@@ -156,3 +156,8 @@ Version 0.7.0 exposed nine read-only tools, including diagnostic_catalog and dia
 ## Application portfolio (v0.8.0)
 
 The companion exposes twelve read-only tools, including application_catalog, application_evidence and application_assess. See [the business application portfolio](../app-benchmark/PORTFOLIO.md). No execution authority or production readiness is implied.
+
+
+## Visual workspace: Studio
+
+See [AWS Emulator Studio](../studio/README.md) for the local evidence-backed engineering workspace and Mission Control. Live autonomous agent connections and deployment remain unimplemented.

@@ -1,0 +1,64 @@
+# AWS Emulator Studio v0.2
+
+Studio is the local-first visual workspace for the agent-native cloud engineering project.
+
+## Launch
+
+From the repository root, run:
+
+```sh
+python -B scripts/studio.py --port 8788
+```
+
+Open http://127.0.0.1:8788 on the same machine. Python 3.10+; no frontend
+build, AWS account, live agent connection or additional package installation
+is needed for the evidence workspace.
+
+## Workspace
+
+- Overview: recorded capability, workload and business application counts.
+- Mission Control: select a reviewed application, configure the planning target
+  and explicit host preference, run individual steps or a complete review,
+  pause after a request, inspect actual step outputs and export a handoff.
+- Engineering Desk: mandatory business and technical requirement assessment.
+- Applications: exact historical assertion bindings and limitations.
+- AWS Capabilities: searchable paginated service catalog.
+- Diagnostics: pinned historical failure evidence and advisory recommendations.
+- Build Candidate: recompute the source package and template manifest.
+- Activity: actual local tool responses, durations and HOLD gates.
+
+Mission Control is a browser-session sequence of existing read-only tool
+actions, not a distributed task scheduler. A mission stops when the
+assessment does not return RECORDED_LOCAL_FIT. An order mission checks the
+source candidate; a sales analytics mission replays archived diagnosis.
+All missions retain deployment HOLD. Closing the tab stops further
+requests; pause is cooperative between steps, not cancellation of an
+in-flight request. Export the handoff before closing the session.
+
+The visible architecture, evidence, QA and build roles are local tools.
+External autonomous agents, live resource execution, production deployment,
+authentication for remote users, persisted multi-user projects and live
+cloud monitoring are not implemented. Modeled service inventory does not
+establish implementation or AWS compatibility.
+
+## Boundary and testing
+
+The HTTP server binds only to 127.0.0.1. A strict Host check and local
+Origin/session token protect the action endpoint from ordinary cross-origin
+requests. This is a trusted local-user development server, not a hardened
+internet service. Only allowlisted actions and static assets are served.
+No arbitrary command execution, file reads, cloud calls or repair actions
+are offered. Source checkout integrity is assumed. The backend does not
+persist activity; exports are local JSON snapshots, not signed attestations.
+
+```sh
+python -B -m unittest discover -s tests -p test_studio.py -v
+```
+
+The browser QA report records actual headless Chrome interactions against a
+real loopback server. Eight pages fit 320, 390, 768, 1024 and 1440 pixel
+viewports without document horizontal overflow. Browser preview images
+are screenshots, not generated mockups. This is not a comprehensive
+accessibility or security audit.
+
+![Mission Control](preview-mission.png)
