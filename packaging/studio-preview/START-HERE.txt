@@ -1,0 +1,24 @@
+AWS EMULATOR STUDIO - DEVELOPER PREVIEW
+
+1. Install Python 3.10+ (include python on PATH).
+2. Extract the entire ZIP to a normal local folder.
+3. Windows: double-click Start Studio.cmd.
+   macOS/Linux: run sh start-studio.sh from the extracted folder.
+4. Keep the terminal open. Studio opens http://127.0.0.1:8790.
+5. To connect a compatible local AI client, open a second terminal:
+   python -B scripts/studio_quickstart.py config
+   Merge the generated entries with your client config.
+
+The package also contains an unsigned, portable local MCP plugin
+manifest (plugin.json and mcp.json). Local plugin installation depends
+on client support. It is not approved or listed in the ChatGPT Plugin
+Directory. The included stdio adapter exposes read-only tools by default.
+
+For ChatGPT web, a private Secure MCP Tunnel is a separate setup.
+See docs/STUDIO_DISTRIBUTION.md for the exact adapter and connection steps.
+
+This is a local evidence review workspace. It does not install Docker,
+the AWS Emulator, a model, or a public server. No AWS credentials needed.
+Real emulator testing requires the full repository and separate setup.
+Review and trust the source before running. Ctrl+C stops the owned
+local workers and server; project state stays outside the package.

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "aws-emulator-studio",
+  "version": "0.1.0",
+  "description": "Review local cloud application evidence and inspect Studio projects from your AI assistant.",
+  "author": {
+    "name": "AWS Emulator MCP contributors"
+  },
+  "repository": "https://github.com/B11-Health/aws-emulator-mcp",
+  "license": "MIT",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "AWS Emulator Studio",
+        "shortDescription": "Local cloud engineering review",
+        "longDescription": "Inspect reviewed synthetic applications and persistent local Studio projects. Requires Python and the running local Studio workspace. No deployment or live AWS tools are exposed.",
+        "capabilities": [
+          "Read"
+        ],
+        "defaultPrompt": [
+          "Show the reviewed AWS application profiles and their limitations.",
+          "Inspect my local Studio projects and explain the release gate."
+        ]
+      }
+    }
+  }
+}
