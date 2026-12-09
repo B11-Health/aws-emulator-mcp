@@ -64,7 +64,7 @@ class CompanionTests(unittest.TestCase):
         self.assertEqual(self.rows[1]["result"]["serverInfo"]["name"],"aws-emulator-ecosystem-registry")
     def test_exact_read_only_allowlist(self):
         tools=self.rows[2]["result"]["tools"]
-        self.assertEqual({t["name"] for t in tools},{"ecosystem_summary","ecosystem_discover","ecosystem_service","ecosystem_operation","ecosystem_workloads","architecture_catalog","architecture_plan","diagnostic_catalog","diagnostic_review","application_catalog","application_evidence","application_assess"})
+        self.assertEqual({t["name"] for t in tools},{"development_guide","development_review","ecosystem_summary","ecosystem_discover","ecosystem_service","ecosystem_operation","ecosystem_workloads","architecture_catalog","architecture_plan","diagnostic_catalog","diagnostic_review","application_catalog","application_evidence","application_assess"})
         self.assertTrue(all(t["annotations"]["readOnlyHint"] and not t["annotations"]["destructiveHint"] for t in tools))
     def test_paged_discovery(self):
         self.assertTrue(any(x["operation"]=="Invoke" and x["status"]=="mixed_observations" for x in self.content(3)["results"]))

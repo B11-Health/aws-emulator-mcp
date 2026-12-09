@@ -1,0 +1,52 @@
+{
+  "application": "Ride dispatch",
+  "requirements": [
+    {
+      "id": "one_winner",
+      "invariant": "One ride has at most one accepted driver.",
+      "acceptanceTest": "Use two overlapping independent SDK clients; require one conditional success, one conflict, then read exact durable state."
+    },
+    {
+      "id": "lifecycle",
+      "invariant": "Only the assigned driver can advance the ride through valid state transitions.",
+      "acceptanceTest": "Read state after each transition; wrong driver, stale version and terminal actions must not mutate state."
+    },
+    {
+      "id": "replay",
+      "invariant": "Identical immediate replay has no extra effect.",
+      "acceptanceTest": "Replay create, accept and complete requests; compare durable version and state."
+    },
+    {
+      "id": "authorization",
+      "invariant": "Authenticated rider and driver identities must be enforced by the application entrypoint.",
+      "acceptanceTest": "Use distinct allowed and denied callers at the deployed HTTP route; observe no mutation on denial."
+    }
+  ],
+  "operations": [
+    {
+      "service": "dynamodb",
+      "operation": "PutItem",
+      "requirements": [
+        "replay"
+      ]
+    },
+    {
+      "service": "dynamodb",
+      "operation": "UpdateItem",
+      "requirements": [
+        "one_winner",
+        "lifecycle",
+        "replay"
+      ]
+    },
+    {
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "requirements": [
+        "one_winner",
+        "lifecycle",
+        "replay"
+      ]
+    }
+  ]
+}

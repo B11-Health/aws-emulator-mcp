@@ -44,3 +44,4 @@ examples/healing-lab/repair_policy.py -text
 examples/portable-order-blueprint/** -text
 packaging/studio-preview/*.cmd -text whitespace=cr-at-eol
 examples/studio/native-lab/*.json -text
+examples/ride-dispatch/** -text

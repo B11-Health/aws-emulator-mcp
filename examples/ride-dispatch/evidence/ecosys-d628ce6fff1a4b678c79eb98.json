@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "1.0.0",
+  "run": "ecosys-d628ce6fff1a4b678c79eb98",
+  "baseCommit": "bfc850dba1d014c6d36225b394ce124b43fa3fc5",
+  "started": "2026-12-09T11:02:28.202600+00:00",
+  "origin": "https://127.0.0.1:9297",
+  "region": "us-east-1",
+  "sdk": "1.44.20",
+  "sourceSha256": "4fa7a6004ed72c7b5027b094530d0dc4445faf048ee41e57065901d43f7fd934",
+  "probes": [],
+  "cases": [
+    {
+      "id": "ride_dispatch",
+      "checks": [],
+      "cleanup": [
+        {
+          "resource": "ecosys-d628ce6fff1a4b678c79eb98 table",
+          "deleteError": "ResourceInUseException",
+          "absence": "unverified",
+          "verifyError": "CheckFailure"
+        }
+      ],
+      "behavior": "failed",
+      "error": "ReadTimeoutError"
+    }
+  ],
+  "calls": [
+    {
+      "case": "preflight",
+      "phase": "preflight",
+      "service": "sts",
+      "operation": "GetCallerIdentity",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "ride_dispatch",
+      "phase": "precondition",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 400,
+      "code": "ResourceNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "ride_dispatch",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "CreateTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "ride_dispatch",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "result": "client_or_transport_failure",
+      "error": "ReadTimeoutError"
+    },
+    {
+      "case": "ride_dispatch",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DeleteTable",
+      "http": 400,
+      "code": "ResourceInUseException",
+      "result": "api_error"
+    },
+    {
+      "case": "ride_dispatch",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    }
+  ],
+  "parity": "unmeasured",
+  "workloadSha256": "7a60d197da3d93a4298a7c1964b72f831d311d17395c7345940e0a75579d6f9f",
+  "applicationSha256": "fe5760d6775a3a422a52a505d6d9547a29362e32af5258c452ff6cfac837f0be",
+  "host": {
+    "build": [
+      "Version: 1.0.322",
+      "Release date: 2026.11.10",
+      "Commit: 7753983c6e495ec3612695b1336bf4936fc7b7fd"
+    ],
+    "binarySha256": "d22feccbf8fe522ea9c90ce4cb4e4c197f8dcfdd1c3e83e0420a9fd2e5dd7462",
+    "caFileSha256": "b05d17fccdabeba210f7147ed7e48a8ea2d20d3dbebc5817427176f2d4376ebd",
+    "telemetryFlag": "off",
+    "listenerPid": 6
+  },
+  "isolation": {
+    "network": "loopback-only Linux network namespace",
+    "process": "disposable PID namespace",
+    "filesystem": "not sandboxed",
+    "details": {
+      "interfaces": [
+        "lo"
+      ],
+      "mainRoutes": [],
+      "netNamespace": "net:[4026532296]",
+      "pidNamespace": "pid:[4026532295]",
+      "innerPid": 1
+    }
+  },
+  "account": "000000000000",
+  "result": "review",
+  "teardown": {
+    "ownedEmulatorExited": true,
+    "exitCode": 0
+  },
+  "finished": "2026-12-09T11:02:36.478155+00:00"
+}

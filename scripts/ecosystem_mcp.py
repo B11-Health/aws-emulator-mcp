@@ -11,6 +11,7 @@ import ecosystem_registry as registry
 import architecture_planner as planner
 import diagnostic_registry as diagnostic
 import application_portfolio as portfolio
+import agent_development as development
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"src"))
@@ -40,8 +41,12 @@ def serve():
                 "executionAuthenticity":"UNVERIFIED","productionParity":"UNVERIFIED"}
     def plan(requirements,allow_host=False,target="local"):
         return planner.plan(reg,requirements,allow_host,target)
+    def review(plan_json):
+        return development.check_plan(reg,registry.safe.parse_json(plan_json.encode("utf-8")))
     string={"type":"string"}
     tools=[
+        server.spec("development_guide","Read the agent-native AWS engineering workflow, local tool map, evidence requirements and release boundary."),
+        server.spec("development_review","Review any proposed application plan as JSON with application, requirements and operations. Returns historical operation observations and NOT_RUN acceptance tests, not implementation approval.",{"plan_json":string},("plan_json",)),
         server.spec("ecosystem_summary","Summarize pinned historical AWS operation observations and workload checks; no live AWS calls."),
         server.spec("ecosystem_discover","Page through modeled SDK services or operations and their recorded status. Modeled is not implemented.",
                     {"service":string,"query":string,"offset":{"type":"integer","minimum":0,"maximum":30000},"limit":{"type":"integer","minimum":1,"maximum":100}}),
@@ -59,7 +64,7 @@ def serve():
     for tool in tools:
         tool["annotations"]={"readOnlyHint":True,"destructiveHint":False,"idempotentHint":True,"openWorldHint":False}
     server.TOOLS=tools
-    server.FUNCTIONS={"ecosystem_summary":lambda:registry.summary(reg),"ecosystem_discover":find,
+    server.FUNCTIONS={"development_guide":development.guide,"development_review":review,"ecosystem_summary":lambda:registry.summary(reg),"ecosystem_discover":find,
                       "ecosystem_service":service,"ecosystem_operation":operation,"ecosystem_workloads":workloads,
                       "architecture_catalog":planner.catalog,"architecture_plan":plan,
                       "diagnostic_catalog":lambda:diagnostic.catalog(diagnoses),
@@ -67,11 +72,14 @@ def serve():
                       "application_catalog":lambda:portfolio.catalog(applications),
                       "application_evidence":lambda application_id:portfolio.evidence(applications,application_id),
                       "application_assess":lambda requirements,allow_host=False,target="local",application_id=None:portfolio.assess(applications,requirements,allow_host,target,application_id)}
-    server.SERVER_INFO={"name":"aws-emulator-ecosystem-registry","version":"0.8.0"}
+    server.SERVER_INFO={"name":"aws-emulator-ecosystem-registry","version":"0.9.0"}
     original_arguments_ok=server._tool_arguments_ok
     def bounded_arguments(name,args):
         if not isinstance(args,dict):return False
         for k,v in args.items():
+            if name=="development_review" and k=="plan_json":
+                if type(v) is not str or not 1<=len(v.encode("utf-8"))<=16384:return False
+                continue
             if isinstance(v,str) and (len(v)>(512 if name in ("architecture_plan","application_assess") and k=="requirements" else 128) or len(v.encode("utf-8"))>512):
                 return False
         check=dict(args)
