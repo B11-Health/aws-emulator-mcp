@@ -1,0 +1,1118 @@
+{
+  "schemaVersion": "1.0.0",
+  "run": "ecosys-4c2c84a1aff24d58b4e487de",
+  "baseCommit": "bfc850dba1d014c6d36225b394ce124b43fa3fc5",
+  "started": "2026-12-09T15:30:29.671385+00:00",
+  "origin": "https://127.0.0.1:9297",
+  "region": "us-east-1",
+  "sdk": "1.44.20",
+  "sourceSha256": "4fa7a6004ed72c7b5027b094530d0dc4445faf048ee41e57065901d43f7fd934",
+  "probes": [],
+  "cases": [
+    {
+      "id": "atomic_allocation",
+      "checks": [
+        {
+          "name": "table ready",
+          "observed": "ACTIVE",
+          "expected": "ACTIVE"
+        },
+        {
+          "name": "five initial rides",
+          "observed": [
+            {
+              "state": "REQUESTED",
+              "driver": "NONE",
+              "version": 0,
+              "id": "ride#a"
+            },
+            {
+              "state": "REQUESTED",
+              "driver": "NONE",
+              "id": "ride#b",
+              "version": 0
+            },
+            {
+              "id": "ride#c",
+              "driver": "NONE",
+              "version": 0,
+              "state": "REQUESTED"
+            },
+            {
+              "version": 0,
+              "state": "REQUESTED",
+              "id": "ride#d",
+              "driver": "NONE"
+            },
+            {
+              "driver": "NONE",
+              "id": "ride#e",
+              "version": 0,
+              "state": "REQUESTED"
+            }
+          ],
+          "expected": [
+            {
+              "id": "ride#a",
+              "state": "REQUESTED",
+              "driver": "NONE",
+              "version": 0
+            },
+            {
+              "id": "ride#b",
+              "state": "REQUESTED",
+              "driver": "NONE",
+              "version": 0
+            },
+            {
+              "id": "ride#c",
+              "state": "REQUESTED",
+              "driver": "NONE",
+              "version": 0
+            },
+            {
+              "id": "ride#d",
+              "state": "REQUESTED",
+              "driver": "NONE",
+              "version": 0
+            },
+            {
+              "id": "ride#e",
+              "state": "REQUESTED",
+              "driver": "NONE",
+              "version": 0
+            }
+          ]
+        },
+        {
+          "name": "same driver two transaction attempts",
+          "observed": 2,
+          "expected": 2
+        },
+        {
+          "name": "same driver overlap",
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "same driver one winner",
+          "observed": [
+            "APPLIED",
+            "CONFLICT"
+          ],
+          "expected": [
+            "APPLIED",
+            "CONFLICT"
+          ]
+        },
+        {
+          "name": "winner ride committed",
+          "observed": {
+            "state": "ASSIGNED",
+            "driver": "driver1",
+            "id": "ride#b",
+            "version": 1
+          },
+          "expected": {
+            "id": "ride#b",
+            "state": "ASSIGNED",
+            "driver": "driver1",
+            "version": 1
+          }
+        },
+        {
+          "name": "loser ride unchanged",
+          "observed": {
+            "state": "REQUESTED",
+            "driver": "NONE",
+            "version": 0,
+            "id": "ride#a"
+          },
+          "expected": {
+            "id": "ride#a",
+            "state": "REQUESTED",
+            "driver": "NONE",
+            "version": 0
+          }
+        },
+        {
+          "name": "one driver ownership",
+          "observed": {
+            "ride": "b",
+            "id": "driver#driver1"
+          },
+          "expected": {
+            "id": "driver#driver1",
+            "ride": "b"
+          }
+        },
+        {
+          "name": "losing receipt absent",
+          "observed": null,
+          "expected": null
+        },
+        {
+          "name": "winning receipt bound",
+          "observed": "b",
+          "expected": "b"
+        },
+        {
+          "name": "busy driver rejected",
+          "observed": "CONFLICT",
+          "expected": "CONFLICT"
+        },
+        {
+          "name": "busy rejection no side effect",
+          "observed": [
+            {
+              "state": "REQUESTED",
+              "driver": "NONE",
+              "version": 0,
+              "id": "ride#a"
+            },
+            null
+          ],
+          "expected": [
+            {
+              "id": "ride#a",
+              "state": "REQUESTED",
+              "driver": "NONE",
+              "version": 0
+            },
+            null
+          ]
+        },
+        {
+          "name": "finish frees driver",
+          "observed": "APPLIED",
+          "expected": "APPLIED"
+        },
+        {
+          "name": "completed and released",
+          "observed": [
+            {
+              "state": "COMPLETED",
+              "driver": "driver1",
+              "id": "ride#b",
+              "version": 2
+            },
+            null
+          ],
+          "expected": [
+            {
+              "id": "ride#b",
+              "state": "COMPLETED",
+              "driver": "driver1",
+              "version": 2
+            },
+            null
+          ]
+        },
+        {
+          "name": "driver reallocated",
+          "observed": "APPLIED",
+          "expected": "APPLIED"
+        },
+        {
+          "name": "old assignment replay",
+          "observed": "REPLAY",
+          "expected": "REPLAY"
+        },
+        {
+          "name": "old finish replay",
+          "observed": "REPLAY",
+          "expected": "REPLAY"
+        },
+        {
+          "name": "changed command rejected",
+          "observed": "CONFLICT",
+          "expected": "CONFLICT"
+        },
+        {
+          "name": "old completion cannot release new lock",
+          "observed": "CONFLICT",
+          "expected": "CONFLICT"
+        },
+        {
+          "name": "new assignment preserved",
+          "observed": [
+            {
+              "state": "ASSIGNED",
+              "driver": "driver1",
+              "version": 1,
+              "id": "ride#a"
+            },
+            {
+              "ride": "a",
+              "id": "driver#driver1"
+            },
+            null
+          ],
+          "expected": [
+            {
+              "id": "ride#a",
+              "state": "ASSIGNED",
+              "driver": "driver1",
+              "version": 1
+            },
+            {
+              "id": "driver#driver1",
+              "ride": "a"
+            },
+            null
+          ]
+        },
+        {
+          "name": "same ride two transaction attempts",
+          "observed": 2,
+          "expected": 2
+        },
+        {
+          "name": "same ride overlap",
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "same ride one winner",
+          "observed": [
+            "APPLIED",
+            "CONFLICT"
+          ],
+          "expected": [
+            "APPLIED",
+            "CONFLICT"
+          ]
+        },
+        {
+          "name": "one ride ownership",
+          "observed": [
+            {
+              "id": "ride#c",
+              "driver": "driver2",
+              "version": 1,
+              "state": "ASSIGNED"
+            },
+            {
+              "ride": "c",
+              "id": "driver#driver2"
+            },
+            null,
+            null
+          ],
+          "expected": [
+            {
+              "id": "ride#c",
+              "state": "ASSIGNED",
+              "driver": "driver2",
+              "version": 1
+            },
+            {
+              "id": "driver#driver2",
+              "ride": "c"
+            },
+            null,
+            null
+          ]
+        },
+        {
+          "name": "same command two transaction attempts",
+          "observed": 2,
+          "expected": 2
+        },
+        {
+          "name": "same command overlap",
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "same command one winner",
+          "observed": [
+            "APPLIED",
+            "CONFLICT"
+          ],
+          "expected": [
+            "APPLIED",
+            "CONFLICT"
+          ]
+        },
+        {
+          "name": "receipt conflict rolls back preceding mutations",
+          "observed": [
+            {
+              "version": 0,
+              "state": "REQUESTED",
+              "id": "ride#d",
+              "driver": "NONE"
+            },
+            null
+          ],
+          "expected": [
+            {
+              "id": "ride#d",
+              "state": "REQUESTED",
+              "driver": "NONE",
+              "version": 0
+            },
+            null
+          ]
+        },
+        {
+          "name": "receipt winner exact ownership",
+          "observed": [
+            {
+              "driver": "driver5",
+              "id": "ride#e",
+              "version": 1,
+              "state": "ASSIGNED"
+            },
+            {
+              "id": "driver#driver5",
+              "ride": "e"
+            },
+            "e"
+          ],
+          "expected": [
+            {
+              "id": "ride#e",
+              "state": "ASSIGNED",
+              "driver": "driver5",
+              "version": 1
+            },
+            {
+              "id": "driver#driver5",
+              "ride": "e"
+            },
+            "e"
+          ]
+        }
+      ],
+      "cleanup": [
+        {
+          "resource": "ecosys-4c2c84a1aff24d58b4e487de table",
+          "absence": "verified"
+        }
+      ],
+      "behavior": "pass"
+    }
+  ],
+  "calls": [
+    {
+      "case": "preflight",
+      "phase": "preflight",
+      "service": "sts",
+      "operation": "GetCallerIdentity",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "precondition",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 400,
+      "code": "ResourceNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "CreateTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "result": "client_or_transport_failure",
+      "error": "ReadTimeoutError"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "PutItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "PutItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "PutItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "PutItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "PutItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "negative",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "negative",
+      "service": "dynamodb",
+      "operation": "TransactWriteItems",
+      "http": 400,
+      "code": "TransactionCanceledException",
+      "result": "api_error"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "negative",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "negative",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "negative",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "TransactWriteItems",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "TransactWriteItems",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "negative",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "negative",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "negative",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "negative",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "negative",
+      "service": "dynamodb",
+      "operation": "TransactWriteItems",
+      "http": 400,
+      "code": "TransactionCanceledException",
+      "result": "api_error"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "negative",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "negative",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "negative",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "negative",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DeleteTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 400,
+      "code": "ResourceNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "atomic_allocation",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 400,
+      "code": "ResourceNotFoundException",
+      "result": "api_error"
+    }
+  ],
+  "parity": "unmeasured",
+  "workloadSha256": "44044052702ae2a07413bb5760f87c0ef9d02fa91948d4eb463a852158d95a05",
+  "applicationSha256": "a0b6f8b41a1faf7d4353a86a463c833f37d2de52681770248577583761f0544a",
+  "host": {
+    "build": [
+      "Version: 1.0.322",
+      "Release date: 2026.11.10",
+      "Commit: 7753983c6e495ec3612695b1336bf4936fc7b7fd"
+    ],
+    "binarySha256": "d22feccbf8fe522ea9c90ce4cb4e4c197f8dcfdd1c3e83e0420a9fd2e5dd7462",
+    "caFileSha256": "8d9f69cbc995c715f36058610c7190414e4ac704cdc8f8910d4e172636c94ca8",
+    "telemetryFlag": "off",
+    "listenerPid": 6
+  },
+  "isolation": {
+    "network": "loopback-only Linux network namespace",
+    "process": "disposable PID namespace",
+    "filesystem": "not sandboxed",
+    "details": {
+      "interfaces": [
+        "lo"
+      ],
+      "mainRoutes": [],
+      "netNamespace": "net:[4026532294]",
+      "pidNamespace": "pid:[4026532293]",
+      "innerPid": 1
+    }
+  },
+  "account": "000000000000",
+  "readiness": [
+    "READ_TIMEOUT",
+    "ACTIVE"
+  ],
+  "races": [
+    {
+      "label": "same driver",
+      "attempts": [
+        {
+          "ride": "a",
+          "driver": "driver1",
+          "command": "a1",
+          "calls": [
+            {
+              "operation": "get_item",
+              "http": 200
+            },
+            {
+              "operation": "transact_write_items",
+              "beginNs": 146832531659019,
+              "http": 400,
+              "code": "TransactionCanceledException",
+              "reasons": [
+                "None",
+                "ConditionalCheckFailed",
+                "None"
+              ],
+              "endNs": 146832544909087
+            },
+            {
+              "operation": "get_item",
+              "http": 200
+            }
+          ],
+          "outcome": {
+            "status": "CONFLICT"
+          }
+        },
+        {
+          "ride": "b",
+          "driver": "driver1",
+          "command": "b1",
+          "calls": [
+            {
+              "operation": "get_item",
+              "http": 200
+            },
+            {
+              "operation": "transact_write_items",
+              "beginNs": 146832527425956,
+              "http": 200,
+              "endNs": 146832541636545
+            }
+          ],
+          "outcome": {
+            "status": "APPLIED",
+            "version": 1
+          }
+        }
+      ]
+    },
+    {
+      "label": "same ride",
+      "attempts": [
+        {
+          "ride": "c",
+          "driver": "driver2",
+          "command": "c1",
+          "calls": [
+            {
+              "operation": "get_item",
+              "http": 200
+            },
+            {
+              "operation": "transact_write_items",
+              "beginNs": 146833602301131,
+              "http": 200,
+              "endNs": 146833613546923
+            }
+          ],
+          "outcome": {
+            "status": "APPLIED",
+            "version": 1
+          }
+        },
+        {
+          "ride": "c",
+          "driver": "driver3",
+          "command": "c2",
+          "calls": [
+            {
+              "operation": "get_item",
+              "http": 200
+            },
+            {
+              "operation": "transact_write_items",
+              "beginNs": 146833606283533,
+              "http": 400,
+              "code": "TransactionCanceledException",
+              "reasons": [
+                "ConditionalCheckFailed",
+                "None",
+                "None"
+              ],
+              "endNs": 146833615884768
+            },
+            {
+              "operation": "get_item",
+              "http": 200
+            }
+          ],
+          "outcome": {
+            "status": "CONFLICT"
+          }
+        }
+      ]
+    },
+    {
+      "label": "same command",
+      "attempts": [
+        {
+          "ride": "d",
+          "driver": "driver4",
+          "command": "shared",
+          "calls": [
+            {
+              "operation": "get_item",
+              "http": 200
+            },
+            {
+              "operation": "transact_write_items",
+              "beginNs": 146833805158148,
+              "http": 400,
+              "code": "TransactionCanceledException",
+              "reasons": [
+                "None",
+                "None",
+                "ConditionalCheckFailed"
+              ],
+              "endNs": 146833817483007
+            },
+            {
+              "operation": "get_item",
+              "http": 200
+            }
+          ],
+          "outcome": {
+            "status": "CONFLICT"
+          }
+        },
+        {
+          "ride": "e",
+          "driver": "driver5",
+          "command": "shared",
+          "calls": [
+            {
+              "operation": "get_item",
+              "http": 200
+            },
+            {
+              "operation": "transact_write_items",
+              "beginNs": 146833807941223,
+              "http": 200,
+              "endNs": 146833814574365
+            }
+          ],
+          "outcome": {
+            "status": "APPLIED",
+            "version": 1
+          }
+        }
+      ]
+    }
+  ],
+  "result": "pass",
+  "teardown": {
+    "ownedEmulatorExited": true,
+    "exitCode": 0
+  },
+  "finished": "2026-12-09T15:30:53.467183+00:00"
+}

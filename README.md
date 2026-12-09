@@ -34,6 +34,10 @@
 
 **Your AI assistant is the primary interface. The emulator is the local engine; MCP is the engineering layer.** Define requirements, design against measured capabilities, implement portable SDK code, test business behavior and retain evidence. Studio is optional observability. [Agent development workflow](docs/AGENT_NATIVE_DEVELOPMENT.md) | [Ride-dispatch contention experiment](examples/ride-dispatch/README.md). Source preview, not a production guarantee.
 
+## New engine evidence: atomic business operations
+
+[Native DynamoDB transaction experiment](examples/atomic-allocation/README.md): 29 scoped assertions, three two-client contention races, durable command replay and verified cleanup. Discover the reusable pattern via development_pattern in the offline ecosystem MCP. No production parity claim.
+
 ## Download Studio (developer preview)
 
 [Download the Studio starter ZIP](https://github.com/B11-Health/aws-emulator-mcp/raw/refs/heads/feat/studio-distribution/downloads/aws-emulator-studio-preview.zip). Extract, then double-click Start Studio.cmd on Windows or run sh start-studio.sh on macOS/Linux. Requires Python 3.10+. [Setup and AI connection guide](docs/STUDIO_DISTRIBUTION.md). Offline review workspace; not an approved public ChatGPT plugin or emulator installer.

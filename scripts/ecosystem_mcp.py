@@ -12,6 +12,7 @@ import architecture_planner as planner
 import diagnostic_registry as diagnostic
 import application_portfolio as portfolio
 import agent_development as development
+import development_patterns as patterns
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"src"))
@@ -42,9 +43,16 @@ def serve():
     def plan(requirements,allow_host=False,target="local"):
         return planner.plan(reg,requirements,allow_host,target)
     def review(plan_json):
-        return development.check_plan(reg,registry.safe.parse_json(plan_json.encode("utf-8")))
+        result=development.check_plan(reg,registry.safe.parse_json(plan_json.encode("utf-8")))
+        pattern=patterns.load()
+        supported={(x["service"],x["operation"]) for x in pattern["operationPairs"]}
+        for row in result["operationReview"]:
+            if (row["service"],row["operation"]) in supported:
+                row["additionalScopedEvidence"]={"pattern":pattern["id"],"run":pattern["evidence"]["run"],"status":"RECORDED_LOCAL_EXPERIMENT","limits":pattern["limits"]}
+        return result
     string={"type":"string"}
     tools=[
+        server.spec("development_pattern","Inspect the reusable atomic-resource-allocation pattern, pinned local evidence, and explicit gaps. No execution authority.",{"pattern_id":string},("pattern_id",)),
         server.spec("development_guide","Read the agent-native AWS engineering workflow, local tool map, evidence requirements and release boundary."),
         server.spec("development_review","Review any proposed application plan as JSON with application, requirements and operations. Returns historical operation observations and NOT_RUN acceptance tests, not implementation approval.",{"plan_json":string},("plan_json",)),
         server.spec("ecosystem_summary","Summarize pinned historical AWS operation observations and workload checks; no live AWS calls."),
@@ -64,7 +72,7 @@ def serve():
     for tool in tools:
         tool["annotations"]={"readOnlyHint":True,"destructiveHint":False,"idempotentHint":True,"openWorldHint":False}
     server.TOOLS=tools
-    server.FUNCTIONS={"development_guide":development.guide,"development_review":review,"ecosystem_summary":lambda:registry.summary(reg),"ecosystem_discover":find,
+    server.FUNCTIONS={"development_pattern":patterns.get,"development_guide":development.guide,"development_review":review,"ecosystem_summary":lambda:registry.summary(reg),"ecosystem_discover":find,
                       "ecosystem_service":service,"ecosystem_operation":operation,"ecosystem_workloads":workloads,
                       "architecture_catalog":planner.catalog,"architecture_plan":plan,
                       "diagnostic_catalog":lambda:diagnostic.catalog(diagnoses),
@@ -72,7 +80,7 @@ def serve():
                       "application_catalog":lambda:portfolio.catalog(applications),
                       "application_evidence":lambda application_id:portfolio.evidence(applications,application_id),
                       "application_assess":lambda requirements,allow_host=False,target="local",application_id=None:portfolio.assess(applications,requirements,allow_host,target,application_id)}
-    server.SERVER_INFO={"name":"aws-emulator-ecosystem-registry","version":"0.9.0"}
+    server.SERVER_INFO={"name":"aws-emulator-ecosystem-registry","version":"0.10.0"}
     original_arguments_ok=server._tool_arguments_ok
     def bounded_arguments(name,args):
         if not isinstance(args,dict):return False

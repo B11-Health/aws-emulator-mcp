@@ -65,3 +65,7 @@ Next: broader tested AWS contracts, portable multi-service application
 building, client connection and a passive topology feed. Studio is
 unchanged. Native ChatGPT installation, automatic arbitrary application
 execution, production compatibility and security are unverified.
+
+## Reusable atomic allocation pattern
+
+For reservations, bookings and dispatch, ask MCP for development_pattern (pattern_id: atomic-resource-allocation). The [native transaction benchmark](../examples/atomic-allocation/README.md) tests three competing transaction schedules and durable replay with a single-table resource/owner/receipt pattern. Reuse the design and write fresh application-specific tests; do not reuse its verdict. The operation review exposes this evidence separately from the older historical registry.
