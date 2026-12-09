@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "scope": "Actual local development demonstration, assistant-initiated MCP request and local operator CLI; not independently authenticated human approval",
+  "request": {
+    "id": "8e29dee50f90248b3adf4fd9",
+    "created": 1796780203,
+    "expires": 1796780803,
+    "digest": "4ad553406206624d834a1abe04eac32f75940b1a0160bfea9e28646b94c44298",
+    "state": "complete",
+    "claimed": 1796780204,
+    "finished": 1796780214,
+    "stage": "recorded report consistency passed",
+    "run": "ecosys-20bfe24b93d94536b612052e",
+    "report_hash": "9eb699ab8f2d2671ae5a188ba0c80b7892a662ae5070ae2273692be15e7090fe",
+    "contract": {
+      "account": "000000000000",
+      "approval": "LOCAL_OPERATOR_CLI_ONLY",
+      "binarySha256": "d22feccbf8fe522ea9c90ce4cb4e4c197f8dcfdd1c3e83e0420a9fd2e5dd7462",
+      "case": "stream_readback",
+      "created": 1796780203,
+      "deployment": "HOLD",
+      "expires": 1796780803,
+      "isolation": "disposable Linux network/PID namespaces; not filesystem sandbox",
+      "maxRunnerSeconds": 35,
+      "origin": "https://127.0.0.1:9297",
+      "recipe": "kinesis-stream-readback",
+      "request": "8e29dee50f90248b3adf4fd9",
+      "runner": "examples/analytics-lab/analytics_lab.py",
+      "schemaVersion": 1,
+      "sdkVersion": "1.44.20",
+      "sources": {
+        "examples/analytics-lab/analytics_lab.py": "8226eb366df55ee38b191ca10957f48f096e6cc51a6f1889f404b3323b023804",
+        "examples/ecosystem/astra/tools/native_contracts.py": "4fa7a6004ed72c7b5027b094530d0dc4445faf048ee41e57065901d43f7fd934",
+        "examples/infrastructure-lab/isolated_lab.py": "8dd760486668930f1bc859b3fcd8953355a32213aea030c0c1e4b6713df9a1eb"
+      }
+    },
+    "clock": {
+      "after": {
+        "hostAfter": 1796780213.432253,
+        "hostBefore": 1796780213.2250457,
+        "runner": 1796780214.1688561
+      },
+      "before": {
+        "hostAfter": 1796780207.0993333,
+        "hostBefore": 1796780206.9717739,
+        "runner": 1796780208.4082959
+      }
+    },
+    "release": "HOLD"
+  },
+  "observedStages": [
+    [
+      "pending",
+      "awaiting local approval"
+    ],
+    [
+      "running",
+      "local approval recorded; checking fixed environment"
+    ],
+    [
+      "running",
+      "running reviewed synthetic stream experiment"
+    ],
+    [
+      "running",
+      "validating exact report and cleanup"
+    ]
+  ],
+  "repeatedApproval": "REFUSED",
+  "report": "ecosys-20bfe24b93d94536b612052e.json",
+  "assertions": 11,
+  "calls": 19,
+  "cleanup": [
+    {
+      "resource": "ecosys-20bfe24b93d94536b612052e stream",
+      "absence": "verified"
+    }
+  ],
+  "previousAttempt": {
+    "request": "a3685901f3a4b26a1ec3c92a",
+    "state": "hold",
+    "reason": "cross-clock acceptance refused; preserved raw report",
+    "report": "ecosys-fa9d3c429ddf49afa6abf938.json",
+    "reportSha256": "1500a163944b5f1f52c62e3dfb1c6a9adbd091c93478af9ec8c3c062df411242"
+  },
+  "deployment": "HOLD"
+}

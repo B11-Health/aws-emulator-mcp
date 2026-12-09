@@ -10,6 +10,7 @@ import build_portable_order as blueprint
 from studio_control import Control,MAX_RESULT
 from studio_advice import Desk
 import studio_lab as lab
+from studio_lab_requests import Requests
 
 ROOT=Path(__file__).resolve().parents[1]
 UI=ROOT/"examples/studio"
@@ -29,12 +30,27 @@ class Studio:
         self.loaded=stamp()
         self.control=Control(state,self) if state is not None else None
         self.desk=Desk(self.control) if self.control is not None else None
+        self.lab_requests=Requests(self.control) if self.control is not None else None
     def snapshot(self):
         s=registry.summary(self.reg)
         keys=("modeledServices","modeledOperations","operationsWithRecordedCalls","operationsWithResponse","servicesWithResponse","unprobedOperations","recordedWorkloads","assertions","cleanupChecks","emulatorVersion","sdkVersion")
-        return {"version":"0.5.0","commandCenterEnabled":self.control is not None,"agentDeskEnabled":self.desk is not None,"loadedAt":self.loaded,"summary":{k:s[k] for k in keys},
+        return {"version":"0.6.0","labRequestsEnabled":self.lab_requests is not None,"commandCenterEnabled":self.control is not None,"agentDeskEnabled":self.desk is not None,"loadedAt":self.loaded,"summary":{k:s[k] for k in keys},
             "portfolio":portfolio.catalog(self.apps),"architecture":planner.catalog(),
             "diagnostics":diagnostic.catalog(self.diag),"history":s["rawRunHistory"],"limits":dict(LIMITS)}
+    def lab_inventory(self):
+        data=lab.inventory(self.control.path.parent/"lab-runs")
+        runs,invalid=self.lab_requests.reports()
+        rows={r["run"]:r for r in data["runs"]}
+        bad={r["run"]:r for r in data["invalid"]+invalid}
+        for r in runs:
+            old=rows.get(r["run"])
+            if old and old["reportSha256"]!=r["reportSha256"]:
+                bad[r["run"]]={"run":r["run"],"status":"HOLD_CONFLICTING_REPORT"}
+            else:rows[r["run"]]=r
+        data["runs"]=sorted((r for k,r in rows.items() if k not in bad),key=lambda r:r["finished"],reverse=True)
+        data["invalid"]=list(bad.values())
+        data["scope"]="Imported or locally requested native reports; not current health or execution proof"
+        return data
     def action(self,name,args):
         events=[]
         def stage(role,label,fn):
@@ -63,7 +79,7 @@ class Studio:
         elif name=="lab_runs":
             exact(args,())
             need(self.control is not None,"Lab inventory needs external Studio state")
-            result=stage("Evidence","Inspect imported native emulator run reports",lambda:lab.inventory(self.control.path.parent/"lab-runs"))
+            result=stage("Evidence","Inspect imported native emulator run reports",self.lab_inventory)
         else:raise ValueError("Unknown read-only action")
         events.append({"role":"Release gate","label":"Execution and deployment not authorized","durationMs":0,"at":stamp(),"status":"hold"})
         return {"action":name,"result":result,"activity":events,"limits":dict(LIMITS),"at":stamp()}
@@ -95,7 +111,7 @@ def create_server(studio,port=0):
             self.reply(404,{"error":"Unknown route"})
         def do_POST(self):
             if not self.trusted():return self.reply(403,{"error":"Invalid Host"})
-            if self.path not in ("/api/action","/api/control","/api/worker","/api/desk","/api/advisor"):return self.reply(404,{"error":"Unknown route"})
+            if self.path not in ("/api/action","/api/control","/api/worker","/api/desk","/api/advisor","/api/lab"):return self.reply(404,{"error":"Unknown route"})
             worker=self.path in ("/api/worker","/api/advisor")
             if worker:
                 auth=self.headers.get_all("Authorization") or []
@@ -125,6 +141,7 @@ def create_server(studio,port=0):
                 need(type(name) is str,"Invalid action")
                 if self.path=="/api/action":out=studio.action(name,args)
                 elif studio.control is None:raise ValueError("Command Center not configured")
+                elif self.path=="/api/lab":out=studio.lab_requests.api(name,args)
                 elif self.path=="/api/advisor":out=studio.desk.advisor(credential,name,args)
                 elif self.path=="/api/desk":out=studio.desk.operator(name,args)
                 elif worker:out=studio.control.worker(credential,name,args)

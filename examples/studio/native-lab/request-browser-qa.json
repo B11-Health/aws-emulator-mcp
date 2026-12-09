@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "scope": "actual live held and completed records; isolated temporary browser request and cancel; no live launch by browser",
+  "checks": [
+    "live completed and held requests displayed separately",
+    "lab fits 1440px",
+    "lab fits 1024px",
+    "lab fits 768px",
+    "lab fits 390px",
+    "lab fits 320px",
+    "browser creates pending request without launch",
+    "browser cancels pending request"
+  ]
+}

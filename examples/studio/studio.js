@@ -11,7 +11,7 @@ const token=document.querySelector('meta[name="studio-token"]').content;
 const names={overview:"Overview",command:"Command center",desk:"Agent desk",mission:"Mission control",plan:"Engineering desk",apps:"Applications",capabilities:"AWS capabilities",lab:"Native lab",diagnostics:"Diagnostics",build:"Build candidate",activity:"Activity"};
 let snapshot=null,selected=new Set(),history=[],busy=false,page="overview",serviceOffset=0,serviceQuery="",lastResult=null;
 function error(message){$("error").hidden=!message;$("error").textContent=message||""}
-function navigate(id){if(!names[id]||!snapshot)return;page=id;document.querySelectorAll(".page").forEach(n=>n.hidden=n.id!==id);document.querySelectorAll("[data-page]").forEach(n=>{if(n.dataset.page===id)n.setAttribute("aria-current","page");else n.removeAttribute("aria-current")});$("crumb").textContent=names[id];$("main").focus({preventScroll:true});window.scrollTo(0,0);if(id==="capabilities"&&!$("services").children.length)discover(0);if(id==="activity")renderHistory();if(id==="mission")renderMission();if(id==="command")refreshControl();if(id==="desk")refreshDesk();if(id==="lab")loadLab()}
+function navigate(id){if(!names[id]||!snapshot)return;page=id;document.querySelectorAll(".page").forEach(n=>n.hidden=n.id!==id);document.querySelectorAll("[data-page]").forEach(n=>{if(n.dataset.page===id)n.setAttribute("aria-current","page");else n.removeAttribute("aria-current")});$("crumb").textContent=names[id];$("main").focus({preventScroll:true});window.scrollTo(0,0);if(id==="capabilities"&&!$("services").children.length)discover(0);if(id==="activity")renderHistory();if(id==="mission")renderMission();if(id==="command")refreshControl();if(id==="desk")refreshDesk();if(id==="lab"){loadLab();refreshLabRequests()}}
 document.querySelectorAll("[data-page],[data-go]").forEach(n=>n.addEventListener("click",()=>navigate(n.dataset.page||n.dataset.go)));
 async function action(name,args,button,fromMission=false){
  if(missionRunning&&!fromMission){error("Pause the mission before running another action.");return null}
@@ -284,5 +284,44 @@ async function loadLab(){
 }
 $("lab-refresh").addEventListener("click",loadLab);
 
-async function init(){try{const res=await fetch("/api/snapshot");if(!res.ok)throw Error("Evidence validation unavailable");snapshot=await res.json();$("loading").hidden=true;overview();const opt=(v,t)=>{const o=E("option",t);o.value=v;return o};put($("application"),opt("","Any reviewed application"),...snapshot.portfolio.applications.map(a=>opt(a.id,a.title)));$("application").value="order-intake";setMode();put($("mission-app"),...snapshot.portfolio.applications.map(a=>opt(a.id,a.title)));$("mission-app").value="order-intake";renderMission();put($("project-app"),...snapshot.portfolio.applications.map(a=>opt(a.id,a.title)));$("project-app").value="order-intake";if(!snapshot.commandCenterEnabled)$("control-banner").textContent="Persistent coordinator is not configured. Launch Studio with --state.";if(!snapshot.agentDeskEnabled)$("desk-banner").textContent="Advisory desk is not configured. Launch Studio with --state.";put($("diagnostic-run"),...snapshot.diagnostics.cases.map(x=>opt(x.run,x.evidenceKind+" · "+x.run.slice(-8))));$("loaded").textContent="Evidence loaded "+snapshot.loadedAt;navigate("overview")}catch(e){$("loading").hidden=true;error("Studio could not initialize: "+e.message)}}
+let labReqBusy=false,labReqMutation=false,labReqLast="";
+async function labRequest(action,args){
+ const res=await fetch("/api/lab",{method:"POST",headers:{"Content-Type":"application/json","X-Studio-Token":token},body:JSON.stringify({action,args})});
+ const r=await res.json();if(!res.ok)throw Error(r.error||"Experiment request failed");return r
+}
+async function refreshLabRequests(){
+ if(labReqBusy||labReqMutation||!snapshot?.labRequestsEnabled)return;
+ labReqBusy=true;
+ try{
+  const d=await labRequest("snapshot",{}),raw=JSON.stringify(d);
+  if(raw!==labReqLast){labReqLast=raw;renderLabRequests(d)}
+ }catch(e){put($("lab-request-list"),E("p",e.message,"note"))}finally{labReqBusy=false}
+}
+async function modifyLabRequest(action,args,button){
+ if(labReqMutation)return;labReqMutation=true;button.disabled=true;error("");
+ try{while(labReqBusy)await new Promise(r=>setTimeout(r,25));labReqBusy=true;await labRequest(action,args);labReqLast=""}catch(e){error(e.message)}
+ finally{labReqBusy=false;labReqMutation=false;button.disabled=false;await refreshLabRequests()}
+}
+function renderLabRequests(d){
+ const items=d.requests.map(r=>{
+  const card=E("article",null,"project-card"),head=E("div",null,"panel-head"),g=E("div",null,"grow");
+  g.append(E("h3","Kinesis stream readback"),E("small",new Date(r.created*1000).toLocaleString()+" · "+r.stage));
+  head.append(g,pill(r.state==="complete"?"Report accepted":r.state==="pending"?"Awaiting approval":pretty(r.state),r.state==="complete"?"good":["hold","expired","pending"].includes(r.state)?"hold":"neutral"));
+  card.append(head,E("div",r.id,"hash"),E("div","Contract SHA-256 "+r.digest,"hash"));
+  if(r.state==="pending"){
+   const cmd="python -B scripts/studio_lab_requests.py --state PATH_TO_YOUR_STATE_DB approve-run --request "+r.id+" --digest "+r.digest;
+   card.append(E("p","Local terminal only · expires "+new Date(r.expires*1000).toLocaleTimeString()+" · replace PATH_TO_YOUR_STATE_DB with your existing database path.","note"),E("pre",cmd));
+   const cancel=E("button","Cancel request","btn secondary");cancel.addEventListener("click",()=>modifyLabRequest("cancel",{request:r.id},cancel));card.append(cancel)
+  }
+  if(r.run)card.append(E("p","Accepted report "+r.run+" · refresh runs to inspect results.","note"));
+  if(r.clock){const d=E("details");d.append(E("summary","Measured host and runner clocks"),E("pre",JSON.stringify(r.clock,null,2)));card.append(d)}
+  const details=E("details");details.append(E("summary","Review exact fixed contract"),E("pre",JSON.stringify(r.contract,null,2)));card.append(details);
+  return card
+ });
+ put($("lab-request-list"),...(items.length?items:[E("p","No native experiment requests yet. Requesting does not start any process.","note")]))
+}
+$("lab-request-create").addEventListener("click",()=>modifyLabRequest("create",{},$("lab-request-create")));
+setInterval(()=>{if(page==="lab")refreshLabRequests()},2000);
+
+async function init(){try{const res=await fetch("/api/snapshot");if(!res.ok)throw Error("Evidence validation unavailable");snapshot=await res.json();$("loading").hidden=true;overview();const opt=(v,t)=>{const o=E("option",t);o.value=v;return o};put($("application"),opt("","Any reviewed application"),...snapshot.portfolio.applications.map(a=>opt(a.id,a.title)));$("application").value="order-intake";setMode();put($("mission-app"),...snapshot.portfolio.applications.map(a=>opt(a.id,a.title)));$("mission-app").value="order-intake";renderMission();put($("project-app"),...snapshot.portfolio.applications.map(a=>opt(a.id,a.title)));$("project-app").value="order-intake";if(!snapshot.commandCenterEnabled)$("control-banner").textContent="Persistent coordinator is not configured. Launch Studio with --state.";if(!snapshot.labRequestsEnabled)$("lab-request-panel").hidden=true;if(!snapshot.agentDeskEnabled)$("desk-banner").textContent="Advisory desk is not configured. Launch Studio with --state.";put($("diagnostic-run"),...snapshot.diagnostics.cases.map(x=>opt(x.run,x.evidenceKind+" · "+x.run.slice(-8))));$("loaded").textContent="Evidence loaded "+snapshot.loadedAt;navigate("overview")}catch(e){$("loading").hidden=true;error("Studio could not initialize: "+e.message)}}
 init();

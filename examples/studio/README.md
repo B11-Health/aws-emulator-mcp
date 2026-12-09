@@ -1,4 +1,4 @@
-# AWS Emulator Studio v0.5
+# AWS Emulator Studio v0.6
 
 Studio is the local-first visual workspace for the agent-native cloud engineering project.
 
@@ -78,3 +78,7 @@ See [Agent Desk v0.4](AGENT_DESK.md) for the persistent advisory workflow and re
 ## Native emulator results
 
 [Native Lab View](NATIVE_LAB.md) displays separately imported native stream experiments. No dashboard execution or production authorization.
+
+## AI-requested native experiments
+
+See [Lab requests](LAB_REQUESTS.md) for the local operator-approved fixed native stream test, real request stages, report binding and preserved HOLD evidence.

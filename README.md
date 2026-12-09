@@ -34,6 +34,10 @@
 
 [Download the Studio starter ZIP](https://github.com/B11-Health/aws-emulator-mcp/raw/refs/heads/feat/studio-distribution/downloads/aws-emulator-studio-preview.zip). Extract, then double-click Start Studio.cmd on Windows or run sh start-studio.sh on macOS/Linux. Requires Python 3.10+. [Setup and AI connection guide](docs/STUDIO_DISTRIBUTION.md). Offline review workspace; not an approved public ChatGPT plugin or emulator installer.
 
+## Studio v0.6: AI-requested native experiments
+
+The AI can request a fixed Kinesis experiment via MCP; a local operator approves the exact contract in a terminal. Studio tracks the request and checks the resulting report. [Actual local run and instructions](examples/studio/LAB_REQUESTS.md). This is a host-specific native experiment preview, not a general executor or public plugin.
+
 ## New: agent-native Studio (source preview)
 
 **Use your existing AI assistant to coordinate local engineering reviews, and watch the work in Studio.** This branch includes a one-command local workspace launcher and ready-to-copy MCP configuration.
