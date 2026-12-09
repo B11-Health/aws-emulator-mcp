@@ -30,6 +30,10 @@
   <a href="SUPPORT.md">Get help</a>
 </p>
 
+## One MCP connection for agent-native engineering
+
+[Unified Agent MCP](docs/UNIFIED_AGENT_MCP.md) combines the existing engineering knowledge and a locally selected emulator backend. The actual native WSL test exposed 42 tools in one session, ran S3 recovery and verified cleanup. No Studio required. Offline is the default; native and Docker modes are explicit local choices. This source preview is not a new npm release, ChatGPT installation or production guarantee.
+
 ## Agent-native AWS development
 
 **Your AI assistant is the primary interface. The emulator is the local engine; MCP is the engineering layer.** Define requirements, design against measured capabilities, implement portable SDK code, test business behavior and retain evidence. Studio is optional observability. [Agent development workflow](docs/AGENT_NATIVE_DEVELOPMENT.md) | [Ride-dispatch contention experiment](examples/ride-dispatch/README.md). Source preview, not a production guarantee.

@@ -1,0 +1,147 @@
+{
+  "scope": "Actual isolated native unified MCP experiment; no production parity claim",
+  "isolation": {
+    "interfaces": [
+      "lo"
+    ],
+    "mainRoutes": [],
+    "netNamespace": "net:[4026532296]",
+    "pidNamespace": "pid:[4026532295]",
+    "innerPid": 1
+  },
+  "emulator": [
+    "Version: 1.0.322",
+    "Release date: 2026.11.10",
+    "Commit: 7753983c6e495ec3612695b1336bf4936fc7b7fd"
+  ],
+  "binarySha256": "d22feccbf8fe522ea9c90ce4cb4e4c197f8dcfdd1c3e83e0420a9fd2e5dd7462",
+  "sourceSha256": {
+    "scripts/unified_mcp.py": "240a470990df5d07ea4f8f8f1d4d20d774d8badfa46b21761b602a950f477e1c",
+    "src/aws_emulator_mcp/server.py": "8cd78ecf5f08f0a276f51f247a683d2577c2214d45b17913adb5667adc068249",
+    "src/aws_emulator_mcp/labs.py": "7c7894ec9d1492afd4fdf0d2f8aaa385dd398193923237ef287e84847219ea4f",
+    "examples/infrastructure-lab/isolated_lab.py": "8dd760486668930f1bc859b3fcd8953355a32213aea030c0c1e4b6713df9a1eb"
+  },
+  "passed": true,
+  "tools": [
+    "development_pattern",
+    "development_guide",
+    "development_review",
+    "ecosystem_summary",
+    "ecosystem_discover",
+    "ecosystem_service",
+    "ecosystem_operation",
+    "ecosystem_workloads",
+    "architecture_catalog",
+    "architecture_plan",
+    "diagnostic_catalog",
+    "diagnostic_review",
+    "application_catalog",
+    "application_evidence",
+    "application_assess",
+    "emulator_status",
+    "emulator_doctor",
+    "emulator_health",
+    "emulator_identity",
+    "s3_create_bucket",
+    "s3_list_buckets",
+    "s3_list_objects",
+    "s3_put_object",
+    "s3_get_object",
+    "s3_delete_object",
+    "s3_delete_bucket",
+    "sqs_create_queue",
+    "sqs_list_queues",
+    "sqs_send_message",
+    "sqs_receive_messages",
+    "sqs_delete_message",
+    "sqs_delete_queue",
+    "emulator_self_test",
+    "emulator_order_demo",
+    "dynamodb_list_tables",
+    "dynamodb_describe_table",
+    "dynamodb_create_table",
+    "dynamodb_put_item",
+    "dynamodb_get_item",
+    "dynamodb_delete_table",
+    "lab_catalog",
+    "lab_run"
+  ],
+  "guidePhases": 7,
+  "historicalOutboxAssertions": 31,
+  "account": "000000000000",
+  "lab": {
+    "schemaVersion": 1,
+    "experiment": "s3-recovery",
+    "title": "S3 contract: break, repair and verify",
+    "services": [
+      "S3"
+    ],
+    "passed": true,
+    "source": "actual local AWS Emulator API responses",
+    "verifiedAccount": "000000000000",
+    "steps": [
+      {
+        "name": "verify emulator health",
+        "passed": true,
+        "duration_ms": 3.1
+      },
+      {
+        "name": "verify isolated STS account",
+        "passed": true,
+        "duration_ms": 3.2
+      },
+      {
+        "name": "create isolated receipt bucket",
+        "passed": true,
+        "duration_ms": 4.0
+      },
+      {
+        "name": "repair by writing receipt",
+        "passed": true,
+        "duration_ms": 4.0
+      },
+      {
+        "name": "verify exact recovered text",
+        "passed": true,
+        "duration_ms": 3.1
+      },
+      {
+        "name": "verify object appears in bucket listing",
+        "passed": true,
+        "duration_ms": 4.3
+      }
+    ],
+    "expectedFailures": [
+      {
+        "name": "missing S3 receipt returns 404",
+        "passed": true,
+        "observed": "HTTP 404",
+        "duration_ms": 3.3
+      }
+    ],
+    "cleanup": [
+      {
+        "name": "delete experiment receipt",
+        "passed": true
+      },
+      {
+        "name": "delete experiment bucket",
+        "passed": true
+      },
+      {
+        "name": "verify bucket absent after cleanup",
+        "passed": true
+      }
+    ],
+    "duration_ms": 36.7,
+    "error": null,
+    "limitations": "Validates only the S3 operations executed locally, not full S3 fidelity"
+  },
+  "remainingBuckets": [],
+  "refusedTools": [
+    "emulator_start",
+    "aws_sdk_invoke"
+  ],
+  "ownedEmulatorExited": true,
+  "exitCode": 0
+}

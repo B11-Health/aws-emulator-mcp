@@ -47,3 +47,6 @@ examples/studio/native-lab/*.json -text
 examples/ride-dispatch/** -text
 examples/atomic-allocation/** -text
 examples/event-outbox/** -text
+scripts/unified_mcp.py -text
+scripts/qa_unified_native.py -text
+examples/unified-mcp/*.json -text

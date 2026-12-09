@@ -1,0 +1,32 @@
+{
+  "reportSha256": "5e8e669aebccd535fb80dcdc347a8729e4926ecba26bebd8fd335d0d5adeab59",
+  "runnerSha256": "69cecf8e67af4558b62dffbb06a0a5a8881215a5a458ba2a5fe848eab7963df6",
+  "sourceBinding": {
+    "scripts/unified_mcp.py": {
+      "observedWorkingTreeSha256": "240a470990df5d07ea4f8f8f1d4d20d774d8badfa46b21761b602a950f477e1c",
+      "stagedSha256": "240a470990df5d07ea4f8f8f1d4d20d774d8badfa46b21761b602a950f477e1c",
+      "binding": "EXACT"
+    },
+    "src/aws_emulator_mcp/server.py": {
+      "observedWorkingTreeSha256": "8cd78ecf5f08f0a276f51f247a683d2577c2214d45b17913adb5667adc068249",
+      "stagedSha256": "8cd78ecf5f08f0a276f51f247a683d2577c2214d45b17913adb5667adc068249",
+      "binding": "EXACT"
+    },
+    "src/aws_emulator_mcp/labs.py": {
+      "observedWorkingTreeSha256": "7c7894ec9d1492afd4fdf0d2f8aaa385dd398193923237ef287e84847219ea4f",
+      "stagedSha256": "c72908d8bdc226a6f8d9e925a2f76dc4fd52b04ac87a536717d901c8ded0ed9f",
+      "binding": "CRLF_NORMALIZED"
+    },
+    "examples/infrastructure-lab/isolated_lab.py": {
+      "observedWorkingTreeSha256": "8dd760486668930f1bc859b3fcd8953355a32213aea030c0c1e4b6713df9a1eb",
+      "stagedSha256": "8dd760486668930f1bc859b3fcd8953355a32213aea030c0c1e4b6713df9a1eb",
+      "binding": "EXACT"
+    }
+  },
+  "scope": "Same-checkout recorded consistency; no external signature or independent execution proof",
+  "regressionTests": {
+    "Windows": 11,
+    "WSL Ubuntu": 11
+  },
+  "deployment": "HOLD"
+}
