@@ -69,3 +69,7 @@ execution, production compatibility and security are unverified.
 ## Reusable atomic allocation pattern
 
 For reservations, bookings and dispatch, ask MCP for development_pattern (pattern_id: atomic-resource-allocation). The [native transaction benchmark](../examples/atomic-allocation/README.md) tests three competing transaction schedules and durable replay with a single-table resource/owner/receipt pattern. Reuse the design and write fresh application-specific tests; do not reuse its verdict. The operation review exposes this evidence separately from the older historical registry.
+
+## Reliable event delivery
+
+[Transactional outbox](../examples/event-outbox/README.md) combines DynamoDB transactions with SQS delivery and durable consumer receipts. Ask development_pattern for transactional-event-outbox. The 31-assertion local experiment tests injected interruptions, duplicate sends, forced redelivery and exact durable state. Reuse the design, not the verdict. New tests remain NOT_RUN; no exactly-once external delivery claim.

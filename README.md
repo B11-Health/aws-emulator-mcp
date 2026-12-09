@@ -38,6 +38,10 @@
 
 [Native DynamoDB transaction experiment](examples/atomic-allocation/README.md): 29 scoped assertions, three two-client contention races, durable command replay and verified cleanup. Discover the reusable pattern via development_pattern in the offline ecosystem MCP. No production parity claim.
 
+## Engine evidence: reliable event-driven applications
+
+[Transactional event outbox](examples/event-outbox/README.md): 31 scoped assertions using native DynamoDB and SQS, two injected interruptions, duplicate delivery and one durable database effect. Discover the pattern through development_pattern. No claim of exactly-once delivery or production parity.
+
 ## Download Studio (developer preview)
 
 [Download the Studio starter ZIP](https://github.com/B11-Health/aws-emulator-mcp/raw/refs/heads/feat/studio-distribution/downloads/aws-emulator-studio-preview.zip). Extract, then double-click Start Studio.cmd on Windows or run sh start-studio.sh on macOS/Linux. Requires Python 3.10+. [Setup and AI connection guide](docs/STUDIO_DISTRIBUTION.md). Offline review workspace; not an approved public ChatGPT plugin or emulator installer.

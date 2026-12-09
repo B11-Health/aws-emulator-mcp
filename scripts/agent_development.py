@@ -20,7 +20,7 @@ def guide():
                  "localExecution":["aws_sdk_invoke","lab_run"],
                  "applicationRuntime":"Trusted coding host and standard SDK using documented sdk-run or isolated local lab."},
       "availability":"Discover tools in the connected client. Broad SDK invocation is available only in the reviewed isolated Docker lab; native adapter has a smaller tool set.",
-      "reviewedPatternIds":["atomic-resource-allocation"],
+      "reviewedPatternIds":["atomic-resource-allocation","transactional-event-outbox"],
       "rules":["Do not confuse modeled operations with implemented behavior.","Do not treat historical reports as current execution.",
                "Do not run code against real AWS or use production credentials during local engineering.",
                "Require explicit user authorization for deployment and external actions.",

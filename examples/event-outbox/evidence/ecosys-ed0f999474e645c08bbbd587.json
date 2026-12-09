@@ -1,0 +1,1027 @@
+{
+  "schemaVersion": "1.0.0",
+  "run": "ecosys-ed0f999474e645c08bbbd587",
+  "baseCommit": "bfc850dba1d014c6d36225b394ce124b43fa3fc5",
+  "started": "2026-12-09T18:58:31.374237+00:00",
+  "origin": "https://127.0.0.1:9297",
+  "region": "us-east-1",
+  "sdk": "1.44.20",
+  "sourceSha256": "4fa7a6004ed72c7b5027b094530d0dc4445faf048ee41e57065901d43f7fd934",
+  "probes": [],
+  "cases": [
+    {
+      "id": "outbox_delivery",
+      "checks": [
+        {
+          "name": "table ready",
+          "observed": "ACTIVE",
+          "expected": "ACTIVE"
+        },
+        {
+          "name": "owned queue identity",
+          "observed": "arn:aws:sqs:us-east-1:000000000000:ecosys-ed0f999474e645c08bbbd587",
+          "expected": "arn:aws:sqs:us-east-1:000000000000:ecosys-ed0f999474e645c08bbbd587"
+        },
+        {
+          "name": "visibility configured",
+          "observed": "30",
+          "expected": "30"
+        },
+        {
+          "name": "business commit",
+          "observed": "CREATED",
+          "expected": "CREATED"
+        },
+        {
+          "name": "atomic order and pending event",
+          "observed": [
+            {
+              "id": "order#order1",
+              "quantity": 3,
+              "event": "event1"
+            },
+            {
+              "state": "PENDING",
+              "body": "{\"event\":\"event1\",\"order\":\"order1\",\"quantity\":3,\"type\":\"order.created\"}",
+              "digest": "28f8705bb2f520c0c920000e6a491be713bdf03f99f10689947c00f78efa7a63",
+              "id": "outbox#event1"
+            }
+          ],
+          "expected": [
+            {
+              "id": "order#order1",
+              "event": "event1",
+              "quantity": 3
+            },
+            {
+              "id": "outbox#event1",
+              "body": "{\"event\":\"event1\",\"order\":\"order1\",\"quantity\":3,\"type\":\"order.created\"}",
+              "digest": "28f8705bb2f520c0c920000e6a491be713bdf03f99f10689947c00f78efa7a63",
+              "state": "PENDING"
+            }
+          ]
+        },
+        {
+          "name": "identical producer replay",
+          "observed": "REPLAY",
+          "expected": "REPLAY"
+        },
+        {
+          "name": "event collision rejects new order",
+          "observed": "CONFLICT",
+          "expected": "CONFLICT"
+        },
+        {
+          "name": "event collision rolls back order",
+          "observed": null,
+          "expected": null
+        },
+        {
+          "name": "order collision rejects new event",
+          "observed": "CONFLICT",
+          "expected": "CONFLICT"
+        },
+        {
+          "name": "order collision rolls back event",
+          "observed": null,
+          "expected": null
+        },
+        {
+          "name": "producer state unchanged",
+          "observed": {
+            "state": "PENDING",
+            "body": "{\"event\":\"event1\",\"order\":\"order1\",\"quantity\":3,\"type\":\"order.created\"}",
+            "digest": "28f8705bb2f520c0c920000e6a491be713bdf03f99f10689947c00f78efa7a63",
+            "id": "outbox#event1"
+          },
+          "expected": {
+            "id": "outbox#event1",
+            "body": "{\"event\":\"event1\",\"order\":\"order1\",\"quantity\":3,\"type\":\"order.created\"}",
+            "digest": "28f8705bb2f520c0c920000e6a491be713bdf03f99f10689947c00f78efa7a63",
+            "state": "PENDING"
+          }
+        },
+        {
+          "name": "relay interrupted after send",
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "event remains pending after send",
+          "observed": {
+            "state": "PENDING",
+            "body": "{\"event\":\"event1\",\"order\":\"order1\",\"quantity\":3,\"type\":\"order.created\"}",
+            "digest": "28f8705bb2f520c0c920000e6a491be713bdf03f99f10689947c00f78efa7a63",
+            "id": "outbox#event1"
+          },
+          "expected": {
+            "id": "outbox#event1",
+            "body": "{\"event\":\"event1\",\"order\":\"order1\",\"quantity\":3,\"type\":\"order.created\"}",
+            "digest": "28f8705bb2f520c0c920000e6a491be713bdf03f99f10689947c00f78efa7a63",
+            "state": "PENDING"
+          }
+        },
+        {
+          "name": "message from interrupted relay",
+          "observed": "{\"event\":\"event1\",\"order\":\"order1\",\"quantity\":3,\"type\":\"order.created\"}",
+          "expected": "{\"event\":\"event1\",\"order\":\"order1\",\"quantity\":3,\"type\":\"order.created\"}"
+        },
+        {
+          "name": "relay retry",
+          "observed": "SENT",
+          "expected": "SENT"
+        },
+        {
+          "name": "outbox marked sent",
+          "observed": {
+            "state": "SENT",
+            "body": "{\"event\":\"event1\",\"order\":\"order1\",\"quantity\":3,\"type\":\"order.created\"}",
+            "digest": "28f8705bb2f520c0c920000e6a491be713bdf03f99f10689947c00f78efa7a63",
+            "id": "outbox#event1"
+          },
+          "expected": {
+            "id": "outbox#event1",
+            "body": "{\"event\":\"event1\",\"order\":\"order1\",\"quantity\":3,\"type\":\"order.created\"}",
+            "digest": "28f8705bb2f520c0c920000e6a491be713bdf03f99f10689947c00f78efa7a63",
+            "state": "SENT"
+          }
+        },
+        {
+          "name": "completed relay no resend",
+          "observed": "ALREADY_SENT",
+          "expected": "ALREADY_SENT"
+        },
+        {
+          "name": "consumer interrupted after durable effect",
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "effect and receipt committed before ack",
+          "observed": [
+            {
+              "id": "effect#event1",
+              "quantity": 3,
+              "digest": "28f8705bb2f520c0c920000e6a491be713bdf03f99f10689947c00f78efa7a63",
+              "order": "order1"
+            },
+            {
+              "id": "receipt#event1",
+              "digest": "28f8705bb2f520c0c920000e6a491be713bdf03f99f10689947c00f78efa7a63"
+            }
+          ],
+          "expected": [
+            {
+              "id": "effect#event1",
+              "order": "order1",
+              "quantity": 3,
+              "digest": "28f8705bb2f520c0c920000e6a491be713bdf03f99f10689947c00f78efa7a63"
+            },
+            {
+              "id": "receipt#event1",
+              "digest": "28f8705bb2f520c0c920000e6a491be713bdf03f99f10689947c00f78efa7a63"
+            }
+          ]
+        },
+        {
+          "name": "distinct queue sends",
+          "observed": [
+            "{\"event\":\"event1\",\"order\":\"order1\",\"quantity\":3,\"type\":\"order.created\"}",
+            true
+          ],
+          "expected": [
+            "{\"event\":\"event1\",\"order\":\"order1\",\"quantity\":3,\"type\":\"order.created\"}",
+            true
+          ]
+        },
+        {
+          "name": "second send deduplicated",
+          "observed": "REPLAY",
+          "expected": "REPLAY"
+        },
+        {
+          "name": "forced redelivery same message",
+          "observed": [
+            "9f7727bb-18b6-43de-b5bc-57ae3d85244d",
+            "{\"event\":\"event1\",\"order\":\"order1\",\"quantity\":3,\"type\":\"order.created\"}"
+          ],
+          "expected": [
+            "9f7727bb-18b6-43de-b5bc-57ae3d85244d",
+            "{\"event\":\"event1\",\"order\":\"order1\",\"quantity\":3,\"type\":\"order.created\"}"
+          ]
+        },
+        {
+          "name": "redelivery deduplicated",
+          "observed": "REPLAY",
+          "expected": "REPLAY"
+        },
+        {
+          "name": "durable effect unchanged",
+          "observed": [
+            {
+              "id": "effect#event1",
+              "quantity": 3,
+              "digest": "28f8705bb2f520c0c920000e6a491be713bdf03f99f10689947c00f78efa7a63",
+              "order": "order1"
+            },
+            {
+              "id": "receipt#event1",
+              "digest": "28f8705bb2f520c0c920000e6a491be713bdf03f99f10689947c00f78efa7a63"
+            }
+          ],
+          "expected": [
+            {
+              "id": "effect#event1",
+              "order": "order1",
+              "quantity": 3,
+              "digest": "28f8705bb2f520c0c920000e6a491be713bdf03f99f10689947c00f78efa7a63"
+            },
+            {
+              "id": "receipt#event1",
+              "digest": "28f8705bb2f520c0c920000e6a491be713bdf03f99f10689947c00f78efa7a63"
+            }
+          ]
+        },
+        {
+          "name": "mismatched event held",
+          "observed": "HOLD",
+          "expected": "HOLD"
+        },
+        {
+          "name": "held event was not acknowledged",
+          "observed": [
+            "7e123bfd-a839-45b6-be70-57d84cce6ba7",
+            "{\"event\":\"event1\",\"order\":\"order1\",\"quantity\":9,\"type\":\"order.created\"}"
+          ],
+          "expected": [
+            "7e123bfd-a839-45b6-be70-57d84cce6ba7",
+            "{\"event\":\"event1\",\"order\":\"order1\",\"quantity\":9,\"type\":\"order.created\"}"
+          ]
+        },
+        {
+          "name": "duplicate JSON keys rejected",
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "invalid body no SDK calls",
+          "observed": 57,
+          "expected": 57
+        },
+        {
+          "name": "complete scan",
+          "observed": false,
+          "expected": false
+        },
+        {
+          "name": "exact final durable inventory",
+          "observed": [
+            {
+              "id": "effect#event1",
+              "quantity": 3,
+              "digest": "28f8705bb2f520c0c920000e6a491be713bdf03f99f10689947c00f78efa7a63",
+              "order": "order1"
+            },
+            {
+              "id": "order#order1",
+              "quantity": 3,
+              "event": "event1"
+            },
+            {
+              "state": "SENT",
+              "body": "{\"event\":\"event1\",\"order\":\"order1\",\"quantity\":3,\"type\":\"order.created\"}",
+              "digest": "28f8705bb2f520c0c920000e6a491be713bdf03f99f10689947c00f78efa7a63",
+              "id": "outbox#event1"
+            },
+            {
+              "id": "receipt#event1",
+              "digest": "28f8705bb2f520c0c920000e6a491be713bdf03f99f10689947c00f78efa7a63"
+            }
+          ],
+          "expected": [
+            {
+              "id": "effect#event1",
+              "order": "order1",
+              "quantity": 3,
+              "digest": "28f8705bb2f520c0c920000e6a491be713bdf03f99f10689947c00f78efa7a63"
+            },
+            {
+              "id": "order#order1",
+              "event": "event1",
+              "quantity": 3
+            },
+            {
+              "id": "outbox#event1",
+              "body": "{\"event\":\"event1\",\"order\":\"order1\",\"quantity\":3,\"type\":\"order.created\"}",
+              "digest": "28f8705bb2f520c0c920000e6a491be713bdf03f99f10689947c00f78efa7a63",
+              "state": "SENT"
+            },
+            {
+              "id": "receipt#event1",
+              "digest": "28f8705bb2f520c0c920000e6a491be713bdf03f99f10689947c00f78efa7a63"
+            }
+          ]
+        },
+        {
+          "name": "no visible messages in final polls",
+          "observed": 0,
+          "expected": 0
+        }
+      ],
+      "cleanup": [
+        {
+          "resource": "ecosys-ed0f999474e645c08bbbd587 queue",
+          "absence": "verified"
+        },
+        {
+          "resource": "ecosys-ed0f999474e645c08bbbd587 table",
+          "absence": "verified"
+        }
+      ],
+      "behavior": "pass"
+    }
+  ],
+  "calls": [
+    {
+      "case": "preflight",
+      "phase": "preflight",
+      "service": "sts",
+      "operation": "GetCallerIdentity",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "precondition",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 400,
+      "code": "ResourceNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "CreateTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "result": "client_or_transport_failure",
+      "error": "ReadTimeoutError"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "precondition",
+      "service": "sqs",
+      "operation": "GetQueueUrl",
+      "http": 400,
+      "code": "AWS.SimpleQueueService.NonExistentQueue",
+      "result": "api_error"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "sqs",
+      "operation": "CreateQueue",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "sqs",
+      "operation": "GetQueueAttributes",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "TransactWriteItems",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "negative",
+      "service": "dynamodb",
+      "operation": "TransactWriteItems",
+      "http": 400,
+      "code": "TransactionCanceledException",
+      "result": "api_error"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "negative",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "negative",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "negative",
+      "service": "dynamodb",
+      "operation": "TransactWriteItems",
+      "http": 400,
+      "code": "TransactionCanceledException",
+      "result": "api_error"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "negative",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "negative",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "negative",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "negative",
+      "service": "dynamodb",
+      "operation": "TransactWriteItems",
+      "http": 400,
+      "code": "TransactionCanceledException",
+      "result": "api_error"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "negative",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "negative",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "negative",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "negative",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "sqs",
+      "operation": "SendMessage",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "sqs",
+      "operation": "ReceiveMessage",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "sqs",
+      "operation": "SendMessage",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "UpdateItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "TransactWriteItems",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "sqs",
+      "operation": "ReceiveMessage",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "TransactWriteItems",
+      "http": 400,
+      "code": "TransactionCanceledException",
+      "result": "api_error"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "sqs",
+      "operation": "DeleteMessage",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "sqs",
+      "operation": "ChangeMessageVisibility",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "sqs",
+      "operation": "ReceiveMessage",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "TransactWriteItems",
+      "http": 400,
+      "code": "TransactionCanceledException",
+      "result": "api_error"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "sqs",
+      "operation": "DeleteMessage",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "positive",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "negative",
+      "service": "sqs",
+      "operation": "SendMessage",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "negative",
+      "service": "sqs",
+      "operation": "ReceiveMessage",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "negative",
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "negative",
+      "service": "sqs",
+      "operation": "ChangeMessageVisibility",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "negative",
+      "service": "sqs",
+      "operation": "ReceiveMessage",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "negative",
+      "service": "sqs",
+      "operation": "DeleteMessage",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "observe",
+      "service": "dynamodb",
+      "operation": "Scan",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "observe",
+      "service": "sqs",
+      "operation": "ReceiveMessage",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "observe",
+      "service": "sqs",
+      "operation": "ReceiveMessage",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "cleanup",
+      "service": "sqs",
+      "operation": "GetQueueUrl",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "cleanup",
+      "service": "sqs",
+      "operation": "DeleteQueue",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "cleanup",
+      "service": "sqs",
+      "operation": "GetQueueUrl",
+      "http": 400,
+      "code": "AWS.SimpleQueueService.NonExistentQueue",
+      "result": "api_error"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DeleteTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 200,
+      "result": "responded"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 400,
+      "code": "ResourceNotFoundException",
+      "result": "api_error"
+    },
+    {
+      "case": "outbox_delivery",
+      "phase": "cleanup",
+      "service": "dynamodb",
+      "operation": "DescribeTable",
+      "http": 400,
+      "code": "ResourceNotFoundException",
+      "result": "api_error"
+    }
+  ],
+  "parity": "unmeasured",
+  "workloadSha256": "ac9a602626248fa12290d7687e63ccbb78c0bd4144623ce56ca976af2137d83c",
+  "applicationSha256": "66c8d0486d3f1a7d405b788a45910d049122fafafbf4ecba98a84ed1b4278f31",
+  "host": {
+    "build": [
+      "Version: 1.0.322",
+      "Release date: 2026.11.10",
+      "Commit: 7753983c6e495ec3612695b1336bf4936fc7b7fd"
+    ],
+    "binarySha256": "d22feccbf8fe522ea9c90ce4cb4e4c197f8dcfdd1c3e83e0420a9fd2e5dd7462",
+    "caFileSha256": "95fbfe16edc30fdfe197580ff76fb5fea2294d9162bbe6c0f8a7785fa4e0778c",
+    "telemetryFlag": "off",
+    "listenerPid": 6
+  },
+  "isolation": {
+    "network": "loopback-only Linux network namespace",
+    "process": "disposable PID namespace",
+    "filesystem": "not sandboxed",
+    "details": {
+      "interfaces": [
+        "lo"
+      ],
+      "mainRoutes": [],
+      "netNamespace": "net:[4026532294]",
+      "pidNamespace": "pid:[4026532293]",
+      "innerPid": 1
+    }
+  },
+  "account": "000000000000",
+  "readiness": [
+    "READ_TIMEOUT",
+    "ACTIVE"
+  ],
+  "result": "pass",
+  "teardown": {
+    "ownedEmulatorExited": true,
+    "exitCode": 0
+  },
+  "finished": "2026-12-09T18:58:46.455936+00:00"
+}

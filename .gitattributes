@@ -46,3 +46,4 @@ packaging/studio-preview/*.cmd -text whitespace=cr-at-eol
 examples/studio/native-lab/*.json -text
 examples/ride-dispatch/** -text
 examples/atomic-allocation/** -text
+examples/event-outbox/** -text

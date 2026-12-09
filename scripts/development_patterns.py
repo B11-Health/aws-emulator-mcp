@@ -1,5 +1,6 @@
 """Archived, source-bound pattern evidence for agents, not fresh execution proof."""
 import copy,hashlib
+import outbox_pattern
 from pathlib import Path
 import verify_app_evidence as safe
 ROOT=Path(__file__).resolve().parents[1]
@@ -54,5 +55,8 @@ def load(root=ROOT):
        "currentHealth":"NOT_CHECKED","executionAuthenticity":"UNVERIFIED","productionParity":"UNVERIFIED","deployment":"HOLD"}
 
 def get(pattern_id):
+    if pattern_id=="transactional-event-outbox":return outbox_pattern.load()
     safe.require(pattern_id=="atomic-resource-allocation","unknown pattern ID")
     return load()
+
+def catalog():return [load(),outbox_pattern.load()]
