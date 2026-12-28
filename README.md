@@ -442,6 +442,18 @@ The [field-report form](https://github.com/B11-Health/aws-emulator-mcp/issues/ne
 asks for a concrete scenario, observations, and redacted evidence. The aim is
 to learn what is useful, redundant, or misleading.
 
+## Reliability Studio (review candidate)
+
+Review an exact, stable reliability contract with one command and execute a host-approved synthetic native fixture. The report includes independent state observations, worker recovery trace, and a locally rendered dashboard. A HOLD returns a nonzero exit.
+
+```sh
+aws-emulator-mcp verify reliability-profiles/self-healing-order.json
+```
+
+[Verifier, dashboard and CI candidate](docs/RELIABILITY_STUDIO.md). The native fixed contract is verified; the new trusted-app Docker wrapper still needs execution validation. No production parity or merge authority.
+
+![Actual verified local dashboard](docs/assets/reliability-studio-preview.png)
+
 ## Get started
 
 **Requirements depend on what you want to do:** Node.js 20+ and Git are sufficient to

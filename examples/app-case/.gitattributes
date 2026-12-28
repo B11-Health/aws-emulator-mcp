@@ -1,0 +1,3 @@
+# Historical evidence binds exact LF source bytes across platforms.
+/buggy.py text eol=lf
+/fixed.py text eol=lf

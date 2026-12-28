@@ -9,6 +9,7 @@ import path from 'node:path';
 import { existsSync, readFileSync, lstatSync } from 'node:fs';
 import { stderr, stdout, execPath, exit } from 'node:process';
 import { compareHandlerEvidence, comparisonMarkdown } from '../scripts/byo_compare.mjs';
+import { verifyCommand } from '../scripts/reliability_verify.mjs';
 import { inspectPreflight, printPreflight } from '../scripts/preflight.mjs';
 import { imageSourceDigest } from '../scripts/image_identity.mjs';
 import { runOfflineTrial, formatOfflineTrial } from '../scripts/offline_trial.mjs';
@@ -39,6 +40,7 @@ function help() {
 Usage: aws-emulator-mcp <command>
 
 Commands:
+  verify PROFILE.json [--run ...]  Review and execute a bounded reliability gate; report + dashboard
   try [--json]     Verify 7 architecture artifacts offline in a temporary workspace
   project-plan PATH [--json | --contract SERVICE]  Find Python SDK calls and draft local tests
   project-check PATH [--run] [--challenge] [--json]  Scan app, run SDK probes, challenge an assertion
@@ -554,6 +556,7 @@ function runPythonReadOnly(scriptName, args) {
 async function main() {
   const [command = 'help', ...args] = process.argv.slice(2);
   if (['help', '--help', '-h'].includes(command)) return help();
+  if (command === 'verify') { const r=verifyCommand(args); stdout.write(r.text); process.exitCode=r.code; return; }
   if (command === 'app-case-inspect') {
     const jsonFlag = args.includes('--json');
     let remaining = args.filter(value => value !== '--json');

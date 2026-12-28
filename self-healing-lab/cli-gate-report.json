@@ -1,0 +1,401 @@
+{
+  "gate": {
+    "decision": "ELIGIBLE_LOCAL_CONTRACT",
+    "executionAttested": false,
+    "deploymentAuthorized": false,
+    "runId": "bbbaadbc59cae321",
+    "checks": 34,
+    "callerSubmissions": 1,
+    "workerCrashExits": 4,
+    "concurrentDispatchers": 4,
+    "successfulConcurrentClaims": 1,
+    "physicalMessagesObserved": 2,
+    "durableBusinessEffects": 1,
+    "cleanupChecks": 2,
+    "scope": "fixed synthetic local contract; structurally matched observations only"
+  },
+  "report": {
+    "schema": 1,
+    "contract": "single-submission-self-heal-v1",
+    "plan": {
+      "name": "self-healing-order",
+      "callerSubmissions": 1,
+      "recoveryInputs": "namespace only; scan discovers pending/expired outbox",
+      "faultPoints": [
+        "after-intake",
+        "after-claim",
+        "after-send",
+        "after-effect"
+      ],
+      "concurrentDispatchers": 4,
+      "invariant": "one durable fulfillment effect; duplicate delivery permitted",
+      "scope": "fixed synthetic local contract; not deployment authority"
+    },
+    "runId": "bbbaadbc59cae321",
+    "recordedUtc": "2026-12-28T09:50:08.344653+00:00",
+    "engine": "Version: 1.0.1413\nRelease date: 2026.12.27\nCommit: 47cd440f2852ade117ac2b7ea026572c55edcd26",
+    "binarySha256": "6b6eeaa57d768cf00e6ca67a57562b63d5369eda7b37684ea621c96ceba43507",
+    "sdk": {
+      "boto3": "1.44.20",
+      "botocore": "1.44.23"
+    },
+    "sourceSha256": {
+      "worker.py": "c4067ab2880d95ec5c53932811778f4f7e4b2c0bde1560a2b90611cb842b30c2",
+      "supervisor.py": "d4b2d115fe6ee635fcdc193ddb163c9274662e3b53f28b741f493d0f3330e3a8",
+      "prior_app.py": "bbe0333c50a51b666d4a414b535ca2b881f0b09c82b21e16788d23fd1ed70777"
+    },
+    "checks": [
+      {
+        "name": "synthetic account authenticated",
+        "observed": "000000000000",
+        "expected": "000000000000",
+        "pass": true
+      },
+      {
+        "name": "table initially absent",
+        "observed": false,
+        "expected": false,
+        "pass": true
+      },
+      {
+        "name": "queue initially absent",
+        "observed": false,
+        "expected": false,
+        "pass": true
+      },
+      {
+        "name": "queue endpoint exact loopback",
+        "observed": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "name": "one caller submission",
+        "observed": 1,
+        "expected": 1,
+        "pass": true
+      },
+      {
+        "name": "order persisted",
+        "observed": "{\"amount\":\"25\",\"eventId\":\"order-01\"}",
+        "expected": "{\"amount\":\"25\",\"eventId\":\"order-01\"}",
+        "pass": true
+      },
+      {
+        "name": "outbox persisted atomically",
+        "observed": "PENDING",
+        "expected": "PENDING",
+        "pass": true
+      },
+      {
+        "name": "no queue event before recovery",
+        "observed": 0,
+        "expected": 0,
+        "pass": true
+      },
+      {
+        "name": "first crashed dispatcher retained claim",
+        "observed": "CLAIMED",
+        "expected": "CLAIMED",
+        "pass": true
+      },
+      {
+        "name": "first lease epoch",
+        "observed": 1,
+        "expected": 1,
+        "pass": true
+      },
+      {
+        "name": "unexpired lease is not stolen",
+        "observed": "idle",
+        "expected": "idle",
+        "pass": true
+      },
+      {
+        "name": "no event after crash before send",
+        "observed": 0,
+        "expected": 0,
+        "pass": true
+      },
+      {
+        "name": "expired lease reclaimed",
+        "observed": 2,
+        "expected": 2,
+        "pass": true
+      },
+      {
+        "name": "send crash leaves claimed outbox",
+        "observed": "CLAIMED",
+        "expected": "CLAIMED",
+        "pass": true
+      },
+      {
+        "name": "first actual queue event observed",
+        "observed": 1,
+        "expected": 1,
+        "pass": true
+      },
+      {
+        "name": "stale first owner fenced by newer epoch",
+        "observed": "ConditionalCheckFailedException",
+        "expected": "ConditionalCheckFailedException",
+        "pass": true
+      },
+      {
+        "name": "new owner remains intact",
+        "observed": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "name": "four processes observed the recoverable row concurrently",
+        "observed": 4,
+        "expected": 4,
+        "pass": true
+      },
+      {
+        "name": "only one concurrent claimant sent",
+        "observed": 1,
+        "expected": 1,
+        "pass": true
+      },
+      {
+        "name": "other three conditional claims rejected",
+        "observed": 3,
+        "expected": 3,
+        "pass": true
+      },
+      {
+        "name": "third lease epoch",
+        "observed": 3,
+        "expected": 3,
+        "pass": true
+      },
+      {
+        "name": "outbox recovered to sent",
+        "observed": "SENT",
+        "expected": "SENT",
+        "pass": true
+      },
+      {
+        "name": "stale second owner cannot finalize",
+        "observed": "ConditionalCheckFailedException",
+        "expected": "ConditionalCheckFailedException",
+        "pass": true
+      },
+      {
+        "name": "two distinct physical messages observed",
+        "observed": 2,
+        "expected": 2,
+        "pass": true
+      },
+      {
+        "name": "business effect committed before consumer crash",
+        "observed": 1,
+        "expected": 1,
+        "pass": true
+      },
+      {
+        "name": "dedup ledger persisted atomically",
+        "observed": "{\"amount\":\"25\",\"eventId\":\"order-01\"}",
+        "expected": "{\"amount\":\"25\",\"eventId\":\"order-01\"}",
+        "pass": true
+      },
+      {
+        "name": "restarted consumer acknowledged first delivery",
+        "observed": "acknowledged",
+        "expected": "acknowledged",
+        "pass": true
+      },
+      {
+        "name": "restarted consumer acknowledged duplicate delivery",
+        "observed": "acknowledged",
+        "expected": "acknowledged",
+        "pass": true
+      },
+      {
+        "name": "business fulfillment effect exactly one in test",
+        "observed": 1,
+        "expected": 1,
+        "pass": true
+      },
+      {
+        "name": "queue drained observation one",
+        "observed": 0,
+        "expected": 0,
+        "pass": true
+      },
+      {
+        "name": "queue drained observation two",
+        "observed": 0,
+        "expected": 0,
+        "pass": true
+      },
+      {
+        "name": "future dispatcher sees no unfinished work",
+        "observed": "idle",
+        "expected": "idle",
+        "pass": true
+      },
+      {
+        "name": "caller never retried",
+        "observed": 1,
+        "expected": 1,
+        "pass": true
+      },
+      {
+        "name": "four expected durable records",
+        "observed": [
+          "effect#order-01",
+          "ledger#order-01",
+          "order#order-01",
+          "outbox#order-01"
+        ],
+        "expected": [
+          "effect#order-01",
+          "ledger#order-01",
+          "order#order-01",
+          "outbox#order-01"
+        ],
+        "pass": true
+      }
+    ],
+    "workerTrace": [
+      {
+        "action": "intake",
+        "point": "after-intake",
+        "exit": 73,
+        "expectedExit": 73,
+        "result": null,
+        "group": null
+      },
+      {
+        "action": "dispatch",
+        "point": "after-claim",
+        "exit": 73,
+        "expectedExit": 73,
+        "result": null,
+        "group": null
+      },
+      {
+        "action": "dispatch",
+        "point": "none",
+        "exit": 0,
+        "expectedExit": 0,
+        "result": {
+          "outcome": "idle",
+          "discovery": "scan"
+        },
+        "group": null
+      },
+      {
+        "action": "dispatch",
+        "point": "after-send",
+        "exit": 73,
+        "expectedExit": 73,
+        "result": null,
+        "group": null
+      },
+      {
+        "action": "dispatch",
+        "point": "none",
+        "exit": 0,
+        "expectedExit": 0,
+        "result": {
+          "outcome": "contended",
+          "discovery": "scan"
+        },
+        "group": "concurrent-claim"
+      },
+      {
+        "action": "dispatch",
+        "point": "none",
+        "exit": 0,
+        "expectedExit": 0,
+        "result": {
+          "outcome": "contended",
+          "discovery": "scan"
+        },
+        "group": "concurrent-claim"
+      },
+      {
+        "action": "dispatch",
+        "point": "none",
+        "exit": 0,
+        "expectedExit": 0,
+        "result": {
+          "outcome": "contended",
+          "discovery": "scan"
+        },
+        "group": "concurrent-claim"
+      },
+      {
+        "action": "dispatch",
+        "point": "none",
+        "exit": 0,
+        "expectedExit": 0,
+        "result": {
+          "outcome": "sent",
+          "discovery": "scan",
+          "epoch": 3
+        },
+        "group": "concurrent-claim"
+      },
+      {
+        "action": "consume",
+        "point": "after-effect",
+        "exit": 73,
+        "expectedExit": 73,
+        "result": null,
+        "group": null
+      },
+      {
+        "action": "consume",
+        "point": "none",
+        "exit": 0,
+        "expectedExit": 0,
+        "result": {
+          "outcome": "acknowledged"
+        },
+        "group": null
+      },
+      {
+        "action": "consume",
+        "point": "none",
+        "exit": 0,
+        "expectedExit": 0,
+        "result": {
+          "outcome": "acknowledged"
+        },
+        "group": null
+      },
+      {
+        "action": "dispatch",
+        "point": "none",
+        "exit": 0,
+        "expectedExit": 0,
+        "result": {
+          "outcome": "idle",
+          "discovery": "scan"
+        },
+        "group": null
+      }
+    ],
+    "cleanup": [
+      {
+        "resource": "queue",
+        "absent": true
+      },
+      {
+        "resource": "table",
+        "absent": true
+      }
+    ],
+    "status": "PASS",
+    "engineStopped": true,
+    "isolatedHomeRemoved": true,
+    "callerSubmissions": 1,
+    "accountVerified": true,
+    "allWorkersStopped": true
+  }
+}
