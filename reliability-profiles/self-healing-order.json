@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "name": "Self-healing order pipeline",
+  "runner": "native-self-heal-v1",
+  "invariants": [
+    "one caller submission",
+    "unexpired lease is not stolen",
+    "only one concurrent claimant sent",
+    "other three conditional claims rejected",
+    "two distinct physical messages observed",
+    "business fulfillment effect exactly one in test",
+    "caller never retried"
+  ],
+  "engineVersion": "Version: 1.0.1413\nRelease date: 2026.12.27\nCommit: 47cd440f2852ade117ac2b7ea026572c55edcd26",
+  "sourceSha256": {
+    "worker.py": "c4067ab2880d95ec5c53932811778f4f7e4b2c0bde1560a2b90611cb842b30c2",
+    "supervisor.py": "d4b2d115fe6ee635fcdc193ddb163c9274662e3b53f28b741f493d0f3330e3a8",
+    "prior_app.py": "bbe0333c50a51b666d4a414b535ca2b881f0b09c82b21e16788d23fd1ed70777",
+    "gate.py": "de0f97ae28fedea8af0fdcc53acae1cd525df923bad49479f50c7eb95c151165"
+  },
+  "contractId": "order-self-heal.v1"
+}

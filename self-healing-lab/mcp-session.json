@@ -1,0 +1,30 @@
+{
+  "protocol": "2025-11-25",
+  "tools": [
+    "self_heal_plan",
+    "self_heal_gate"
+  ],
+  "ids": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "repeatDenied": true,
+  "gate": {
+    "decision": "ELIGIBLE_LOCAL_CONTRACT",
+    "executionAttested": false,
+    "deploymentAuthorized": false,
+    "runId": "3e6b150232890ac7",
+    "checks": 34,
+    "callerSubmissions": 1,
+    "workerCrashExits": 4,
+    "concurrentDispatchers": 4,
+    "successfulConcurrentClaims": 1,
+    "physicalMessagesObserved": 2,
+    "durableBusinessEffects": 1,
+    "cleanupChecks": 2,
+    "scope": "fixed synthetic local contract; structurally matched observations only"
+  }
+}

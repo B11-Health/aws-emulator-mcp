@@ -1,0 +1,20 @@
+{
+  "status": "HOLD",
+  "runId": "5895db627e65052b",
+  "errorClass": "DynamoDB ValidationException",
+  "observed": "Unaliased reserved keyword owner in UpdateExpression",
+  "checksReached": 8,
+  "cleanup": [
+    {
+      "resource": "queue",
+      "absent": true
+    },
+    {
+      "resource": "table",
+      "absent": true
+    }
+  ],
+  "engineStopped": true,
+  "isolatedHomeRemoved": true,
+  "subsequentRepair": "Aliased state, owner, leaseUntil, and epoch attributes; reran from scratch."
+}

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "name": "Trusted handler: duplicate-order invariant",
+  "runner": "trusted-app-case-v1",
+  "invariants": [
+    "inspect",
+    "receive"
+  ],
+  "app": "fixed.py",
+  "case": "sqs-idempotency.json",
+  "appSha256": "dfc5ac396b90d92a1c74c451f7f9c9eace87d17b7e217e55150c8ddd841156af",
+  "caseSha256": "6eee0de1d4515942a1bcbdbfa3c342c9814bfad2c4e7da89d92f649d07ef615a",
+  "engineVersion": "Version: 1.0.1413",
+  "contractId": "order-duplicate-retry.v1"
+}
